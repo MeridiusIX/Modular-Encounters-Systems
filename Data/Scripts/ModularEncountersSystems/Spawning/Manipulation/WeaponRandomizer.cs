@@ -47,8 +47,6 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 		public static List<string> WhitelistedWeaponTargetSubtypes = new List<string>();
 		public static Dictionary<string, float> PowerDrainingWeapons = new Dictionary<string, float>();
 
-		public static Dictionary<MyDefinitionId, float> DefaultRangeWC = new Dictionary<MyDefinitionId, float>();
-
 		public static Dictionary<string, float> BatteryMaxCapacity = new Dictionary<string, float>();
 
 		public static List<MyDefinitionId> DefaultPublicBlocks = new List<MyDefinitionId>();
@@ -1295,6 +1293,8 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 
 			grid.RefreshSubGrids();
 
+			var range = useMax ? float.MaxValue : 800;
+
 			foreach (var subGrid in grid.LinkedGrids) {
 
 				var cubeGrid = subGrid.CubeGrid;
@@ -1314,23 +1314,11 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 						continue;
 
 					var termBlock = block as IMyFunctionalBlock;
-					float weaponMax = 800;
-
-					if (!DefaultRangeWC.TryGetValue(block.SlimBlock.BlockDefinition.Id, out weaponMax)) {
-
-						weaponMax = APIs.WeaponCore.GetMaxWeaponRange(termBlock as MyEntity, 0);
-						DefaultRangeWC.Add(block.SlimBlock.BlockDefinition.Id, weaponMax);
-
-					}
 
 					APIs.WeaponCore.DisableRequiredPower(termBlock as MyEntity);
+					APIs.WeaponCore.SetBlockTrackingRange(termBlock as MyEntity, range);
 
-					if (!useMax && weaponMax > 800)
-						weaponMax = 800;
-
-					APIs.WeaponCore.SetBlockTrackingRange(termBlock as MyEntity, weaponMax);
-
-					SpawnLogger.Write(string.Format("WC Block {0} Range Set To: {1}", termBlock.CustomName, weaponMax), SpawnerDebugEnum.PostSpawn);
+					SpawnLogger.Write(string.Format("WC Block {0} Range Set To: {1}", termBlock.CustomName, useMax ? "Max" : "800"), SpawnerDebugEnum.PostSpawn);
 
 				}
 

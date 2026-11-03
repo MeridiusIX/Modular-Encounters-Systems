@@ -1738,7 +1738,7 @@ namespace ModularEncountersSystems.Entities {
 
 			foreach (var grid in this.LinkedGrids) {
 
-				foreach (var turret in this.Turrets) {
+				foreach (var turret in grid.Turrets) {
 
 					if (!turret.ActiveEntity())
 						continue;

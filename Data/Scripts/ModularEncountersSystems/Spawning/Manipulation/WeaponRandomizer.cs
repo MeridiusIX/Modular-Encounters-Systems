@@ -1295,32 +1295,18 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 
 			var range = useMax ? float.MaxValue : 800;
 
-			foreach (var subGrid in grid.LinkedGrids) {
+			foreach (var block in BlockCollectionHelper.GetBlocksOfType<IMyTerminalBlock>(grid)) {
 
-				var cubeGrid = subGrid.CubeGrid;
+				if (block == null)
+					continue;
 
-				if (cubeGrid == null || cubeGrid.MarkedForClose || cubeGrid.Closed)
-					return;
+				if (!BlockManager.AllWeaponCoreBlocks.Contains(block.SlimBlock.BlockDefinition.Id))
+					continue;
 
-				var blocks = BlockCollectionHelper.GetBlocksOfType<IMyTerminalBlock>(cubeGrid);
-				int maxRange = blocks.Count;
+				APIs.WeaponCore.DisableRequiredPower(block as MyEntity);
+				APIs.WeaponCore.SetBlockTrackingRange(block as MyEntity, range);
 
-				foreach (var block in blocks) {
-
-					if (block == null)
-						continue;
-
-					if (!BlockManager.AllWeaponCoreBlocks.Contains(block.SlimBlock.BlockDefinition.Id))
-						continue;
-
-					var termBlock = block as IMyFunctionalBlock;
-
-					APIs.WeaponCore.DisableRequiredPower(termBlock as MyEntity);
-					APIs.WeaponCore.SetBlockTrackingRange(termBlock as MyEntity, range);
-
-					SpawnLogger.Write(string.Format("WC Block {0} Range Set To: {1}", termBlock.CustomName, useMax ? "Max" : "800"), SpawnerDebugEnum.PostSpawn);
-
-				}
+				SpawnLogger.Write(string.Format("WC Block {0} Range Set To: {1}", block.CustomName, useMax ? "Max" : "800"), SpawnerDebugEnum.PostSpawn);
 
 			}
 

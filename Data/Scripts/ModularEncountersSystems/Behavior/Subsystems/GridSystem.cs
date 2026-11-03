@@ -374,8 +374,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 
 			}
 
-			ConnectedGrids.Clear();
-            MyAPIGateway.GridGroups.GetGroup(this.RemoteControl.SlimBlock.CubeGrid, GridLinkTypeEnum.Physical, ConnectedGrids);
+			var grids = new List<IMyCubeGrid>();
+			MyAPIGateway.GridGroups.GetGroup(this.RemoteControl.SlimBlock.CubeGrid, GridLinkTypeEnum.Physical, grids);
+			ConnectedGrids = grids;
 			LastConnectedGridCheck = MyAPIGateway.Session.GameDateTime;
 
 		}

@@ -3021,11 +3021,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                     var npcdata = _behavior?.CurrentGrid?.Npc;
                     if (actions.TeleportPlayerCoordsVariable != "")
                     {
-                        foreach (var vector in npcdata.CustomVector3Ds)
+                        Vector3D output;
+                        if (MyAPIGateway.Utilities.GetVariable(actions.TeleportPlayerCoordsVariable, out output))
                         {
-                            if (actions.TeleportPlayerCoordsVariable == "{" + vector.Key + "}")
+                            teleportPlayerCoords = output;
+                        }
+                        else
+                        {
+                            foreach (var vector in npcdata.CustomVector3Ds)
                             {
-                                teleportPlayerCoords = vector.Value;
+                                if (actions.TeleportPlayerCoordsVariable == "{" + vector.Key + "}")
+                                {
+                                    teleportPlayerCoords = vector.Value;
+                                }
                             }
                         }
                     }

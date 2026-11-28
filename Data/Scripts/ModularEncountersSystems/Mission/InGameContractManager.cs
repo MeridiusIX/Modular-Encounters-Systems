@@ -14,6 +14,7 @@ using Sandbox.ModAPI.Contracts;
 using VRage.Game;
 using ModularEncountersSystems.Entities;
 using System.Diagnostics.Contracts;
+using VRage.ModAPI;
 
 namespace ModularEncountersSystems.Missions
 {
@@ -131,6 +132,28 @@ namespace ModularEncountersSystems.Missions
 
                 if (contract == null)
                     return;
+
+                MissionProfile missionProfile = null;
+                if (!ProfileManager.MissionProfiles.TryGetValue(contract.MissionProfileSubtypeId, out missionProfile))
+                    return;
+
+                if (missionProfile.PreventAbandon)
+                {
+                    IMyEntity entity;
+                    if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
+                    {
+                        if (entity as BlockEntity != null)
+                        {
+                            var cb = entity as BlockEntity;
+                            var mission = new Mission(contract.MissionProfileSubtypeId, cb.ParentGrid.Npc);
+
+                            MyAddContractResultWrapper result;
+                            mission.Init(out result, cb);
+
+                            MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
+                        }
+                    }
+                }
 
                 for (int i = 0; i < Events.EventManager.EventsList.Count; i++)
                 {

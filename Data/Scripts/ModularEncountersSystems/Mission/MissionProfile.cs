@@ -50,6 +50,8 @@ namespace ModularEncountersSystems.Missions {
         public string InstanceEventGroupId;
         public bool Exclusive;
 
+        public bool PreventAbandon;
+
         public List<string> CustomApiMapping;
         public string ActivateBooleanNameOnSucces;
 
@@ -90,6 +92,7 @@ namespace ModularEncountersSystems.Missions {
             ActivateBooleanNameOnSucces = "";
 
             Exclusive = false;
+            PreventAbandon = false;
             CustomApiMapping = new List<string>();
 
             EditorReference = new Dictionary<string, Action<string, object>> {
@@ -126,6 +129,7 @@ namespace ModularEncountersSystems.Missions {
 
                 {"InstanceEventGroupId", (s, o) => TagParse.TagStringCheck(s, ref InstanceEventGroupId) },
                 {"Exclusive", (s, o) => TagParse.TagBoolCheck(s, ref Exclusive) },
+                {"PreventAbandon", (s, o) => TagParse.TagBoolCheck(s, ref PreventAbandon) },
                 {"CustomApiMapping", (s, o) => TagParse.TagStringListCheck(s, ref CustomApiMapping) },
                 {"ActivateBooleanNameOnSucces", (s, o) => TagParse.TagStringCheck(s, ref ActivateBooleanNameOnSucces) },
             };

@@ -56,6 +56,7 @@ namespace ModularEncountersSystems.Events.Condition
 
         public bool CheckPlayerNear;
         public Vector3D PlayerNearCoords;
+        public string PlayerNearCoordsVariable;
         public int PlayerNearDistanceFromCoords;
         public int PlayerNearMinDistanceFromCoords;
         public string PlayerNearDistanceFromCoordsCounter;
@@ -80,6 +81,9 @@ namespace ModularEncountersSystems.Events.Condition
 
         public bool CheckOnSession;
         public bool OnSessionActivated;
+
+        public bool CheckNpcGridInWorld;
+        public string CheckNpcGridInWorldByName;
 
         public Dictionary<string, Action<string, object>> EditorReference;
 
@@ -115,6 +119,7 @@ namespace ModularEncountersSystems.Events.Condition
             PlayerNearDistanceFromCoords = 1000;
             PlayerNearMinDistanceFromCoords = 0;
             PlayerNearCoords = new Vector3D();
+            PlayerNearCoordsVariable = "";
             PlayerNearDistanceFromCoordsCounter = "";
             PlayerNearMinDistanceFromCoordsCounter = "";
 
@@ -132,6 +137,9 @@ namespace ModularEncountersSystems.Events.Condition
 
             CheckOnSession = false;
             OnSessionActivated = false;
+
+            CheckNpcGridInWorld = false;
+            CheckNpcGridInWorldByName = "";
 
 
             EditorReference = new Dictionary<string, Action<string, object>>
@@ -157,6 +165,7 @@ namespace ModularEncountersSystems.Events.Condition
                 {"AddExcludedPlayerTag", (s, o) => TagParse.TagStringListCheck(s, ref AddExcludedPlayerTag) },
                 {"CheckPlayerNear", (s, o) => TagParse.TagBoolCheck(s, ref CheckPlayerNear) },
                 {"PlayerNearCoords", (s, o) => TagParse.TagVector3DCheck(s, ref PlayerNearCoords) },
+                {"PlayerNearCoordsVariable", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearCoordsVariable) },
                 {"PlayerNearDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearDistanceFromCoords) },
                 {"PlayerNearMinDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearMinDistanceFromCoords) },
                 {"PlayerNearDistanceFromCoordsCounter", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearDistanceFromCoordsCounter) },
@@ -171,6 +180,8 @@ namespace ModularEncountersSystems.Events.Condition
                 {"ThreatScoreType", (s, o) => TagParse.TagThreatScoreTypeEnumCheck(s, ref ThreatScoreType) },
                 {"ThreatScoreGridConfiguration", (s, o) => TagParse.TagGridConfigurationCheck(s, ref ThreatScoreGridConfiguration) },
                 {"CheckOnSession", (s, o) => TagParse.TagBoolCheck(s, ref CheckOnSession) },
+                {"CheckNpcGridInWorld", (s, o) => TagParse.TagBoolCheck(s, ref CheckNpcGridInWorld) },
+                {"CheckNpcGridInWorldByName", (s, o) => TagParse.TagStringCheck(s, ref CheckNpcGridInWorldByName) },
 
 
             };
@@ -451,6 +462,11 @@ namespace ModularEncountersSystems.Events.Condition
                 List<IMyPlayer> ListOfPlayersinRange = null;
                 List<long> ListOfPlayerIds = new List<long>();
 
+                var playerNearCoords = Profile.PlayerNearCoords;
+                Vector3D outputPlayerNearCoords;
+                if (MyAPIGateway.Utilities.GetVariable(Profile.PlayerNearCoordsVariable.Replace("{", "").Replace("}", ""), out outputPlayerNearCoords))
+                    playerNearCoords = outputPlayerNearCoords;
+
                 var playerNearDistance = Profile.PlayerNearDistanceFromCoords;
                 int outputPlayerNear;
                 if (int.TryParse(Profile.PlayerNearDistanceFromCoordsCounter, out outputPlayerNear))
@@ -461,7 +477,7 @@ namespace ModularEncountersSystems.Events.Condition
                 if (int.TryParse(Profile.PlayerNearMinDistanceFromCoordsCounter, out outputPlayerNearMin))
                     playerNearMinDistance = outputPlayerNearMin;
 
-                ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(Profile.PlayerNearCoords, playerNearMinDistance, playerNearDistance);
+                ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(playerNearCoords, playerNearMinDistance, playerNearDistance);
 
                 if (ListOfPlayersinRange.Count > 0)
                     satisfiedConditions++;
@@ -533,6 +549,20 @@ namespace ModularEncountersSystems.Events.Condition
                 {
                     Profile.OnSessionActivated = true;
                     satisfiedConditions++;
+                }
+            }
+
+            if (Profile.CheckNpcGridInWorld)
+            {
+                usedConditions++;
+
+                foreach (var grid in GridManager.Grids)
+                {
+                    if (grid.Npc != null && grid.GridName == Profile.CheckNpcGridInWorldByName)
+                    {
+                        satisfiedConditions++;
+                        break;
+                    }
                 }
             }
 

@@ -676,6 +676,117 @@ namespace ModularEncountersSystems.Events.Action
                 }
 
 
+                lastAction = "IssueMissions";
+                if (actions.IssueMissions)
+                {
+                    if (actions.IssueMissionIds.Count > 0 && actions.IssueMissionPlayerConditionIds.Count > 0)
+                    {
+                        for (int i = 0; i < actions.IssueMissionIds.Count && i < actions.IssueMissionIds.Count; i++)
+                        {
+                            if (actions.IssueMissionPlayerConditionIds.Count <= i || actions.IssueMissionFactionTags.Count <= i)
+                                continue;
+
+                            MissionProfile profile = null;
+                            if (!ProfileManager.MissionProfiles.TryGetValue(actions.IssueMissionIds[i], out profile))
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Couldn't find Mission Profile With Name: " + actions.IssueMissionIds[i], BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Find the contract block
+                            BlockEntity contractblock = null;
+                            if (actions.IssueMissionHostContractBlocks.Count > i && actions.IssueMissionHostNpcGridNames.Count > 0)
+                            {
+                                var found = false;
+                                foreach (var grid in GridManager.Grids)
+                                {
+                                    if (found)
+                                        break;
+
+                                    if (grid.Npc != null && grid.GridName == actions.IssueMissionHostNpcGridNames[i])
+                                    {
+                                        foreach (var cb in grid.Contracts)
+                                        {
+                                            if (cb.ActiveEntity() && cb.Block.CustomName == actions.IssueMissionHostContractBlocks[i])
+                                            {
+                                                contractblock = cb;
+                                                found = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (!found)
+                                {
+                                    BehaviorLogger.Write(actions.ProfileSubtypeId + $": Couldn't find Contract Block '{actions.IssueMissionHostContractBlocks[i]}' on host grid: {actions.IssueMissionHostNpcGridNames[i]}", BehaviorDebugEnum.Action);
+                                    continue;
+                                }
+                            }
+                            else
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": No Contract Block defined.", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // First, create the mission/contract
+                            var mission = new Mission(actions.IssueMissionIds[i]);
+                            MyAddContractResultWrapper result;
+                            if (!mission.Init(out result, contractblock) || !result.Success)
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (on init)", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            var defId = new MyDefinitionId();
+                            if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
+                                MyAPIGateway.ContractSystem.RemoveContract(result.ContractId);
+                                continue;
+                            }
+
+                            // Second, determine the faction offering the mission/contract
+                            IMyFaction faction = MyAPIGateway.Session.Factions.TryGetFactionByTag(IdsReplacer.ReplaceId(null, actions.IssueMissionFactionTags[i]));
+
+                            if (faction == null)
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (faction not found)", BehaviorDebugEnum.Action);
+                                MyAPIGateway.ContractSystem.RemoveContract(result.ContractId);
+                                continue;
+                            }
+
+                            // Third, find players that match the conditions
+                            foreach (var player in PlayerManager.Players)
+                            {
+                                var IssueMissionPlayerConditionIds = IdsReplacer.ReplaceIds(null, actions.IssueMissionPlayerConditionIds);
+
+                                Vector3D positionOverride;
+                                if (actions.IssueMissionLocations.Count > i)
+                                    positionOverride = actions.IssueMissionLocations[i];
+                                else
+                                    positionOverride = contractblock.GetPosition();
+
+                                if (PlayerCondition.ArePlayerConditionsMet(IssueMissionPlayerConditionIds, player.Player.IdentityId, actions.IssueMissionOverridePositioninPlayerCondition, positionOverride))
+                                {
+                                    // Fourth, issue mission/contract to each player
+                                    MyAPIGateway.ContractSystem.AcceptContract(player.Player.IdentityId, result.ContractId);
+                                    InGameContractManager.ContractAccepted(
+                                        contractId: result.ContractId,
+                                        contractDefinitionId: defId,
+                                        acceptingPlayerId: player.Player.IdentityId,
+                                        isPlayerMade: true,
+                                        startingBlockId: 0, // contractblock.Entity.EntityId
+                                        startingFactionId: faction.FactionId,
+                                        startingStationId: 0
+                                        );
+                                }
+                            }
+                        }
+                    }
+                }
+
+
                 //This should be as last.
                 lastAction = "RemoveThisInstanceGroup";
                 if (actions.RemoveThisInstanceGroup)

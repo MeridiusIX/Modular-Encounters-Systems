@@ -172,9 +172,15 @@ namespace ModularEncountersSystems.Events.Action {
 		public bool UseChatOverrideAudio;
 		public List<string> ChatOverrideAudio;
 
-
-
-
+        // Missions / Contracts
+        public bool IssueMissions;
+        public List<string> IssueMissionIds;
+        public List<Vector3D> IssueMissionLocations;
+        public List<string> IssueMissionPlayerConditionIds;
+        public List<string> IssueMissionFactionTags;
+		public bool IssueMissionOverridePositioninPlayerCondition;
+        public List<string> IssueMissionHostNpcGridNames;
+        public List<string> IssueMissionHostContractBlocks;
 
 		public bool SetEventControllers;
 		public List<string> EventControllerNames;
@@ -372,6 +378,16 @@ namespace ModularEncountersSystems.Events.Action {
 			UseChatOverrideAudio = false;
 			ChatOverrideAudio = new List<string>();
 
+            // Missions / Contracts
+            IssueMissions = false;
+            IssueMissionIds = new List<string>();
+            IssueMissionLocations = new List<Vector3D>();
+            IssueMissionPlayerConditionIds = new List<string>();
+            IssueMissionFactionTags = new List<string>();
+            IssueMissionOverridePositioninPlayerCondition = false;
+            IssueMissionHostNpcGridNames = new List<string>();
+            IssueMissionHostContractBlocks = new List<string>();
+
 			RemoveThisInstanceGroup = false;
 			TryContractSuccess = false;
 			TryContractFail = false;
@@ -559,6 +575,14 @@ namespace ModularEncountersSystems.Events.Action {
 				{ "UseChatOverrideAudio", (s, o) => TagParse.TagBoolCheck(s, ref UseChatOverrideAudio) },
 				{ "ChatOverrideAudio", (s, o) => TagParse.TagStringListCheck(s, false,ref ChatOverrideAudio) },
 
+				{ "IssueMissions", (s, o) => TagParse.TagBoolCheck(s, ref IssueMissions) },
+				{ "IssueMissionIds", (s, o) => TagParse.TagStringListCheck(s, false, ref IssueMissionIds) },
+				{ "IssueMissionLocations", (s, o) => TagParse.TagVector3DListCheck(s, ref IssueMissionLocations) },
+				{ "IssueMissionPlayerConditionIds", (s, o) => TagParse.TagStringListCheck(s, false, ref IssueMissionPlayerConditionIds) },
+				{ "IssueMissionFactionTags", (s, o) => TagParse.TagStringListCheck(s, false, ref IssueMissionFactionTags) },
+				{ "IssueMissionOverridePositioninPlayerCondition", (s, o) => TagParse.TagBoolCheck(s, ref IssueMissionOverridePositioninPlayerCondition) },
+				{ "IssueMissionHostNpcGridNames", (s, o) => TagParse.TagStringListCheck(s, false, ref IssueMissionHostNpcGridNames) },
+				{ "IssueMissionHostContractBlocks", (s, o) => TagParse.TagStringListCheck(s, false, ref IssueMissionHostContractBlocks) },
 
 				{ "DebugHudMessage", (s, o) => TagParse.TagStringCheck(s, ref DebugHudMessage) },
 				{ "DebugChatMessage", (s, o) => TagParse.TagStringCheck(s, ref DebugChatMessage) },

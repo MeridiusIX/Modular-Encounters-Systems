@@ -25,7 +25,8 @@ namespace ModularEncountersSystems.Events.Condition
     }
 
     //Noting to safe? This is techniqually all "references"
-    public class EventCondition {
+    public class EventCondition
+    {
 
         public string ProfileSubtypeId;
         public bool UseFailCondition;
@@ -54,9 +55,11 @@ namespace ModularEncountersSystems.Events.Condition
 
 
         public bool CheckPlayerNear;
-        public Vector3D PlayerNearVector3;
-        public int PlayerNearDistanceFromVector3;
-        public int PlayerNearMinDistanceFromVector3;
+        public Vector3D PlayerNearCoords;
+        public int PlayerNearDistanceFromCoords;
+        public int PlayerNearMinDistanceFromCoords;
+        public string PlayerNearDistanceFromCoordsCounter;
+        public string PlayerNearMinDistanceFromCoordsCounter;
 
         public bool CheckPlayerCondition;
         public List<string> PlayerConditionIds;
@@ -109,9 +112,11 @@ namespace ModularEncountersSystems.Events.Condition
 
 
             CheckPlayerNear = false;
-            PlayerNearDistanceFromVector3 = 1000;
-            PlayerNearMinDistanceFromVector3 = 0;
-            PlayerNearVector3 = new Vector3D();
+            PlayerNearDistanceFromCoords = 1000;
+            PlayerNearMinDistanceFromCoords = 0;
+            PlayerNearCoords = new Vector3D();
+            PlayerNearDistanceFromCoordsCounter = "";
+            PlayerNearMinDistanceFromCoordsCounter = "";
 
 
             CheckPlayerCondition = false;
@@ -120,7 +125,7 @@ namespace ModularEncountersSystems.Events.Condition
             CheckThreatScore = false;
             ThreatScoreAmount = 1000;
             ThreatScoreDistance = 5000;
-            ThreatScoreVector3 = new Vector3D(0,0,0);
+            ThreatScoreVector3 = new Vector3D(0, 0, 0);
             ThreatScoreDistanceFromVector3 = 50000;
             ThreatScoreType = ThreatScoreTypeEnum.Player;
             ThreatScoreGridConfiguration = GridConfigurationEnum.All;
@@ -151,9 +156,11 @@ namespace ModularEncountersSystems.Events.Condition
                 {"AddIncludedPlayerTags", (s, o) => TagParse.TagStringListCheck(s, ref AddIncludedPlayerTags) },
                 {"AddExcludedPlayerTag", (s, o) => TagParse.TagStringListCheck(s, ref AddExcludedPlayerTag) },
                 {"CheckPlayerNear", (s, o) => TagParse.TagBoolCheck(s, ref CheckPlayerNear) },
-                {"PlayerNearCoords", (s, o) => TagParse.TagVector3DCheck(s, ref PlayerNearVector3) },
-                {"PlayerNearDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearDistanceFromVector3) },
-                {"PlayerNearMinDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearMinDistanceFromVector3) },
+                {"PlayerNearCoords", (s, o) => TagParse.TagVector3DCheck(s, ref PlayerNearCoords) },
+                {"PlayerNearDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearDistanceFromCoords) },
+                {"PlayerNearMinDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearMinDistanceFromCoords) },
+                {"PlayerNearDistanceFromCoordsCounter", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearDistanceFromCoordsCounter) },
+                {"PlayerNearMinDistanceFromCoordsCounter", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearMinDistanceFromCoordsCounter) },
                 {"CheckPlayerCondition", (s, o) => TagParse.TagBoolCheck(s, ref CheckPlayerCondition) },
                 {"PlayerConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PlayerConditionIds) },
                 {"CheckThreatScore", (s, o) => TagParse.TagBoolCheck(s, ref CheckThreatScore) },
@@ -268,7 +275,7 @@ namespace ModularEncountersSystems.Events.Condition
 
 
             //Bool
-            if(Profile.CheckTrueBooleans == true)
+            if (Profile.CheckTrueBooleans == true)
             {
                 usedConditions++;
                 bool failedCheck = false;
@@ -411,7 +418,7 @@ namespace ModularEncountersSystems.Events.Condition
                             if (!result || !counterResult)
                             {
                                 //BehaviorLogger.Write(ProfileSubtypeId + ":  Counter Amount Condition Not Satisfied: " + ConditionReference.CustomCounters[i], BehaviorDebugEnum.Condition);
-                                Satisfied =  false;
+                                Satisfied = false;
 
                             }
                         }
@@ -444,45 +451,25 @@ namespace ModularEncountersSystems.Events.Condition
                 List<IMyPlayer> ListOfPlayersinRange = null;
                 List<long> ListOfPlayerIds = new List<long>();
 
-                //int amountofplayersmatch = 0;
+                var playerNearDistance = Profile.PlayerNearDistanceFromCoords;
+                int outputPlayerNear;
+                if (int.TryParse(Profile.PlayerNearDistanceFromCoordsCounter, out outputPlayerNear))
+                    playerNearDistance = outputPlayerNear;
 
-                ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(Profile.PlayerNearVector3, Profile.PlayerNearMinDistanceFromVector3,Profile.PlayerNearDistanceFromVector3);
-                //int amountofPlayers = ListOfPlayersinRange.Count;
+                var playerNearMinDistance = Profile.PlayerNearMinDistanceFromCoords;
+                int outputPlayerNearMin;
+                if (int.TryParse(Profile.PlayerNearMinDistanceFromCoordsCounter, out outputPlayerNearMin))
+                    playerNearMinDistance = outputPlayerNearMin;
 
+                ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(Profile.PlayerNearCoords, playerNearMinDistance, playerNearDistance);
 
-
-                if (ListOfPlayersinRange.Count >0)
-                {
+                if (ListOfPlayersinRange.Count > 0)
                     satisfiedConditions++;
-                }
-
-                /*
-
-                foreach (IMyPlayer Player in ListOfPlayersinRange)
-                {
-                    ListOfPlayerIds.Add(Player.IdentityId);
-                }
-
-                foreach (var id in ListOfPlayerIds)
-                {
-                    if(Profile.PlayerConditionIds.Count < 1)
-                    {
-                        satisfiedConditions++;
-                    }
-                    else
-                    {
-                        if (PlayerCondition.ArePlayerConditionsMet(Profile.PlayerConditionIds, id))
-                            satisfiedConditions++;
-                    }
-
-                }
-                */
             }
 
             if (Profile.CheckPlayerCondition)
             {
                 usedConditions++;
-
 
                 var playerList = new List<IMyPlayer>();
                 MyAPIGateway.Players.GetPlayers(playerList);
@@ -508,7 +495,7 @@ namespace ModularEncountersSystems.Events.Condition
                 usedConditions++;
 
                 var comparetype = Profile.ThreatScoreType;
-                if(comparetype == ThreatScoreTypeEnum.Location)
+                if (comparetype == ThreatScoreTypeEnum.Location)
                 {
                     if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, Profile.ThreatScoreVector3, Profile.ThreatScoreGridConfiguration) >= Profile.ThreatScoreAmount)
                     {
@@ -584,7 +571,7 @@ namespace ModularEncountersSystems.Events.Condition
 
             if (Profile.UseFailCondition)
             {
-                if(usedConditions != satisfiedConditions)
+                if (usedConditions != satisfiedConditions)
                     return true;
                 return false;
             }

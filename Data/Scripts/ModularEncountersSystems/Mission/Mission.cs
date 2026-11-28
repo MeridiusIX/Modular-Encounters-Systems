@@ -426,7 +426,6 @@ namespace ModularEncountersSystems.Missions
             contractObject.SourceBlock = sourceContractBlock;
 
             result = MyAPIGateway.ContractSystem.AddContract(newContract);
-            VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> CreateCustomContract AddContract Result: " + result.Success);
 
             if (result.Success)
             {

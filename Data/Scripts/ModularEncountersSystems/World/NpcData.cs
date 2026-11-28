@@ -1305,10 +1305,18 @@ namespace ModularEncountersSystems.World {
             foreach (var bot in Bots) bot.GetBotInfo(sb);
 
             sb.AppendLine();
-            sb.Append(" - CustomVariablesName: ").Append(CustomVariablesName).AppendLine();
-            foreach (var item in CustomStrings) sb.Append(" - CustomString: " + item.Key + " (").Append(item.Value + ")").AppendLine();
-            foreach (var item in CustomCountersVariables) sb.Append(" - CustomCountersVariable: " + item.Key + " (").Append(item.Value + ")").AppendLine();
-            foreach (var item in CustomVector3Ds) sb.Append(" - CustomVector3Ds: " + item.Key + " (").Append(item.Value + ")").AppendLine();
+            sb.Append(" - CustomVariables").AppendLine();
+
+            sb.Append("    - CustomVariablesName: ").Append(CustomVariablesName).AppendLine();
+
+            sb.Append("    - CustomStrings: ").Append(CustomStrings.Count).AppendLine();
+            foreach (var item in CustomStrings) sb.Append($"       - {item.Key}: {item.Value}").AppendLine();
+
+            sb.Append("    - CustomCountersVariables: ").Append(CustomCountersVariables.Count).AppendLine();
+            foreach (var item in CustomCountersVariables) sb.Append($"       - {item.Key}: {item.Value}").AppendLine();
+
+            sb.Append("    - CustomVector3Ds: ").Append(CustomVector3Ds.Count).AppendLine();
+            foreach (var item in CustomVector3Ds) sb.Append($"       - {item.Key}: {item.Value}").AppendLine();
 
 			return sb.ToString();
 		}

@@ -2730,7 +2730,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             }
 
                             // First, create the mission/contract
-                            var mission = new Mission(actions.IssueMissionIds[i]);
+                            var mission = new Mission(actions.IssueMissionIds[i], npcData);
                             MyAddContractResultWrapper result;
                             if (!mission.Init(out result, contractblock) || !result.Success)
                             {

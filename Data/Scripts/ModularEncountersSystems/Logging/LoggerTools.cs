@@ -1509,34 +1509,60 @@ namespace ModularEncountersSystems.Logging {
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.SpaceCargoShip, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Space / Lunar Cargo Ship Eligible Spawns :::").AppendLine();
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Random Encounter
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.RandomEncounter, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Random Encounter Eligible Spawns :::").AppendLine();
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Planetary Cargo
@@ -1557,14 +1583,27 @@ namespace ModularEncountersSystems.Logging {
 
 				}
 
-				if (collection.SpawnGroups.Count > 0) {
+				if (collection.SpawnGroups.Count > 0)
+                {
+                    Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+                    foreach (var sgroup in collection.SpawnGroups.Distinct())
+                    {
+                        var modName = sgroup.SpawnGroup.Context?.ModName;
+                        if (modName == null)
+                            modName = "Space Engineers";
 
-					foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                        if (!sorted.ContainsKey(modName))
+                            sorted[modName] = new List<string>();
 
-						sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                        sorted[modName].Add(sgroup.SpawnGroupName);
+                    }
 
-					}
-
+                    foreach (var entry in sorted)
+                    {
+                        sb.Append(" - ").Append(entry.Key).AppendLine();
+                        foreach (var e in entry.Value)
+                            sb.Append("    - ").Append(e).AppendLine();
+                    }
 				}
 
 				sb.AppendLine();
@@ -1575,69 +1614,120 @@ namespace ModularEncountersSystems.Logging {
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.PlanetaryInstallation, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Planetary Installation Eligible Spawns :::").AppendLine();
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Boss
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.BossEncounter, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
                 sb.Append("::: Boss Encounter Eligible Spawns :::").AppendLine();
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Creature
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.Creature, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Creature / Bot Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Drone Encounters
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.DroneEncounter, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Drone Encounter Eligible Spawns :::").AppendLine();
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//StaticEncounters

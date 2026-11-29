@@ -24,6 +24,7 @@ using VRage.Game.ModAPI;
 using VRage.ModAPI;
 using VRage.ObjectBuilders;
 using VRageMath;
+using ModularEncountersSystems.Missions;
 
 namespace ModularEncountersSystems.Sync {
 
@@ -1435,6 +1436,15 @@ namespace ModularEncountersSystems.Sync {
 				ClipboardPayload = BotManager.GetActiveBots();
 				Mode = ChatMsgMode.ReturnMessage;
 				ReturnMessage = "Active Bot Data Sent To Clipboard.";
+				return true;
+			}
+
+			//GetActiveBots
+			if (array[2] == "GetActiveContracts")
+            {
+				ClipboardPayload = InGameContractManager.GetActiveContracts();
+				Mode = ChatMsgMode.ReturnMessage;
+				ReturnMessage = "Active Contract Data Sent To Clipboard.";
 				return true;
 			}
 

@@ -167,7 +167,6 @@ namespace ModularEncountersSystems.Missions
                         if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
                         {
                             var grid = GridManager.GetGridEntity((entity as IMyCubeBlock)?.CubeGrid);
-
                             if (grid != null)
                             {
                                 BlockEntity contractBlock = null;
@@ -446,11 +445,15 @@ namespace ModularEncountersSystems.Missions
             var sb = new StringBuilder();
 
             var allActiveContracts = MyAPIGateway.ContractSystem.ActiveContracts.ToList();
+            var allInactiveContracts = MyAPIGateway.ContractSystem.InactiveContracts.ToList();
+
             var mesActiveContracts = ActiveContracts;
 
             sb.Append("::: All Active Contracts :::").AppendLine();
             sb.Append("- Total Contract Count:       ").Append(allActiveContracts.Count).AppendLine();
             sb.Append("- MES Contract Count:         ").Append(mesActiveContracts.Count).AppendLine();
+            sb.Append("- Inactive Contract Count:    ").Append(allInactiveContracts.Count).AppendLine();
+            sb.AppendLine();
 
             sb.Append($"- Contract Counts per Type:").AppendLine();
             var contractTypes = new List<Type>();
@@ -463,15 +466,55 @@ namespace ModularEncountersSystems.Missions
             foreach (var ct in contractTypes)
             {
                 var count = allActiveContracts.Count(x => x.GetType() == ct);
-                sb.Append($"  - {ct}: {count}").AppendLine();
+                sb.Append($"  - {ct.Name}: {count}").AppendLine();
             }
+            sb.AppendLine();
 
-            sb.Append($"- Contracts by Player").AppendLine();
-
+            sb.Append($"- MES Contracts by Player:").AppendLine();
+            foreach (var player in PlayerManager.Players)
+            {
+                var contracts = mesActiveContracts.Where(x => x.PlayerId == player.Player.IdentityId).ToList();
+                sb.Append($"  - {player.Player.DisplayName} ({player.Player.IdentityId}): {contracts.Count}").AppendLine();
+                GetPlayerContracts(sb, player, contracts);
+            }
 
             sb.AppendLine();
 
             return sb.ToString();
+        }
+
+        public static void GetPlayerContracts(StringBuilder sb, PlayerEntity player, List<ActiveContract> contracts)
+        {
+            var playerId = player.Player.IdentityId;
+            foreach (var activeContract in contracts)
+            {
+                MissionProfile missionProfile;
+                if (!ProfileManager.MissionProfiles.TryGetValue(activeContract.MissionProfileSubtypeId, out missionProfile))
+                    continue;
+
+                sb.Append($"    - {missionProfile.Title}").AppendLine();
+                sb.Append($"      - {missionProfile.ProfileSubtypeId} ({missionProfile.ContractSubtypeId})").AppendLine();
+                sb.Append($"      - MissionType:          ").Append(missionProfile.MissionType).AppendLine();
+
+                GridEntity grid = null;
+                IMyEntity entity;
+                if (MyAPIGateway.Entities.TryGetEntityById(activeContract.BlockId, out entity))
+                {
+                    grid = GridManager.GetGridEntity((entity as IMyCubeBlock)?.CubeGrid);
+                }
+                sb.Append($"      - ContractBlock:        ").Append($"'{(entity as IMyCubeBlock).DisplayNameText}' - {grid?.GridName ?? "null"}").AppendLine();
+                sb.Append($"      - Faction:              ").Append(activeContract.FactionTag).AppendLine();
+                sb.Append($"      - Tags:                 ").Append(string.Join(", ", missionProfile.Tags)).AppendLine();
+
+                var baseContract = MyAPIGateway.ContractSystem.GetContractById(activeContract.ContractId);
+                var timeRemaining = "N/A";
+                if (baseContract.Duration != -1)
+                    timeRemaining = $"{baseContract.Duration}min";
+                sb.Append($"      - Time Remaining:       ").Append(timeRemaining).AppendLine();
+                sb.Append($"      - SoloMission:          ").Append(missionProfile.SoloMission).AppendLine();
+                sb.Append($"      - Exclusive:            ").Append(missionProfile.Exclusive).AppendLine();
+                sb.Append($"      - PreventAbandon:       ").Append(missionProfile.PreventAbandon).AppendLine();
+            }
         }
     }
 }

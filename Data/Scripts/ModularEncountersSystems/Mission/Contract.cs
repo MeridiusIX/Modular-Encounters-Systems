@@ -42,6 +42,9 @@ namespace ModularEncountersSystems.Missions
         [ProtoMember(8)]
         public string MissionProfileSubtypeId;
 
+        [ProtoMember(9)]
+        public long PlayerId;
+
 
         // Seems to be needed for existing contracts.
         public ActiveContract()
@@ -49,7 +52,7 @@ namespace ModularEncountersSystems.Missions
 
         }
 
-        public ActiveContract(long ContractId, long BlockId, int Reward, int ReputationReward, int FailReputationPrice, string FactionTag, string ActivateBooleanNameOnSucces, string profileSubtypeId)
+        public ActiveContract(long ContractId, long BlockId, int Reward, int ReputationReward, int FailReputationPrice, string FactionTag, string ActivateBooleanNameOnSucces, string profileSubtypeId, long playerId)
         {
             this.ContractId = ContractId;
             this.BlockId = BlockId;
@@ -60,6 +63,7 @@ namespace ModularEncountersSystems.Missions
             this.FactionTag = FactionTag;
             this.ActivateBooleanNameOnSucces = ActivateBooleanNameOnSucces;
             this.MissionProfileSubtypeId = profileSubtypeId;
+            this.PlayerId = playerId;
         }
     }
 
@@ -144,7 +148,8 @@ namespace ModularEncountersSystems.Missions
                 MissionReference.FailReputationPrice,
                 FactionTag,
                 MissionReference.Profile.ActivateBooleanNameOnSucces,
-                MissionReference.ProfileSubtypeId);
+                MissionReference.ProfileSubtypeId,
+                playerIdentityId);
 
             InGameContractManager.ActiveContracts.Add(_activeContract);
             MissionReference.Start();

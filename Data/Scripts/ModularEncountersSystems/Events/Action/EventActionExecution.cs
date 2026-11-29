@@ -695,7 +695,7 @@ namespace ModularEncountersSystems.Events.Action
 
                             // Find the contract block
                             BlockEntity contractblock = null;
-                            if (actions.IssueMissionHostContractBlocks.Count > i && actions.IssueMissionHostNpcGridNames.Count > 0)
+                            if (actions.IssueMissionHostContractBlocks.Count > i && actions.IssueMissionHostNpcGridNames.Count > i)
                             {
                                 var found = false;
                                 foreach (var grid in GridManager.Grids)

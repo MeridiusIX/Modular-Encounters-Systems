@@ -2695,7 +2695,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                     continue;
                                 }
                             }
-                            else if (actions.ContractBlockHostNpcGridNames.Count > i)
+                            else if (actions.ContractBlocks.Count > i && actions.ContractBlockHostNpcGridNames.Count > i)
                             {
                                 var found = false;
                                 foreach (var grid in GridManager.Grids)

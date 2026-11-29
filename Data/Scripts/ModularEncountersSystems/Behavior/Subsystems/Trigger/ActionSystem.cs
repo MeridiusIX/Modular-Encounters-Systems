@@ -2729,24 +2729,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                 continue;
                             }
 
-                            // First, create the mission/contract
-                            var mission = new Mission(actions.IssueMissionIds[i], npcData);
-                            MyAddContractResultWrapper result;
-                            if (!mission.Init(out result, contractblock) || !result.Success)
-                            {
-                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (on init)", BehaviorDebugEnum.Action);
-                                continue;
-                            }
-
-                            var defId = new MyDefinitionId();
-                            if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
-                            {
-                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
-                                MyAPIGateway.ContractSystem.RemoveContract(result.ContractId);
-                                continue;
-                            }
-
-                            // Second, determine the faction offering the mission/contract
+                            // Determine the faction offering the mission/contract
                             IMyFaction faction = null;
                             if (string.IsNullOrWhiteSpace(IdsReplacer.ReplaceId(npcData, actions.IssueMissionFactionTags[i])))
                                 faction = _behavior?.Owner?.Faction;
@@ -2756,11 +2739,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             if (faction == null)
                             {
                                 BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (faction not found)", BehaviorDebugEnum.Action);
-                                MyAPIGateway.ContractSystem.RemoveContract(result.ContractId);
                                 continue;
                             }
 
-                            // Third, find players that match the conditions
+                            // Find players that match the conditions
                             foreach (var player in PlayerManager.Players)
                             {
                                 var IssueMissionPlayerConditionIds = IdsReplacer.ReplaceIds(npcData, actions.IssueMissionPlayerConditionIds);
@@ -2773,17 +2755,25 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                                 if (PlayerCondition.ArePlayerConditionsMet(IssueMissionPlayerConditionIds, player.Player.IdentityId, actions.IssueMissionOverridePositioninPlayerCondition, positionOverride))
                                 {
-                                    // Fourth, issue mission/contract to each player
+                                    // Create the mission/contract
+                                    var mission = new Mission(actions.IssueMissionIds[i], npcData);
+                                    MyAddContractResultWrapper result;
+                                    if (!mission.Init(out result, contractblock) || !result.Success)
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (on init)", BehaviorDebugEnum.Action);
+                                        continue;
+                                    }
+
+                                    var defId = new MyDefinitionId();
+                                    if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
+                                        MyAPIGateway.ContractSystem.RemoveContract(result.ContractId);
+                                        continue;
+                                    }
+
+                                    // Issue mission/contract to the player
                                     MyAPIGateway.ContractSystem.AcceptContract(player.Player.IdentityId, result.ContractId);
-                                    InGameContractManager.ContractAccepted(
-                                        contractId: result.ContractId,
-                                        contractDefinitionId: defId,
-                                        acceptingPlayerId: player.Player.IdentityId,
-                                        isPlayerMade: true,
-                                        startingBlockId: 0, // contractblock.Entity.EntityId
-                                        startingFactionId: faction.FactionId,
-                                        startingStationId: 0
-                                        );
                                 }
                             }
                         }

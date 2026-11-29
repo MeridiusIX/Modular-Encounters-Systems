@@ -469,13 +469,31 @@ namespace ModularEncountersSystems.Events.Condition
 
                 var playerNearDistance = Profile.PlayerNearDistanceFromCoords;
                 int outputPlayerNear;
-                if (int.TryParse(Profile.PlayerNearDistanceFromCoordsCounter, out outputPlayerNear))
-                    playerNearDistance = outputPlayerNear;
+                if (Profile.PlayerNearDistanceFromCoordsCounter.Contains("{") && Profile.PlayerNearDistanceFromCoordsCounter.Contains("}"))
+                {
+                    if (MyAPIGateway.Utilities.GetVariable(Profile.PlayerNearDistanceFromCoordsCounter.Replace("{", "").Replace("}", ""), out outputPlayerNear))
+                        playerNearDistance = outputPlayerNear;
+                }
+                else
+                {
+                    // If the value has already been replaced by ReplaceKeys/ReplaceValues
+                    if (int.TryParse(Profile.PlayerNearDistanceFromCoordsCounter, out outputPlayerNear))
+                        playerNearDistance = outputPlayerNear;
+                }
 
                 var playerNearMinDistance = Profile.PlayerNearMinDistanceFromCoords;
                 int outputPlayerNearMin;
-                if (int.TryParse(Profile.PlayerNearMinDistanceFromCoordsCounter, out outputPlayerNearMin))
-                    playerNearMinDistance = outputPlayerNearMin;
+                if (Profile.PlayerNearMinDistanceFromCoordsCounter.Contains("{") && Profile.PlayerNearMinDistanceFromCoordsCounter.Contains("}"))
+                {
+                    if (MyAPIGateway.Utilities.GetVariable(Profile.PlayerNearMinDistanceFromCoordsCounter.Replace("{", "").Replace("}", ""), out outputPlayerNearMin))
+                        playerNearMinDistance = outputPlayerNearMin;
+                }
+                else
+                {
+                    // If the value has already been replaced by ReplaceKeys/ReplaceValues
+                    if (int.TryParse(Profile.PlayerNearMinDistanceFromCoordsCounter, out outputPlayerNearMin))
+                        playerNearMinDistance = outputPlayerNearMin;
+                }
 
                 ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(playerNearCoords, playerNearMinDistance, playerNearDistance);
 

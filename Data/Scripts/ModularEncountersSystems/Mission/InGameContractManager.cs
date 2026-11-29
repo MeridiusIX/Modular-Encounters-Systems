@@ -166,15 +166,28 @@ namespace ModularEncountersSystems.Missions
                         IMyEntity entity;
                         if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
                         {
-                            if (entity as BlockEntity != null)
+                            var grid = GridManager.GetGridEntity((entity as IMyCubeBlock)?.CubeGrid);
+
+                            if (grid != null)
                             {
-                                var cb = entity as BlockEntity;
-                                var mission = new Mission(contract.MissionProfileSubtypeId, cb.ParentGrid.Npc);
+                                BlockEntity contractBlock = null;
+                                foreach (var cb in grid.Contracts)
+                                {
+                                    if (cb.GetEntityId() == contract.BlockId)
+                                        contractBlock = cb;
+                                }
 
-                                MyAddContractResultWrapper result;
-                                mission.Init(out result, cb);
+                                if (contractBlock != null)
+                                {
+                                    var mission = new Mission(contract.MissionProfileSubtypeId, grid.Npc);
 
-                                MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
+                                    MyAddContractResultWrapper result;
+                                    mission.Init(out result, contractBlock);
+
+                                    MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
+                                    RemoveActiveContractInternal(contractId);
+                                    return;
+                                }
                             }
                         }
                     }
@@ -426,6 +439,39 @@ namespace ModularEncountersSystems.Missions
             }
 
             return false;
+        }
+
+        public static string GetActiveContracts()
+        {
+            var sb = new StringBuilder();
+
+            var allActiveContracts = MyAPIGateway.ContractSystem.ActiveContracts.ToList();
+            var mesActiveContracts = ActiveContracts;
+
+            sb.Append("::: All Active Contracts :::").AppendLine();
+            sb.Append("- Total Contract Count:       ").Append(allActiveContracts.Count).AppendLine();
+            sb.Append("- MES Contract Count:         ").Append(mesActiveContracts.Count).AppendLine();
+
+            sb.Append($"- Contract Counts per Type:").AppendLine();
+            var contractTypes = new List<Type>();
+            foreach (var contract in allActiveContracts)
+            {
+                var ct = contract.GetType();
+                if (!contractTypes.Contains(ct))
+                    contractTypes.Add(ct);
+            }
+            foreach (var ct in contractTypes)
+            {
+                var count = allActiveContracts.Count(x => x.GetType() == ct);
+                sb.Append($"  - {ct}: {count}").AppendLine();
+            }
+
+            sb.Append($"- Contracts by Player").AppendLine();
+
+
+            sb.AppendLine();
+
+            return sb.ToString();
         }
     }
 }

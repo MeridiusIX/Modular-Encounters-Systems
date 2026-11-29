@@ -15,6 +15,7 @@ using VRage.Game;
 using ModularEncountersSystems.Entities;
 using System.Diagnostics.Contracts;
 using VRage.ModAPI;
+using System.Linq;
 
 namespace ModularEncountersSystems.Missions
 {
@@ -39,6 +40,8 @@ namespace ModularEncountersSystems.Missions
             MyVisualScriptLogicProvider.ContractFailed += ContractFailed;
             MyVisualScriptLogicProvider.ContractFinished += ContractFinished;
             MyVisualScriptLogicProvider.ContractAccepted += ContractAccepted;
+
+            MyAPIGateway.ContractSystem.CustomCanActivateContract = CustomCanActivateContract;
 
             string ContractsForRemovalNameString = "";
             if (MyAPIGateway.Utilities.GetVariable<string>(_saveContractsForRemovalName, out ContractsForRemovalNameString))
@@ -67,6 +70,28 @@ namespace ModularEncountersSystems.Missions
                 ActiveContracts = new List<ActiveContract>();
 
             SaveData();
+        }
+
+        // This adds the PersistantEventConditionIds to the activation checks of Custom-type contracts.
+        public static MyActivationCustomResults CustomCanActivateContract(long contractId, long playerId)
+        {
+            MyActivationCustomResults result = MyActivationCustomResults.Success;
+
+            foreach (var contract in GeneratedContracts)
+            {
+                if (contract.ContractId == contractId)
+                {
+                    if (!contract.MissionReference.RunEventConditions())
+                    {
+                        // TODO: See if this is better than a chat message or not. Might be obstructed by the contracts screen.
+                        MyVisualScriptLogicProvider.ShowNotification("You do not meet the requirements to accept this contract.", 20000, "Red", playerId);
+                        result = MyActivationCustomResults.Fail_General;
+                        break;
+                    }
+                }
+            }
+
+            return result;
         }
 
         public static void ContractAccepted(long contractId, MyDefinitionId contractDefinitionId, long acceptingPlayerId, bool isPlayerMade, long startingBlockId, long startingFactionId, long startingStationId)

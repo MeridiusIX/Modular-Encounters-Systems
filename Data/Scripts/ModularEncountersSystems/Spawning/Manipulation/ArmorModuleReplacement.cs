@@ -211,9 +211,7 @@ namespace ModularEncountersSystems.Spawning.Manipulation
             if (block as IMyTerminalBlock != null)
             {
                 var terminalBlock = block as IMyTerminalBlock;
-                ITerminalProperty tp = terminalBlock.GetProperty("ActivateBehavior");
-                ITerminalProperty<bool> boolTp = tp != null ? tp.AsBool() : null;
-                if (boolTp != null) boolTp.SetValue(terminalBlock, true);
+                terminalBlock.ApplyAction("ActivateBehavior_On");
             }
         }
     }

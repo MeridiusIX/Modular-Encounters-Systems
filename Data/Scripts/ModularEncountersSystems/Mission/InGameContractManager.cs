@@ -133,24 +133,24 @@ namespace ModularEncountersSystems.Missions
                 if (contract == null)
                     return;
 
-                MissionProfile missionProfile = null;
-                if (!ProfileManager.MissionProfiles.TryGetValue(contract.MissionProfileSubtypeId, out missionProfile))
-                    return;
-
-                if (missionProfile.PreventAbandon)
+                MissionProfile missionProfile;
+                if (ProfileManager.MissionProfiles.TryGetValue(contract.MissionProfileSubtypeId, out missionProfile))
                 {
-                    IMyEntity entity;
-                    if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
+                    if (missionProfile.PreventAbandon)
                     {
-                        if (entity as BlockEntity != null)
+                        IMyEntity entity;
+                        if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
                         {
-                            var cb = entity as BlockEntity;
-                            var mission = new Mission(contract.MissionProfileSubtypeId, cb.ParentGrid.Npc);
+                            if (entity as BlockEntity != null)
+                            {
+                                var cb = entity as BlockEntity;
+                                var mission = new Mission(contract.MissionProfileSubtypeId, cb.ParentGrid.Npc);
 
-                            MyAddContractResultWrapper result;
-                            mission.Init(out result, cb);
+                                MyAddContractResultWrapper result;
+                                mission.Init(out result, cb);
 
-                            MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
+                                MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
+                            }
                         }
                     }
                 }

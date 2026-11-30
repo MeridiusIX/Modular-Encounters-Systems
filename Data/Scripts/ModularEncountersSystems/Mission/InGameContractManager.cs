@@ -495,8 +495,7 @@ namespace ModularEncountersSystems.Missions
                 if (!ProfileManager.MissionProfiles.TryGetValue(activeContract.MissionProfileSubtypeId, out missionProfile))
                     continue;
 
-                sb.Append($"    - {missionProfile.Title}").AppendLine();
-                sb.Append($"      - {missionProfile.ProfileSubtypeId} ({missionProfile.ContractSubtypeId})").AppendLine();
+                sb.Append($"    - {missionProfile.Title} - {missionProfile.ProfileSubtypeId} ({missionProfile.ContractSubtypeId})").AppendLine();
                 sb.Append($"      - InstanceId:           ").Append(activeContract.ContractId).AppendLine();
                 sb.Append($"      - MissionType:          ").Append(missionProfile.MissionType).AppendLine();
 

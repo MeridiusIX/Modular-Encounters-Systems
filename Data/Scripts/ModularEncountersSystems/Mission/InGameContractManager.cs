@@ -505,7 +505,7 @@ namespace ModularEncountersSystems.Missions
                 {
                     grid = GridManager.GetGridEntity((entity as IMyCubeBlock)?.CubeGrid);
                 }
-                sb.Append($"      - ContractBlock:        ").Append($"'{(entity as IMyCubeBlock).DisplayNameText}' - {grid?.GridName ?? "null"}").AppendLine();
+                sb.Append($"      - ContractBlock:        ").Append($"'{(entity as IMyCubeBlock).DisplayNameText}' - {grid?.GridName ?? "null"} ({grid?.Npc?.SpawnGroupName ?? "null"})").AppendLine();
                 sb.Append($"      - Faction:              ").Append(activeContract.FactionTag).AppendLine();
                 sb.Append($"      - Tags:                 ").Append(string.Join(", ", missionProfile.Tags)).AppendLine();
 

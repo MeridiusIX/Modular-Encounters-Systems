@@ -1,4 +1,5 @@
 ﻿using ModularEncountersSystems.Behavior.Subsystems.Trigger;
+using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Logging;
 using ModularEncountersSystems.Sync;
 using Sandbox.Definitions;
@@ -317,54 +318,39 @@ namespace ModularEncountersSystems.Helpers {
 
 		}
 
-		public static void ChangeReputationWithPlayersInRadius(IMyRemoteControl remoteControl, double radius, List<int> amounts, List<string> factions, bool applyReputationChangeToFactionMembers, int minRep, int maxRep, List<string> ReputationPlayerConditionIds = null) {
-
-			if (amounts.Count != factions.Count) {
-
+		public static void ChangeReputationWithPlayersInRadius(IMyRemoteControl remoteControl, double radius, List<int> amounts, List<string> factions, bool applyReputationChangeToFactionMembers, int minRep, int maxRep, List<string> ReputationPlayerConditionIds = null)
+        {
+			if (amounts.Count != factions.Count)
+            {
 				BehaviorLogger.Write("Could Not Do Reputation Change. Faction Tag and Rep Amount Counts Do Not Match", BehaviorDebugEnum.Action);
 				return;
-
 			}
 
-			var playerList = new List<IMyPlayer>();
 			var playerIds = new List<long>();
-			MyAPIGateway.Players.GetPlayers(playerList);
-
-			foreach (var player in playerList) {
-
-				if (player.IsBot || player.SteamUserId <= 0)
-					continue;
-
+			foreach (var player in PlayerManager.Players)
+            {
 				if (Vector3D.Distance(player.GetPosition(), remoteControl.GetPosition()) > radius)
 					continue;
 
-				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count>0)
-					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.IdentityId))
+				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count > 0)
+					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.Player.IdentityId))
 						continue;
 
-
-
-
-				if (player.IdentityId != 0 && !playerIds.Contains(player.IdentityId))
-					playerIds.Add(player.IdentityId);
-
-
+				if (player.Player.IdentityId != 0 && !playerIds.Contains(player.Player.IdentityId))
+					playerIds.Add(player.Player.IdentityId);
 			}
 
 			ChangePlayerReputationWithFactions(remoteControl, amounts, playerIds, factions, applyReputationChangeToFactionMembers, minRep, maxRep);
-
 		}
 
 
 		public static void ChangePlayerReputationWithFactions(IMyRemoteControl remoteControl, int amount, List<long> players, string factionTag, bool applyReputationChangeToFactionMembers, int minRep, int maxRep)
 		{
-
 			var amounts = new List<int>();
 			amounts.Add(amount);
 
 			var factionTags = new List<string>();
 			factionTags.Add(factionTag);
-
 
 			ChangePlayerReputationWithFactions(remoteControl, amounts, players, factionTags, applyReputationChangeToFactionMembers, minRep, maxRep);
 		}
@@ -372,28 +358,23 @@ namespace ModularEncountersSystems.Helpers {
 
 		public static List<long> GetPlayersInFaction(IMyRemoteControl remoteControl, IMyFaction faction, double radius, List<string> ReputationPlayerConditionIds = null)
         {
-			var playerList = new List<IMyPlayer>();
 			var playerIds = new List<long>();
-			MyAPIGateway.Players.GetPlayers(playerList);
-
-			foreach (var player in playerList) {
-
-				if (player.IsBot || player.SteamUserId <= 0)
-					continue;
-
-                if (faction != MyAPIGateway.Session.Factions.TryGetPlayerFaction(player.IdentityId))
+			foreach (var player in PlayerManager.Players)
+            {
+                if (faction != MyAPIGateway.Session.Factions.TryGetPlayerFaction(player.Player.IdentityId))
                     continue;
 
 				if (remoteControl != null && radius != -1 && Vector3D.Distance(player.GetPosition(), remoteControl.GetPosition()) > radius)
 					continue;
 
-				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count>0)
-					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.IdentityId))
+				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count > 0)
+					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.Player.IdentityId))
 						continue;
 
-				if (player.IdentityId != 0 && !playerIds.Contains(player.IdentityId))
-					playerIds.Add(player.IdentityId);
+				if (player.Player.IdentityId != 0 && !playerIds.Contains(player.Player.IdentityId))
+					playerIds.Add(player.Player.IdentityId);
 			}
+
             return playerIds;
 		}
 

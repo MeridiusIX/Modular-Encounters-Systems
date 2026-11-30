@@ -220,7 +220,10 @@ namespace ModularEncountersSystems.Spawning
                             IMyCockpit cockpit_temp = b.FatBlock as IMyCockpit;
                             if (!cockpit_temp.IsOccupied && !behavior.CurrentGrid.OccupiedSeatIds.Contains(cockpit_temp.EntityId))
                             {
-                                validCockpits.Add(cockpit_temp);
+                                if (profile.SpawnInMainCockpit && cockpit_temp.IsMainCockpit)
+                                    validCockpits.Add(cockpit_temp);
+                                else if (!profile.SpawnInMainCockpit)
+                                    validCockpits.Add(cockpit_temp);
                             }
                         }
 

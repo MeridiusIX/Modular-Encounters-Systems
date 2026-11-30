@@ -23,6 +23,7 @@ namespace ModularEncountersSystems.Spawning.Profiles {
         public string ChatMessageSetId;
 		public List<string> SpawnBlocks;
         public bool SpawnSeated;
+        public bool SpawnInMainCockpit;
 		public Vector3I Color;
         public List<SkinSetEnum> AssetOverrideSets;
 
@@ -72,6 +73,7 @@ namespace ModularEncountersSystems.Spawning.Profiles {
             ChatMessageSetId = "";
 			SpawnBlocks = new List<string>();
             SpawnSeated = true;
+            SpawnInMainCockpit = false;
 			Color = new Vector3I(300, 300, 300);
 			AssetOverrideSets = new List<SkinSetEnum>();
 
@@ -192,6 +194,13 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				if (tag.Contains("[SpawnSeated:")) {
 
 					TagParse.TagBoolCheck(tag, ref SpawnSeated);
+					continue;
+
+				}
+
+				if (tag.Contains("[SpawnInMainCockpit:")) {
+
+					TagParse.TagBoolCheck(tag, ref SpawnInMainCockpit);
 					continue;
 
 				}

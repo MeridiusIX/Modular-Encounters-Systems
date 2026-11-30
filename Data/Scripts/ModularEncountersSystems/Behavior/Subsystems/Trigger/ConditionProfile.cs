@@ -2119,6 +2119,23 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 }
 
 
+                lastCondition = "CheckMainCockpitOccupied";
+                if (ConditionReference.CheckMainCockpitOccupied)
+                {
+                    usedConditions++;
+
+                    if (_behavior.CurrentGrid != null && _behavior.CurrentGrid.ActiveEntity())
+                    {
+                        foreach (var cockpit in _behavior.CurrentGrid.Controllers)
+                            if (cockpit.Block as IMyCockpit != null && (cockpit.Block as IMyCockpit).IsMainCockpit)
+                            {
+                                satisfiedConditions++;
+                                break;
+                            }
+                    }
+                }
+
+
                 lastCondition = "MatchAnyCondition";
                 if (ConditionReference.MatchAnyCondition == false)
                 {

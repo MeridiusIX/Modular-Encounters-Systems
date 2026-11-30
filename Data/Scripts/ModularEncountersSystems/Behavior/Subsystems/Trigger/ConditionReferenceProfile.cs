@@ -273,7 +273,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
         public int MinRemainingBots;
 		public List<string> CheckBotTags;
 
-
+        public bool CheckMainCockpitOccupied;
+        public bool MainCockpitOccupied;
 
 
 		public Dictionary<string, Action<string, object>> EditorReference;
@@ -541,6 +542,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
             MinRemainingBots = -1;
 			CheckBotTags = new List<string>();
 
+            CheckMainCockpitOccupied = false;
+            MainCockpitOccupied = false;
+
 			ProfileSubtypeId = "";
 
 			EditorReference = new Dictionary<string, Action<string, object>> {
@@ -748,6 +752,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 				{"MinRemainingBots", (s, o) => TagParse.TagIntCheck(s, ref MinRemainingBots) },
 				{"CheckBotTags", (s, o) => TagParse.TagStringListCheck(s, ref CheckBotTags) },
 
+				{"CheckMainCockpitOccupied", (s, o) => TagParse.TagBoolCheck(s, ref CheckMainCockpitOccupied) },
+				{"MainCockpitOccupied", (s, o) => TagParse.TagBoolCheck(s, ref MainCockpitOccupied) },
 
 			};
 

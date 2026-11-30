@@ -297,7 +297,7 @@ namespace ModularEncountersSystems.Entities
             sb.Append("  - ChatMessageSetId:     ").Append(Profile?.ChatMessageSetId ?? "null").AppendLine();
             sb.Append("  - Alive:                ").Append((!Bot?.IsDead).ToString() ?? "null").AppendLine();
             sb.Append("  - Closed:               ").Append(IsClosed()).AppendLine();
-            sb.Append("  - Position:             ").Append(GetPosition()).AppendLine();
+            sb.Append("  - Position:             ").Append(VectorHelper.GetGPS(Bot?.DisplayName ?? "null", GetPosition())).AppendLine();
             sb.Append("  - Tags:                 ").Append(string.Join(",", Tags)).AppendLine();
             sb.AppendLine();
         }

@@ -488,6 +488,9 @@ namespace ModularEncountersSystems.Missions
             var playerId = player.Player.IdentityId;
             foreach (var activeContract in contracts)
             {
+                if (playerId != activeContract.PlayerId)
+                    continue;
+
                 MissionProfile missionProfile;
                 if (!ProfileManager.MissionProfiles.TryGetValue(activeContract.MissionProfileSubtypeId, out missionProfile))
                     continue;

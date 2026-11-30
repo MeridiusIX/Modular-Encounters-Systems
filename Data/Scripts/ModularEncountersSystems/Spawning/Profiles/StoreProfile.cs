@@ -415,7 +415,7 @@ namespace ModularEncountersSystems.Spawning.Profiles
             if (item.ItemType == StoreProfileItemTypes.RandomCraftable)
             {
                 var unique = types == StoreItemTypes.Offer ? _tempUniqueOffers : _tempUniqueOrders;
-                var id = RandomCraftableItemId(item, unique);
+                var id = EconomyHelper.GetRandomCraftableItemId(item, unique);
 
                 if (id.HasValue)
                 {
@@ -427,7 +427,7 @@ namespace ModularEncountersSystems.Spawning.Profiles
             if (item.ItemType == StoreProfileItemTypes.RandomItem)
             {
                 var unique = types == StoreItemTypes.Offer ? _tempUniqueOffers : _tempUniqueOrders;
-                var id = RandomItemId(item, unique);
+                var id = EconomyHelper.GetRandomItemId(item, unique);
 
                 BehaviorLogger.Write("ID Random: " + id.ToString(), BehaviorDebugEnum.Action);
 
@@ -572,46 +572,6 @@ namespace ModularEncountersSystems.Spawning.Profiles
                     item.Amount -= amountToRemove;
                 }
             }
-        }
-
-        private MyDefinitionId? RandomCraftableItemId(StoreItem item, List<MyDefinitionId> exclusionList)
-        {
-            if (item.ItemSubtypeId == "Component" && EconomyHelper.CraftableComponents.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.CraftableComponents, exclusionList);
-
-            if (item.ItemSubtypeId == "Ammo" && EconomyHelper.CraftableAmmo.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.CraftableAmmo, exclusionList);
-
-            if (item.ItemSubtypeId == "Tool" && EconomyHelper.CraftableTools.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.CraftableTools, exclusionList);
-
-            if (EconomyHelper.AssemblerCraftableItems.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.AssemblerCraftableItems, exclusionList);
-
-            return null;
-        }
-
-        private MyDefinitionId? RandomItemId(StoreItem item, List<MyDefinitionId> exclusionList)
-        {
-            if (item.ItemSubtypeId == "Ingot" && EconomyHelper.PublicIngots.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.PublicIngots, exclusionList);
-
-            if (item.ItemSubtypeId == "Consumable" && EconomyHelper.PublicConsumables.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.PublicConsumables, exclusionList);
-
-            if (item.ItemSubtypeId == "Component" && EconomyHelper.PublicComponents.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.PublicComponents, exclusionList);
-
-            if (item.ItemSubtypeId == "Ammo" && EconomyHelper.PublicAmmos.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.PublicAmmos, exclusionList);
-
-            if (item.ItemSubtypeId == "Tool" && EconomyHelper.PublicTools.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.PublicTools, exclusionList);
-
-            if (EconomyHelper.PublicItems.Count > 0)
-                return CollectionHelper.GetRandomIdFromList(EconomyHelper.AssemblerCraftableItems, exclusionList);
-
-            return null;
         }
 
         private void PrepareTempIndexList(List<int> list, int randomAmount, int itemCount)

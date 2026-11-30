@@ -1,5 +1,6 @@
 using ModularEncountersSystems.Configuration;
 using ModularEncountersSystems.Entities;
+using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using ModularEncountersSystems.Spawning;
 using ModularEncountersSystems.Spawning.Profiles;
@@ -970,7 +971,45 @@ namespace ModularEncountersSystems.Helpers {
 
 		}
 
+        public static MyDefinitionId? GetRandomCraftableItemId(StoreItem item, List<MyDefinitionId> exclusionList)
+        {
+            if (item.ItemSubtypeId == "Component" && CraftableComponents.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(CraftableComponents, exclusionList);
 
+            if (item.ItemSubtypeId == "Ammo" && CraftableAmmo.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(CraftableAmmo, exclusionList);
+
+            if (item.ItemSubtypeId == "Tool" && CraftableTools.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(CraftableTools, exclusionList);
+
+            if (AssemblerCraftableItems.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(AssemblerCraftableItems, exclusionList);
+
+            return null;
+        }
+
+        public static MyDefinitionId? GetRandomItemId(StoreItem item, List<MyDefinitionId> exclusionList)
+        {
+            if (item.ItemSubtypeId == "Ingot" && PublicIngots.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(PublicIngots, exclusionList);
+
+            if (item.ItemSubtypeId == "Consumable" && PublicConsumables.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(PublicConsumables, exclusionList);
+
+            if (item.ItemSubtypeId == "Component" && PublicComponents.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(PublicComponents, exclusionList);
+
+            if (item.ItemSubtypeId == "Ammo" && PublicAmmos.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(PublicAmmos, exclusionList);
+
+            if (item.ItemSubtypeId == "Tool" && PublicTools.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(PublicTools, exclusionList);
+
+            if (PublicItems.Count > 0)
+                return CollectionHelper.GetRandomIdFromList(AssemblerCraftableItems, exclusionList);
+
+            return null;
+        }
 
 		public static void OnSaleComplete(int amtSold, int amtRemain, long cost, long storeOwner, long customer) {
 

@@ -60,7 +60,6 @@ namespace ModularEncountersSystems.Spawning {
 		public static HashSet<string> InProgress = new HashSet<string>();
 
 		private static List<IMyCubeGrid> _tempGrids = new List<IMyCubeGrid>();
-		private static List<IMyPlayer> _tempPlayers = new List<IMyPlayer>();
 		private static HashSet<IMyEntity> _tempEntities = new HashSet<IMyEntity>();
 		private static HashSet<long> _tempCheckedCharacters = new HashSet<long>();
 
@@ -452,23 +451,17 @@ namespace ModularEncountersSystems.Spawning {
 			}
 
 			_tempCheckedCharacters.Clear();
-			_tempPlayers.Clear();
-			MyAPIGateway.Players.GetPlayers(_tempPlayers);
 
-			foreach (var player in _tempPlayers) {
+			foreach (var player in PlayerManager.Players)
+            {
+				if (player.Player.Character != null)
+					_tempCheckedCharacters.Add(player.Player.Character.EntityId);
 
-				if (player == null || !FactionHelper.IsIdentityPlayer(player.IdentityId))
-					continue;
-
-				if (player.Character != null)
-					_tempCheckedCharacters.Add(player.Character.EntityId);
-
-				if (player.Character == null && player.Controller?.ControlledEntity?.Entity == null)
+				if (player.Player.Character == null && player.Player.Controller?.ControlledEntity?.Entity == null)
 					continue;
 
 				if (IsInsideSite(site, player.GetPosition()))
-					site.Blockers.Add("player " + (player.DisplayName ?? player.SteamUserId.ToString()));
-
+					site.Blockers.Add("player " + (player.Player.DisplayName ?? player.Player.SteamUserId.ToString()));
 			}
 
 			_tempEntities.Clear();
@@ -489,7 +482,6 @@ namespace ModularEncountersSystems.Spawning {
 			}
 
 			_tempEntities.Clear();
-			_tempPlayers.Clear();
 			_tempGrids.Clear();
 
 		}

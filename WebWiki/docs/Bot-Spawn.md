@@ -1,4 +1,4 @@
-#Bot-Spawn.md
+# Bot-Spawn
 
 Bot Spawn Profiles in Modular Encounters Systems allow you to specify a set of rules for how a bot is configured before it is spawned by the base game or the AiEnabled mod.
 

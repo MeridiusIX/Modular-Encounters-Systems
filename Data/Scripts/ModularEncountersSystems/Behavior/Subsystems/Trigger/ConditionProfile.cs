@@ -1354,61 +1354,39 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastCondition = "CheckPlayerReputation";
                 if (ConditionReference.CheckPlayerReputation)
                 {
-
                     usedConditions++;
 
-                    List<IMyPlayer> ListOfPlayersinRange = null;
+                    List<PlayerEntity> ListOfPlayersInRange = null;
                     List<long> ListOfPlayerIds = new List<long>();
 
                     int amountofplayersmatch = 0;
 
                     if (command != null)
                     {
-
                         //If trigger is buttonpress for example, then use only that player to check wether the condition is satisfied
                         if (command.PlayerIdentity != 0)
-                        {
-
                             ListOfPlayerIds.Add(command.PlayerIdentity);
-
-                        }
-
 
                         //If trigger is buttonpress for example, then use only that player to check wether the condition is satisfied
                         if (command != null && command.PlayerIdentity != 0)
                         {
 
-
-
                         }
                         else
                         {
-
                             var gridcoords = _behavior.RemoteControl.GetPosition();
-                            ListOfPlayersinRange = TargetHelper.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck);
-                            foreach (IMyPlayer Player in ListOfPlayersinRange)
-                            {
-
-                                ListOfPlayerIds.Add(Player.IdentityId);
-
-                            }
-
+                            PlayerManager.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck, out ListOfPlayersInRange);
+                            foreach (var player in ListOfPlayersInRange)
+                                ListOfPlayerIds.Add(player.Player.IdentityId);
                         }
-
                     }
                     else
                     {
-
                         //If not, then check for all the players in range
                         var gridcoords = _behavior.RemoteControl.GetPosition();
-                        ListOfPlayersinRange = TargetHelper.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck);
-                        foreach (IMyPlayer Player in ListOfPlayersinRange)
-                        {
-
-                            ListOfPlayerIds.Add(Player.IdentityId);
-
-                        }
-
+                        PlayerManager.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck, out ListOfPlayersInRange);
+                        foreach (var player in ListOfPlayersInRange)
+                            ListOfPlayerIds.Add(player.Player.IdentityId);
                     }
 
                     int amountofplayers = ListOfPlayerIds.Count;

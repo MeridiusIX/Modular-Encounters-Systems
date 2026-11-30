@@ -460,7 +460,7 @@ namespace ModularEncountersSystems.Events.Condition
             {
                 usedConditions++;
 
-                List<IMyPlayer> ListOfPlayersinRange = null;
+                List<PlayerEntity> ListOfPlayersInRange = null;
                 List<long> ListOfPlayerIds = new List<long>();
 
                 var playerNearCoords = Profile.PlayerNearCoords;
@@ -496,9 +496,9 @@ namespace ModularEncountersSystems.Events.Condition
                         playerNearMinDistance = outputPlayerNearMin;
                 }
 
-                ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(playerNearCoords, playerNearMinDistance, playerNearDistance);
+                ListOfPlayersInRange = TargetHelper.GetPlayersWithinRange(playerNearCoords, playerNearMinDistance, playerNearDistance);
 
-                if (ListOfPlayersinRange.Count > 0)
+                if (ListOfPlayersInRange.Count > 0)
                     satisfiedConditions++;
             }
 

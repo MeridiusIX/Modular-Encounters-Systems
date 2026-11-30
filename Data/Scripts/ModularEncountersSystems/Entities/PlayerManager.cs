@@ -92,7 +92,7 @@ namespace ModularEncountersSystems.Entities
         }
 
 
-        public static void GetPlayersWithinDistance(Vector3D position, int distance, out List<PlayerEntity> playerEntities)
+        public static void GetPlayersWithinDistance(Vector3D position, double distance, out List<PlayerEntity> playerEntities)
         {
             playerEntities = new List<PlayerEntity>();
 

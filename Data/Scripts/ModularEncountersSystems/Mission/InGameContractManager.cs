@@ -497,6 +497,7 @@ namespace ModularEncountersSystems.Missions
 
                 sb.Append($"    - {missionProfile.Title}").AppendLine();
                 sb.Append($"      - {missionProfile.ProfileSubtypeId} ({missionProfile.ContractSubtypeId})").AppendLine();
+                sb.Append($"      - InstanceId:           ").Append(activeContract.ContractId).AppendLine();
                 sb.Append($"      - MissionType:          ").Append(missionProfile.MissionType).AppendLine();
 
                 GridEntity grid = null;

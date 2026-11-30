@@ -14,6 +14,7 @@ using ModularEncountersSystems.Behavior.Subsystems.Trigger;
 using ModularEncountersSystems.Spawning;
 using VRageMath;
 using ModularEncountersSystems.Entities;
+using System.Linq;
 
 namespace ModularEncountersSystems.Events.Condition
 {
@@ -504,10 +505,6 @@ namespace ModularEncountersSystems.Events.Condition
             if (Profile.CheckPlayerCondition)
             {
                 usedConditions++;
-
-                var playerList = new List<IMyPlayer>();
-                MyAPIGateway.Players.GetPlayers(playerList);
-
                 foreach (var player in PlayerManager.Players)
                 {
                     if (PlayerCondition.ArePlayerConditionsMet(Profile.PlayerConditionIds, player.Player.IdentityId, Profile.OverridePlayerConditionPosition, Profile.OverridePosition, Profile.AddPlayerConditionPlayerTags, Profile.AddIncludedPlayerTags, Profile.AddExcludedPlayerTag))
@@ -515,10 +512,7 @@ namespace ModularEncountersSystems.Events.Condition
                         satisfiedConditions++;
                         break;
                     }
-
-
                 }
-
             }
 
 
@@ -538,19 +532,17 @@ namespace ModularEncountersSystems.Events.Condition
                 }
                 else
                 {
-                    var playerList = new List<IMyPlayer>();
-                    if (comparetype == ThreatScoreTypeEnum.Player)
-                    {
-                        MyAPIGateway.Players.GetPlayers(playerList);
-                    }
-                    if (comparetype == ThreatScoreTypeEnum.PlayerLocation)
-                    {
-                        playerList = TargetHelper.GetPlayersWithinDistance(Profile.ThreatScoreVector3, Profile.ThreatScoreDistanceFromVector3);
-                    }
+                    var playerList = new List<PlayerEntity>();
 
-                    foreach (IMyPlayer Player in playerList)
+                    if (comparetype == ThreatScoreTypeEnum.Player)
+                        playerList = PlayerManager.Players.ToList();
+
+                    else if (comparetype == ThreatScoreTypeEnum.PlayerLocation)
+                        PlayerManager.GetPlayersWithinDistance(Profile.ThreatScoreVector3, Profile.ThreatScoreDistanceFromVector3, out playerList);
+
+                    foreach (var player in PlayerManager.Players)
                     {
-                        if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, Player.GetPosition(), Profile.ThreatScoreGridConfiguration) >= Profile.ThreatScoreAmount)
+                        if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, player.Player.GetPosition(), Profile.ThreatScoreGridConfiguration) >= Profile.ThreatScoreAmount)
                         {
                             satisfiedConditions++;
                             break;

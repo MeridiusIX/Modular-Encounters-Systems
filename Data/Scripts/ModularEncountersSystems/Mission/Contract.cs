@@ -14,6 +14,7 @@ using Sandbox.ModAPI.Contracts;
 using VRage.Game;
 using ModularEncountersSystems.Entities;
 using ProtoBuf;
+using System.Linq;
 
 namespace ModularEncountersSystems.Missions
 {
@@ -96,9 +97,10 @@ namespace ModularEncountersSystems.Missions
 
             if (!MissionReference.Profile.SoloMission && acceptingPlayerFaction != null)
             {
-                List<long> localPlayerIdList;
-                PlayerManager.PlayersNearby(position, 400, out localPlayerIdList);
+                List<PlayerEntity> localPlayerList;
+                PlayerManager.GetPlayersWithinDistance(position, 400, out localPlayerList);
 
+                List<long> localPlayerIdList = localPlayerList.Select(x => x.Player.IdentityId).ToList();
                 foreach (var playerId in localPlayerIdList)
                 {
                     if (playerId == playerIdentityId)

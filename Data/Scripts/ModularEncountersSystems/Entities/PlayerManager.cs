@@ -92,9 +92,9 @@ namespace ModularEncountersSystems.Entities
         }
 
 
-        public static void PlayersNearby(Vector3D position, int distance, out List<long> playerId)
+        public static void GetPlayersWithinDistance(Vector3D position, int distance, out List<PlayerEntity> playerEntities)
         {
-            playerId = new List<long>();
+            playerEntities = new List<PlayerEntity>();
 
             foreach (var player in Players)
             {
@@ -102,9 +102,7 @@ namespace ModularEncountersSystems.Entities
                     continue;
 
                 if (Vector3D.Distance(player.GetPosition(), position) < distance)
-                {
-                    playerId.Add(player.Player.IdentityId);
-                }
+                    playerEntities.Add(player);
             }
         }
 

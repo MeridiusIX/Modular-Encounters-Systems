@@ -38,7 +38,7 @@ namespace ModularEncountersSystems.Missions {
         public bool SoloMission;
 
         //Conditions
-        public List<string> PersistantEventConditionIds;
+        public List<string> PersistentEventConditionIds;
         public List<string> EventConditionIds;
         public bool UseAnyPassingEventCondition;
 
@@ -79,7 +79,7 @@ namespace ModularEncountersSystems.Missions {
 
             SoloMission = false;
 
-            PersistantEventConditionIds = new List<string>();
+            PersistentEventConditionIds = new List<string>();
             UseAnyPassingEventCondition = false;
             EventConditionIds = new List<string>();
 
@@ -111,7 +111,8 @@ namespace ModularEncountersSystems.Missions {
                 {"ReplaceValues", (s, o) => TagParse.TagStringListCheck(s, false,ref ReplaceValues) },
                 {"ReplacePairs", (s, o) => TagParse.TagStringDictCheck(s,ref ReplacePairs) },
 
-                {"PersistantEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantEventConditionIds) },
+                {"PersistantEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentEventConditionIds) }, // Kept for backwards compatibility
+                {"PersistentEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentEventConditionIds) },
                 {"UseAnyPassingEventCondition", (s, o) => TagParse.TagBoolCheck(s, ref UseAnyPassingEventCondition) },
                 {"EventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref EventConditionIds) },
 

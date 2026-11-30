@@ -296,7 +296,7 @@ namespace ModularEncountersSystems.Missions
             }
 
 
-            foreach (var id in Profile.PersistantEventConditionIds)
+            foreach (var id in Profile.PersistentEventConditionIds)
             {
                 EventCondition conditionProfile = null;
 

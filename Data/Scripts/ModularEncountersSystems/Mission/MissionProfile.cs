@@ -113,6 +113,7 @@ namespace ModularEncountersSystems.Missions {
 
                 {"PersistantEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentEventConditionIds) }, // Kept for backwards compatibility
                 {"PersistentEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentEventConditionIds) },
+
                 {"UseAnyPassingEventCondition", (s, o) => TagParse.TagBoolCheck(s, ref UseAnyPassingEventCondition) },
                 {"EventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref EventConditionIds) },
 

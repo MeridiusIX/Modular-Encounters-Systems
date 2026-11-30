@@ -39,7 +39,7 @@ namespace ModularEncountersSystems.Missions
         public List<string> ReplaceValues;
 
         public List<EventCondition> Conditions;
-        public List<EventCondition> PersistantConditions;
+        public List<EventCondition> PersistentConditions;
         public List<PlayerCondition> PlayerConditions;
         public List<PlayerCondition> LeadPlayerConditions;
 
@@ -271,7 +271,7 @@ namespace ModularEncountersSystems.Missions
             LeadPlayerConditions = new List<PlayerCondition>();
             PlayerConditions = new List<PlayerCondition>();
 
-            PersistantConditions = new List<EventCondition>();
+            PersistentConditions = new List<EventCondition>();
             Conditions = new List<EventCondition>();
 
             //Get the profiles:
@@ -302,7 +302,7 @@ namespace ModularEncountersSystems.Missions
 
                 if (ProfileManager.EventConditions.TryGetValue(id, out conditionProfile))
                 {
-                    PersistantConditions.Add(conditionProfile);
+                    PersistentConditions.Add(conditionProfile);
                 }
             }
 
@@ -319,7 +319,7 @@ namespace ModularEncountersSystems.Missions
 
         public bool RunEventConditions()
         {
-            if (!EventCondition.AreConditionsMet(false, this.PersistantConditions))
+            if (!EventCondition.AreConditionsMet(false, this.PersistentConditions))
             {
                 //MyVisualScriptLogicProvider.ShowNotificationToAll("Conditions not Met", 20000, "Red");
                 return false;

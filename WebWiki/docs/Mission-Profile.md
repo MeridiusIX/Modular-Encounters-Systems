@@ -157,13 +157,29 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Allowed Values:|Any text|
 |Multiple Tag Allowed:|Yes|
 
-<!--PersistantEventConditionIds-->
-|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|PersistantEventConditionIds|
+<!--MissionType-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|MissionType|
 |:----|:----|
-|Tag Format:|`[PersistantEventConditionIds:Value]`|
-|Description:|The SubtypeId of the Event Condition definition which decides whether the contract can be accepted.|
-|Allowed Values:|Any Event Condition SubtypeId|
-|Multiple Tag Allowed:|Yes|
+|Tag Format:|`[MissionType:Value]`|
+|Description:|The type of the contract. Anything but `Custom` comes with predefined logic.|
+|Allowed Values:|`Custom`<br/>`Acquisition`|
+|Multiple Tag Allowed:|No|
+
+<!--OverrideFaction-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|OverrideFaction|
+|:----|:----|
+|Tag Format:|`[OverrideFaction:Value]`|
+|Description:|If the contract should not be issued by the faction the contract block belongs to, an override can be defined here.|
+|Allowed Values:|Any valid faction tag.|
+|Multiple Tag Allowed:|No|
+
+<!--StoreProfileId-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|StoreProfileId|
+|:----|:----|
+|Tag Format:|`[StoreProfileId:Value]`|
+|Description:|The Store Profile SubtypeId defined here supplies the information on the items that a contract asks the player to deliver in `Acquisition`-type contracts.|
+|Allowed Values:|A valid Store Profile SubtypeId.|
+|Multiple Tag Allowed:|No|
 
 <!--PersistentEventConditionIds-->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|PersistentEventConditionIds|
@@ -179,7 +195,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag Format:|`[UseAnyPassingEventCondition:Value]`|
 |Description:|If any of the listed event condition profiles in `[EventConditionIds:Value]` pass, the contract can be accepted.|
 |Allowed Values:|`true`<br/>`false`|
-|Multiple Tag Allowed:|Yes|
+|Multiple Tag Allowed:|No|
 
 <!--EventConditionIds-->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EventConditionIds|
@@ -188,3 +204,66 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Description:|The SubtypeId of the Event Condition definition which decides whether the contract can be accepted.|
 |Allowed Values:|Any Event Condition SubtypeId|
 |Multiple Tag Allowed:|Yes|
+
+<!--LeadPlayerConditionIds-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|LeadPlayerConditionIds|
+|:----|:----|
+|Tag Format:|`[LeadPlayerConditionIds:Value]`|
+|Description:||
+|Allowed Values:|Any Player Condition SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--PlayerConditionIds-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|PlayerConditionIds|
+|:----|:----|
+|Tag Format:|`[PlayerConditionIds:Value]`|
+|Description:||
+|Allowed Values:|Any Player Condition SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--InstanceEventGroupId-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|InstanceEventGroupId|
+|:----|:----|
+|Tag Format:|`[InstanceEventGroupId:Value]`|
+|Description:|The SubtypeId of the Event Template Group whose logic will be instanced for this contract.|
+|Allowed Values:|Any Event Template Group|
+|Multiple Tag Allowed:|No|
+
+<!--SoloMission-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SoloMission|
+|:----|:----|
+|Tag Format:|`[SoloMission:Value]`|
+|Description:||
+|Allowed Values:|`true`<br/>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--Exclusive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|Exclusive|
+|:----|:----|
+|Tag Format:|`[Exclusive:Value]`|
+|Description:|Only one instance of this contract can be active in the world at a time. When a player accepts this contract, it is removed from all contract blocks in the world.|
+|Allowed Values:|`true`<br/>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--PreventAbandon-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|PreventAbandon|
+|:----|:----|
+|Tag Format:|`[PreventAbandon:Value]`|
+|Description:|Re-issues the contract to the player immediately if they abandon it, effectively preventing it from being abandoned.|
+|Allowed Values:|`true`<br/>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--CustomApiMapping-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CustomApiMapping|
+|:----|:----|
+|Tag Format:|`[CustomApiMapping:Value]`|
+|Description:||
+|Multiple Tag Allowed:|Yes|
+
+<!--ActivateBooleanNameOnSucces-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateBooleanNameOnSucces|
+|:----|:----|
+|Tag Format:|`[ActivateBooleanNameOnSucces:Value]`|
+|Description:|The Sandbox Boolean that should be set to `true` if the contract has successfully been completed.|
+|Allowed Values:|Any Sandbox Boolean name|
+|Multiple Tag Allowed:|No|

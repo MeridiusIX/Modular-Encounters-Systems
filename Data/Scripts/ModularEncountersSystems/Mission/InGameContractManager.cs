@@ -96,210 +96,202 @@ namespace ModularEncountersSystems.Missions
 
         public static void ContractAccepted(long contractId, MyDefinitionId contractDefinitionId, long acceptingPlayerId, bool isPlayerMade, long startingBlockId, long startingFactionId, long startingStationId)
         {
-            if (isPlayerMade)
+            if (!isPlayerMade)
+                return;
+
+            for (int i = GeneratedContracts.Count - 1; i >= 0; i--)
             {
-                for (int i = GeneratedContracts.Count - 1; i >= 0; i--)
+                var contract = GeneratedContracts[i];
+
+                if (contract.ContractId == contractId)
                 {
-                    var contract = GeneratedContracts[i];
-
-                    if (contract.ContractId == contractId)
+                    if (!contract.MissionReference.RunEventConditions())
                     {
-                        if (!contract.MissionReference.RunEventConditions())
-                        {
-                            MyVisualScriptLogicProvider.SendChatMessageColored("Contract no longer available. We apologize for the inconvenience", Color.Olive, "Contracts", acceptingPlayerId);
+                        MyVisualScriptLogicProvider.SendChatMessageColored("Contract no longer available. We apologize for the inconvenience", Color.Olive, "Contracts", acceptingPlayerId);
 
-                            //Eventconditions not satisfied remove contract;
-                            PurgeContractsWithMissionSubtypeId(contract.MissionReference.ProfileSubtypeId);
+                        //Eventconditions not satisfied remove contract;
+                        PurgeContractsWithMissionSubtypeId(contract.MissionReference.ProfileSubtypeId);
 
-                            var player = PlayerManager.GetPlayerWithIdentityId(acceptingPlayerId);
-                            if (player != null)
-                                player.Player.RequestChangeBalance(contract.MissionReference.Collateral);
+                        var player = PlayerManager.GetPlayerWithIdentityId(acceptingPlayerId);
+                        if (player != null)
+                            player.Player.RequestChangeBalance(contract.MissionReference.Collateral);
 
-                            GeneratedContracts.RemoveAt(i);
-                            ContractsForRemoval.Remove(contract.ContractId);
-                            return;
-                        }
-
-                        if (contract.TryToActivateCustomContract(acceptingPlayerId))
-                        {
-                            GeneratedContracts.RemoveAt(i);
-                            ContractsForRemoval.Remove(contract.ContractId);
-                        }
-                        else
-                        {
-                            //PlayerConditions not satisfied, so reAdd the contract to the block
-                            MyAPIGateway.Utilities.InvokeOnGameThread(() =>
-                            {
-                                MyAPIGateway.ContractSystem.RemoveContract(contractId);
-                            });
-
-                            var player = PlayerManager.GetPlayerWithIdentityId(acceptingPlayerId);
-
-                            if (player != null)
-                                player.Player.RequestChangeBalance(contract.MissionReference.Collateral);
-
-                            GeneratedContracts.RemoveAt(i);
-                            ContractsForRemoval.Remove(contract.ContractId);
-                            contract.MissionReference.ReAddContractToBlock(contract.ContractId);
-                        }
-
+                        GeneratedContracts.RemoveAt(i);
+                        ContractsForRemoval.Remove(contract.ContractId);
                         return;
                     }
+
+                    if (contract.TryToActivateCustomContract(acceptingPlayerId))
+                    {
+                        GeneratedContracts.RemoveAt(i);
+                        ContractsForRemoval.Remove(contract.ContractId);
+                    }
+                    else
+                    {
+                        //PlayerConditions not satisfied, so reAdd the contract to the block
+                        MyAPIGateway.Utilities.InvokeOnGameThread(() => {MyAPIGateway.ContractSystem.RemoveContract(contractId);});
+
+                        var player = PlayerManager.GetPlayerWithIdentityId(acceptingPlayerId);
+
+                        if (player != null)
+                            player.Player.RequestChangeBalance(contract.MissionReference.Collateral);
+
+                        GeneratedContracts.RemoveAt(i);
+                        ContractsForRemoval.Remove(contract.ContractId);
+                        contract.MissionReference.ReAddContractToBlock(contract.ContractId);
+                    }
+
+                    return;
                 }
             }
         }
 
         public static void ContractAbandoned(long contractId, MyDefinitionId contractDefinitionId, long acceptingPlayerId, bool isPlayerMade, long startingBlockId, long startingFactionId, long startingStationId)
         {
-            if (isPlayerMade)
+            if (!isPlayerMade)
+                return;
+
+            var contract = GetActiveContract(contractId);
+            if (contract == null)
+                return;
+
+            MissionProfile missionProfile;
+            if (ProfileManager.MissionProfiles.TryGetValue(contract.MissionProfileSubtypeId, out missionProfile))
             {
-                var contract = GetActiveContract(contractId);
-
-                if (contract == null)
-                    return;
-
-                MissionProfile missionProfile;
-                if (ProfileManager.MissionProfiles.TryGetValue(contract.MissionProfileSubtypeId, out missionProfile))
+                if (missionProfile.PreventAbandon)
                 {
-                    if (missionProfile.PreventAbandon)
+                    IMyEntity entity;
+                    if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
                     {
-                        IMyEntity entity;
-                        if (MyAPIGateway.Entities.TryGetEntityById(contract.BlockId, out entity))
+                        var grid = GridManager.GetGridEntity((entity as IMyCubeBlock)?.CubeGrid);
+                        if (grid != null)
                         {
-                            var grid = GridManager.GetGridEntity((entity as IMyCubeBlock)?.CubeGrid);
-                            if (grid != null)
+                            BlockEntity contractBlock = null;
+                            foreach (var cb in grid.Contracts)
                             {
-                                BlockEntity contractBlock = null;
-                                foreach (var cb in grid.Contracts)
-                                {
-                                    if (cb.GetEntityId() == contract.BlockId)
-                                        contractBlock = cb;
-                                }
+                                if (cb.GetEntityId() == contract.BlockId)
+                                    contractBlock = cb;
+                            }
 
-                                if (contractBlock != null)
-                                {
-                                    var mission = new Mission(contract.MissionProfileSubtypeId, grid.Npc);
+                            if (contractBlock != null)
+                            {
+                                var mission = new Mission(contract.MissionProfileSubtypeId, grid.Npc);
 
-                                    MyAddContractResultWrapper result;
-                                    mission.Init(out result, contractBlock);
+                                MyAddContractResultWrapper result;
+                                mission.Init(out result, contractBlock);
 
-                                    MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
-                                    RemoveActiveContractInternal(contractId);
-                                    return;
-                                }
+                                MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
+                                RemoveActiveContractInternal(contractId);
+                                return;
                             }
                         }
                     }
                 }
-
-                for (int i = 0; i < Events.EventManager.EventsList.Count; i++)
-                {
-                    var thisEvent = Events.EventManager.EventsList[i];
-
-                    if (!thisEvent.Valid)
-                        continue;
-
-                    var thisEventTag = $"Abandoned@{contractId}";
-                    if (thisEvent.Profile.Tags.Contains(thisEventTag))
-                    {
-                        thisEvent.ActivateEventActions();
-                        thisEvent.RunCount++;
-                    }
-                }
-
-                var PlayerList = new List<long>();
-
-                foreach (var player in PlayerManager.Players)
-                {
-                    if (player.ProgressionData.Tags.Contains($"LeadPlayer@{contractId}"))
-                    {
-                        player.ProgressionData.Tags.Remove($"LeadPlayer@{contractId}");
-                    }
-
-                    if (player.ProgressionData.Tags.Contains($"@{contractId}"))
-                    {
-                        PlayerList.Add(player.Player.IdentityId);
-                        player.ProgressionData.Tags.Remove($"@{contractId}");
-                    }
-
-                }
-                //MyVisualScriptLogicProvider.ShowNotificationToAll("ContractAbandoned", 15000, "Red");
-
-                FactionHelper.ChangePlayerReputationWithFactions(null, -contract.FailReputationPrice, PlayerList, contract.FactionTag, false, -1501, 1501);
-                RemoveActiveContractInternal(contractId);
             }
+
+            for (int i = 0; i < Events.EventManager.EventsList.Count; i++)
+            {
+                var thisEvent = Events.EventManager.EventsList[i];
+
+                if (!thisEvent.Valid)
+                    continue;
+
+                var thisEventTag = $"Abandoned@{contractId}";
+                if (thisEvent.Profile.Tags.Contains(thisEventTag))
+                {
+                    thisEvent.ActivateEventActions();
+                    thisEvent.RunCount++;
+                }
+            }
+
+            var PlayerList = new List<long>();
+
+            foreach (var player in PlayerManager.Players)
+            {
+                if (player.ProgressionData.Tags.Contains($"LeadPlayer@{contractId}"))
+                {
+                    player.ProgressionData.Tags.Remove($"LeadPlayer@{contractId}");
+                }
+
+                if (player.ProgressionData.Tags.Contains($"@{contractId}"))
+                {
+                    PlayerList.Add(player.Player.IdentityId);
+                    player.ProgressionData.Tags.Remove($"@{contractId}");
+                }
+
+            }
+
+            FactionHelper.ChangePlayerReputationWithFactions(null, -contract.FailReputationPrice, PlayerList, contract.FactionTag, false, -1501, 1501);
+            RemoveActiveContractInternal(contractId);
         }
 
         public static void ContractFailed(long contractId, MyDefinitionId contractDefinitionId, long acceptingPlayerId, bool isPlayerMade, long startingBlockId, long startingFactionId, long startingStationId, bool IsAbandon)
         {
-            if (isPlayerMade)
+            if (!isPlayerMade)
+                return;
+
+            var contract = GetActiveContract(contractId);
+            if (contract == null)
+                return;
+
+            for (int i = 0; i < Events.EventManager.EventsList.Count; i++)
             {
-                var contract = GetActiveContract(contractId);
+                var thisEvent = Events.EventManager.EventsList[i];
 
-                if (contract == null)
-                    return;
+                if (!thisEvent.Valid)
+                    continue;
 
-                for (int i = 0; i < Events.EventManager.EventsList.Count; i++)
+                var thisEventTag = $"Failed@{contractId}";
+                if (thisEvent.Profile.Tags.Contains(thisEventTag))
                 {
-                    var thisEvent = Events.EventManager.EventsList[i];
-
-                    if (!thisEvent.Valid)
-                        continue;
-
-                    var thisEventTag = $"Failed@{contractId}";
-                    if (thisEvent.Profile.Tags.Contains(thisEventTag))
-                    {
-                        thisEvent.ActivateEventActions();
-                        thisEvent.RunCount++;
-                    }
+                    thisEvent.ActivateEventActions();
+                    thisEvent.RunCount++;
                 }
-
-                foreach (var player in PlayerManager.Players)
-                {
-                    if (player.ProgressionData.Tags.Contains($"LeadPlayer@{contractId}"))
-                        player.ProgressionData.Tags.Remove($"LeadPlayer@{contractId}");
-
-                    if (player.ProgressionData.Tags.Contains($"@{contractId}"))
-                        player.ProgressionData.Tags.Remove($"@{contractId}");
-                }
-
-                RemoveActiveContractInternal(contractId);
             }
+
+            foreach (var player in PlayerManager.Players)
+            {
+                if (player.ProgressionData.Tags.Contains($"LeadPlayer@{contractId}"))
+                    player.ProgressionData.Tags.Remove($"LeadPlayer@{contractId}");
+
+                if (player.ProgressionData.Tags.Contains($"@{contractId}"))
+                    player.ProgressionData.Tags.Remove($"@{contractId}");
+            }
+
+            RemoveActiveContractInternal(contractId);
         }
 
         public static void ContractFinished(long contractId, MyDefinitionId contractDefinitionId, long acceptingPlayerId, bool isPlayerMade, long startingBlockId, long startingFactionId, long startingStationId)
         {
-            if (isPlayerMade)
+            if (!isPlayerMade)
+                return;
+
+            var contract = GetActiveContract(contractId);
+            if (contract == null)
+                return;
+
+            var PlayerList = new List<long>();
+            foreach (var player in PlayerManager.Players)
             {
-                var contract = GetActiveContract(contractId);
-
-                if (contract == null)
-                    return;
-
-                var PlayerList = new List<long>();
-
-                foreach (var player in PlayerManager.Players)
+                if (player.ProgressionData.Tags.Contains($"LeadPlayer@{contractId}"))
                 {
-                    if (player.ProgressionData.Tags.Contains($"LeadPlayer@{contractId}"))
-                    {
-                        //player.Player.RequestChangeBalance(contract.Reward); Keen is able to this. But not reputation
-                        player.ProgressionData.Tags.Remove($"LeadPlayer@{contractId}");
-                    }
-
-                    if (player.ProgressionData.Tags.Contains($"@{contractId}"))
-                    {
-                        PlayerList.Add(player.Player.IdentityId);
-                        player.ProgressionData.Tags.Remove($"@{contractId}");
-                    }
+                    //player.Player.RequestChangeBalance(contract.Reward); Keen is able to this. But not reputation
+                    player.ProgressionData.Tags.Remove($"LeadPlayer@{contractId}");
                 }
 
-                FactionHelper.ChangePlayerReputationWithFactions(null, contract.ReputationReward, PlayerList, contract.FactionTag, false, -1501, 1501);
-
-                if (!string.IsNullOrEmpty(contract.ActivateBooleanNameOnSucces))
-                    MyAPIGateway.Utilities.SetVariable<bool>(contract.ActivateBooleanNameOnSucces, true);
-
-                RemoveActiveContractInternal(contractId);
+                if (player.ProgressionData.Tags.Contains($"@{contractId}"))
+                {
+                    PlayerList.Add(player.Player.IdentityId);
+                    player.ProgressionData.Tags.Remove($"@{contractId}");
+                }
             }
+
+            FactionHelper.ChangePlayerReputationWithFactions(null, contract.ReputationReward, PlayerList, contract.FactionTag, false, -1501, 1501);
+
+            if (!string.IsNullOrEmpty(contract.ActivateBooleanNameOnSucces))
+                MyAPIGateway.Utilities.SetVariable<bool>(contract.ActivateBooleanNameOnSucces, true);
+
+            RemoveActiveContractInternal(contractId);
         }
 
         public static void ProcessIngameContract()
@@ -307,7 +299,6 @@ namespace ModularEncountersSystems.Missions
             // To Do
             // Loop through GeneratedContracts and  check the state MyAPIGateway.ContractSystem.GetContractState()
             //remove any from the generatedcontract list
-
         }
 
         public static void SaveData()
@@ -337,12 +328,7 @@ namespace ModularEncountersSystems.Missions
 
         public static void PurgeContract(long ContractId)
         {
-
-            MyAPIGateway.Utilities.InvokeOnGameThread(() =>
-            {
-                MyAPIGateway.ContractSystem.RemoveContract(ContractId);
-            });
-
+            MyAPIGateway.Utilities.InvokeOnGameThread(() => {MyAPIGateway.ContractSystem.RemoveContract(ContractId);});
         }
 
         public static void PurgeContractsWithMissionSubtypeId(string missionProfileSubtypeId, long ExcludeContractId = -1)
@@ -365,16 +351,12 @@ namespace ModularEncountersSystems.Missions
 
         public static bool IsAContractWithMissionSubtypeIdActive(string missionProfileSubtypeId)
         {
-
             for (int i = ActiveContracts.Count - 1; i >= 0; i--)
             {
                 var ActiveContract = ActiveContracts[i];
 
                 if (ActiveContract.MissionProfileSubtypeId == missionProfileSubtypeId)
-                {
                     return true;
-
-                }
             }
 
             return false;
@@ -387,10 +369,7 @@ namespace ModularEncountersSystems.Missions
                 var ActiveContract = ActiveContracts[i];
 
                 if (ActiveContract.ContractId == contractId)
-                {
                     return ActiveContract;
-
-                }
             }
 
             return null;
@@ -420,7 +399,6 @@ namespace ModularEncountersSystems.Missions
                 {
                     PurgeContract(generatedContracts.ContractId);
                     GeneratedContracts.RemoveAt(i);
-
                 }
             }
         }
@@ -432,9 +410,7 @@ namespace ModularEncountersSystems.Missions
                 var ActiveContract = ActiveContracts[i];
 
                 if (ActiveContract.BlockId == blockId)
-                {
                     return true;
-                }
             }
 
             return false;

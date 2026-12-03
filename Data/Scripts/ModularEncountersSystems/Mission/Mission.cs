@@ -133,9 +133,7 @@ namespace ModularEncountersSystems.Missions
             ReplaceValues.AddList(Profile.ReplaceValues);
 
             for (int i = ReplaceValues.Count - 1; i >= 0; i--)
-            {
                 ReplaceValues[i] = IdsReplacer.ReplaceId(BlockParentNpcData ?? null, ReplaceValues[i]);
-            }
 
             SourceContractBlock = sourceContractBlock;
 
@@ -238,30 +236,19 @@ namespace ModularEncountersSystems.Missions
 
             // Convert strings to integers
             if (!int.TryParse(RewardString, out Reward))
-            {
                 Reward = 0;
-            }
 
             if (!int.TryParse(CollateralString, out Collateral))
-            {
                 Collateral = 0;
-            }
 
             if (!int.TryParse(ReputationRewardString, out ReputationReward))
-            {
-
                 ReputationReward = 0;
-            }
 
             if (!int.TryParse(FailReputationPriceString, out FailReputationPrice))
-            {
                 FailReputationPrice = 0;
-            }
 
             if (!int.TryParse(DurationString, out Duration))
-            {
                 Duration = 0;
-            }
 
             return CreateMission(out result);
         }
@@ -320,16 +307,10 @@ namespace ModularEncountersSystems.Missions
         public bool RunEventConditions()
         {
             if (!EventCondition.AreConditionsMet(false, this.PersistentConditions))
-            {
-                //MyVisualScriptLogicProvider.ShowNotificationToAll("Conditions not Met", 20000, "Red");
                 return false;
-            }
 
             if (!EventCondition.AreConditionsMet(Profile.UseAnyPassingEventCondition, this.Conditions))
-            {
-                //MyVisualScriptLogicProvider.ShowNotificationToAll("Conditions not Met", 20000, "Red");
                 return false;
-            }
 
             return true;
         }
@@ -339,15 +320,11 @@ namespace ModularEncountersSystems.Missions
             if (IsLeadPlayer)
             {
                 if (!PlayerCondition.ArePlayerConditionsMet(this.LeadPlayerConditions, PlayerId))
-                {
                     return false;
-                }
             }
 
             if (!PlayerCondition.ArePlayerConditionsMet(this.PlayerConditions, PlayerId))
-            {
                 return false;
-            }
 
             return true;
         }
@@ -357,14 +334,12 @@ namespace ModularEncountersSystems.Missions
             if (string.IsNullOrEmpty(InstanceEventGroupId))
                 return;
 
-            TemplateEventGroup tja = null;
+            TemplateEventGroup templateEventGroup = null;
 
-            if (!ProfileManager.TemplateEventGroup.TryGetValue(InstanceEventGroupId, out tja))
-            {
+            if (!ProfileManager.TemplateEventGroup.TryGetValue(InstanceEventGroupId, out templateEventGroup))
                 return;
-            }
 
-            tja.AddEventsAsInsertible(ReplaceKeys, ReplaceValues, InstanceId);
+            templateEventGroup.AddEventsAsInsertible(ReplaceKeys, ReplaceValues, InstanceId);
         }
 
         public bool CreateMission(out MyAddContractResultWrapper result)
@@ -392,7 +367,6 @@ namespace ModularEncountersSystems.Missions
 
         public bool CreateCustomContract(BlockEntity sourceContractBlock, long ownerId, out MyAddContractResultWrapper result)
         {
-            IMyPlayerCollection playerCollection;
             MyDefinitionId definitionId;
 
             bool parsed = MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{Profile.ContractSubtypeId}", out definitionId);
@@ -404,8 +378,7 @@ namespace ModularEncountersSystems.Missions
                 return false;
             }
 
-            playerCollection = MyAPIGateway.Players;
-            playerCollection.RequestChangeBalance(ownerId, Reward);
+            MyAPIGateway.Players.RequestChangeBalance(ownerId, Reward);
 
             MyContractCustom newContract = new MyContractCustom(
                 contractTypeDefinitionId: definitionId,
@@ -449,8 +422,6 @@ namespace ModularEncountersSystems.Missions
 
         public bool CreateAcquisitionContract(BlockEntity sourceContractBlock, long ownerId, BlockEntity targetBlock, out MyAddContractResultWrapper result)
         {
-            IMyPlayerCollection playerCollection;
-
             if (StoreProfile == null)
             {
                 result = default(MyAddContractResultWrapper);
@@ -475,8 +446,7 @@ namespace ModularEncountersSystems.Missions
             int amount = storeItem.GetAmount(false);
             int reward = (int)((int)storeItem.GetPrice(105, false) * amount);
 
-            playerCollection = MyAPIGateway.Players;
-            playerCollection.RequestChangeBalance(ownerId, reward);
+            MyAPIGateway.Players.RequestChangeBalance(ownerId, reward);
 
             MyContractAcquisition newAcquisition = new MyContractAcquisition(
                 startBlockId: sourceContractBlock.Entity.EntityId,

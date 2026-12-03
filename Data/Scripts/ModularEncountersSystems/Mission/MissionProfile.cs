@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace ModularEncountersSystems.Missions {
-
+namespace ModularEncountersSystems.Missions
+{
     public enum MissionType
     {
         Custom,
@@ -28,7 +28,7 @@ namespace ModularEncountersSystems.Missions {
 
         public List<string> ReplaceKeys;
         public List<string> ReplaceValues;
-        public Dictionary<string,string> ReplacePairs;
+        public Dictionary<string, string> ReplacePairs;
 
 
         public MissionType MissionType;
@@ -135,31 +135,20 @@ namespace ModularEncountersSystems.Missions {
                 {"CustomApiMapping", (s, o) => TagParse.TagStringListCheck(s, ref CustomApiMapping) },
                 {"ActivateBooleanNameOnSucces", (s, o) => TagParse.TagStringCheck(s, ref ActivateBooleanNameOnSucces) },
             };
-
         }
 
         public void InitTags(string customData)
         {
-
             if (string.IsNullOrWhiteSpace(customData) == false)
             {
-
                 var descSplit = customData.Split('\n');
-
                 foreach (var tag in descSplit)
-                {
-
                     EditValue(tag);
-
-                }
-
             }
-
         }
 
         public void EditValue(string receivedValue)
         {
-
             var processedTag = TagParse.ProcessTag(receivedValue);
 
             if (processedTag.Length < 2)
@@ -172,8 +161,6 @@ namespace ModularEncountersSystems.Missions {
                 return;
 
             referenceMethod?.Invoke(receivedValue, null);
-
         }
-
     }
 }

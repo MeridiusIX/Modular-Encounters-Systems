@@ -233,7 +233,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SoloMission|
 |:----|:----|
 |Tag Format:|`[SoloMission:Value]`|
-|Description:||
+|Description:|If a player accepts a contract, other players who are in the same faction and within 400m are also issued this contract - unless SoloMission is set to `false`.|
 |Allowed Values:|`true`<br/>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -241,7 +241,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|Exclusive|
 |:----|:----|
 |Tag Format:|`[Exclusive:Value]`|
-|Description:|Only one instance of this contract can be active in the world at a time. When a player accepts this contract, it is removed from all contract blocks in the world.|
+|Description:|Only one instance of this contract can be offered in a world at a time. When a new contract with this set is added to a contract block, it is removed from all other contract blocks in the world.|
 |Allowed Values:|`true`<br/>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -257,7 +257,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CustomApiMapping|
 |:----|:----|
 |Tag Format:|`[CustomApiMapping:Value]`|
-|Description:||
+|Description:|This allows defining a C# function, which can then be used to add additional Replace Keys and Replace Values.|
 |Multiple Tag Allowed:|Yes|
 
 <!--ActivateBooleanNameOnSucces-->

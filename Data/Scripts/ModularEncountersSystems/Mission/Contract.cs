@@ -88,10 +88,7 @@ namespace ModularEncountersSystems.Missions
             Players.Add(LeadPlayer);
 
             Vector3D position;
-            if (SourceBlock != null)
-                position = SourceBlock.GetPosition();
-            else
-                position = LeadPlayer.GetCharacterPosition();
+            position = LeadPlayer.GetCharacterPosition();
 
             var acceptingPlayerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(playerIdentityId);
 

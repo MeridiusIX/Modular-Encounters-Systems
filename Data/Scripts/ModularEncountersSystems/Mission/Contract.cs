@@ -117,7 +117,6 @@ namespace ModularEncountersSystems.Missions
 
                         if (!MissionReference.RunPlayerCondition(playerId, false))
                         {
-
                             MyVisualScriptLogicProvider.SendChatMessageColored($"{player?.Name() ?? "Someone in your faction"} does not meet the requirements for this contract", Color.Olive, "Contracts", playerIdentityId);
                             return false;
                         }
@@ -130,15 +129,11 @@ namespace ModularEncountersSystems.Missions
             LeadPlayer.ProgressionData.Tags.Add($"LeadPlayer@{ContractId}");
 
             foreach (var player in Players)
-            {
                 player.ProgressionData.Tags.Add($"@{ContractId}");
-            }
 
             // Remove all other contracts with this type contract blocks
             if (this.MissionReference.Profile.Exclusive)
-            {
                 InGameContractManager.PurgeContractsWithMissionSubtypeId(MissionReference.ProfileSubtypeId, ContractId);
-            }
 
             var FactionTag = MissionReference.Faction.Tag;
 

@@ -1295,18 +1295,22 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 
 			var range = useMax ? float.MaxValue : 800;
 
-			foreach (var block in BlockCollectionHelper.GetBlocksOfType<IMyTerminalBlock>(grid)) {
+			foreach (var linkedGrid in grid.LinkedGrids) {
 
-				if (block == null)
-					continue;
+				foreach (var block in linkedGrid.AllTerminalBlocks) {
 
-				if (!BlockManager.AllWeaponCoreBlocks.Contains(block.SlimBlock.BlockDefinition.Id))
-					continue;
+					if (block == null || !block.ClosedEntity())
+						continue;
 
-				APIs.WeaponCore.DisableRequiredPower(block as MyEntity);
-				APIs.WeaponCore.SetBlockTrackingRange(block as MyEntity, range);
+					if (!BlockManager.AllWeaponCoreBlocks.Contains(block.Block.SlimBlock.BlockDefinition.Id))
+						continue;
 
-				SpawnLogger.Write(string.Format("WC Block {0} Range Set To: {1}", block.CustomName, useMax ? "Max" : "800"), SpawnerDebugEnum.PostSpawn);
+					APIs.WeaponCore.DisableRequiredPower(block.Block as MyEntity);
+					APIs.WeaponCore.SetBlockTrackingRange(block.Block as MyEntity, range);
+
+					SpawnLogger.Write(string.Format("WC Block {0} Range Set To: {1}", block.Block.CustomName, useMax ? "Max" : "800"), SpawnerDebugEnum.PostSpawn);
+
+				}
 
 			}
 

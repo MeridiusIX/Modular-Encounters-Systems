@@ -233,8 +233,17 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SoloMission|
 |:----|:----|
 |Tag Format:|`[SoloMission:Value]`|
-|Description:|If a player accepts a contract, other players who are in the same faction and within 400m are also issued this contract - unless SoloMission is set to `false`.|
+|Description:|If a player accepts a contract, other players who are in the same faction and within `[SharedMissionPlayerRange:Value]` are also issued this contract - unless SoloMission is set to `false`.|
 |Allowed Values:|`true`<br/>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--SharedMissionPlayerRange-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SharedMissionPlayerRange|
+|:----|:----|
+|Tag Format:|`[SharedMissionPlayerRange:Value]`|
+|Description:|If `[SoloMission:false]`, this tag defines how far away (in meters) other players in the same faction as the player accepting the contract can be to also be considered part of the same contract.|
+|Allowed Values:|Any positive number.|
+|Default Value(s):|400|
 |Multiple Tag Allowed:|No|
 
 <!--Exclusive-->

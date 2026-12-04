@@ -36,6 +36,7 @@ namespace ModularEncountersSystems.Missions
         public string StoreProfileId;
 
         public bool SoloMission;
+        public double SharedMissionPlayerRange;
 
         //Conditions
         public List<string> PersistentEventConditionIds;
@@ -78,6 +79,7 @@ namespace ModularEncountersSystems.Missions
             ReplacePairs = new Dictionary<string, string>();
 
             SoloMission = false;
+            SharedMissionPlayerRange = 400;
 
             PersistentEventConditionIds = new List<string>();
             UseAnyPassingEventCondition = false;
@@ -128,6 +130,7 @@ namespace ModularEncountersSystems.Missions
                 {"PlayerConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PlayerConditionIds) },
 
                 {"SoloMission", (s, o) => TagParse.TagBoolCheck(s, ref SoloMission) },
+                {"SharedMissionPlayerRange", (s, o) => TagParse.TagDoubleCheck(s, ref SharedMissionPlayerRange) },
 
                 {"InstanceEventGroupId", (s, o) => TagParse.TagStringCheck(s, ref InstanceEventGroupId) },
                 {"Exclusive", (s, o) => TagParse.TagBoolCheck(s, ref Exclusive) },

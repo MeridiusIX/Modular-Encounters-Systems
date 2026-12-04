@@ -201,7 +201,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EventConditionIds|
 |:----|:----|
 |Tag Format:|`[EventConditionIds:Value]`|
-|Description:|The SubtypeId of the Event Condition definition which decides whether the contract can be accepted.|
+|Description:|The SubtypeId of the Event Condition definition which decides whether the contract can be accepted / offered. If `[UseAnyPassingEventCondition:true]`, only a single one of the defined Event Condition Ids has to be true for this check to pass. If `[UseAnyPassingEventCondition:false]` (or not defined), all of them have to pass.|
 |Allowed Values:|Any Event Condition SubtypeId|
 |Multiple Tag Allowed:|Yes|
 
@@ -209,7 +209,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|LeadPlayerConditionIds|
 |:----|:----|
 |Tag Format:|`[LeadPlayerConditionIds:Value]`|
-|Description:||
+|Description:|The Player Conditions the player who accepts the contract has to pass for the contract to be come active.|
 |Allowed Values:|Any Player Condition SubtypeId|
 |Multiple Tag Allowed:|Yes|
 
@@ -217,7 +217,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|PlayerConditionIds|
 |:----|:----|
 |Tag Format:|`[PlayerConditionIds:Value]`|
-|Description:||
+|Description:|The Player Conditions that players within 400m, and of the same faction as the Lead Player, have to pass to also be considered as part of the contract.<br/>Note that currently any non-leading player will not see the contract in their active contracts, but will receive the reward if the contract is completed.|
 |Allowed Values:|Any Player Condition SubtypeId|
 |Multiple Tag Allowed:|Yes|
 

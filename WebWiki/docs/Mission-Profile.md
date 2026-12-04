@@ -242,7 +242,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |:----|:----|
 |Tag Format:|`[SharedMissionPlayerRange:Value]`|
 |Description:|If `[SoloMission:false]`, this tag defines how far away (in meters) other players in the same faction as the player accepting the contract can be to also be considered part of the same contract.|
-|Allowed Values:|Any positive number.|
+|Allowed Values:|Any positive number, `-1` to match all players of the Lead Player's faction.|
 |Default Value(s):|400|
 |Multiple Tag Allowed:|No|
 

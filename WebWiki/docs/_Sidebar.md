@@ -5,9 +5,9 @@
   * [FAQs](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Frequently-Asked-Questions)
   * [Troubleshooting](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Troubleshooting)
   * [Bugs, Issues, or Crashes](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Bugs,-Issues,-or-Crashes)
-  * [Economy Stations FAQ](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Economy-Stations-FAQ)  
+  * [Economy Stations FAQ](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Economy-Stations-FAQ)
   * [Mod Republishing Guidelines](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Mod-Republishing-and-Reuse)
-  
+
 # Admin & Configuration
   * [General Settings](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Admin-&-Configuration:-General-Settings)
   * [Grid Settings](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Admin-&-Configuration:-Grid-Settings)
@@ -34,9 +34,9 @@
       * [Manipulation](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Manipulation)
         * [Block Replacement](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Block-Replacement)
         * [Dereliction](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Dereliction)
-        * [Loot](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Loot)  
-        * [Loot Profile Group](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Loot-Profile-Group)  
-        * [Weapon Mod Rules](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Weapon-Mod-Rules)  
+        * [Loot](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Loot)
+        * [Loot Profile Group](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Loot-Profile-Group)
+        * [Weapon Mod Rules](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Weapon-Mod-Rules)
       * [Manipulation Groups](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Manipulation-Groups)
       * [Prefab Data](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Prefab-Data)
       * [Replenishment](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Replenishment)
@@ -62,15 +62,17 @@
       * [Event Condition](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Event-Conditions)
       * [Event Action](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Event-Action)
           * [Custom Event Actions](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Custom-Event-Actions-and-ScenarioTools)
-  * [**Player Conditions (New)**](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Player-Condition-Profile)
+  * [**Player Conditions**](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Player-Condition-Profile)
+  * [**Missions & Contracts**](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Missions-and-Contracts)
+    * [Mission Profile](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Mission-Profile)
 
 
 # Template / Example Files
   * [SpawnGroup.sbc](https://gist.github.com/MeridiusIX/1ae743505ec489d31e6ac17edf16e5e0?ts=2)
-  * [Factions.sbc](https://gist.github.com/MeridiusIX/cd9b4decb58dea335290a05b728a7276?ts=2)	
+  * [Factions.sbc](https://gist.github.com/MeridiusIX/cd9b4decb58dea335290a05b728a7276?ts=2)
 
 # Modder Resources
-  * [Armor Modules Included with MES (Page Unavailable)](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Armor-Modules)  
+  * [Armor Modules Included with MES (Page Unavailable)](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Armor-Modules)
   * [Block Replacement Profiles](https://gist.github.com/MeridiusIX/415b45b53174c608c6486ce06bb58e2c)
   * [Encounter Attributes](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Encounter-Attributes)
   * [Loot Profiles](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Loot-Profiles)
@@ -81,15 +83,13 @@
   * [Threat Score Guide](https://gist.github.com/MeridiusIX/52fbf5679e67107a8cf37706205b5812)
   * [Tutorials](https://github.com/MeridiusIX/Modular-Encounters-Systems/wiki/Tutorials)
 
-# Mod Repositories 
-  * [Imber Corporation](https://github.com/MeridiusIX/Imber-Corporation)  
-  * [Independent Contractors](https://github.com/MeridiusIX/Independent-Contractors)  
-  * [Marine Pirate Encounters](https://github.com/MeridiusIX/Marine-Pirate-Encounters)  
-  * [Orks: The Great WAAAGH!](https://github.com/MeridiusIX/Orks-The-Great-WAAAGH)  
-  * [Parallax Concepts Encounters](https://github.com/MeridiusIX/Parallax-Concepts-Encounters)  
-  * [Pravda Heavy Industries](https://github.com/MeridiusIX/Pravda-Heavy-Industries)  
-  * [Reavers: Terror Of The Verse](https://github.com/MeridiusIX/Reavers-Terror-of-the-Verse)  
-  * [Robot Raider Pods](https://github.com/MeridiusIX/Robot-Raider-Pods)    
-  * [Trade Operators Coalition](https://github.com/MeridiusIX/Trade-Operators-Coalition)    
-
-
+# Mod Repositories
+  * [Imber Corporation](https://github.com/MeridiusIX/Imber-Corporation)
+  * [Independent Contractors](https://github.com/MeridiusIX/Independent-Contractors)
+  * [Marine Pirate Encounters](https://github.com/MeridiusIX/Marine-Pirate-Encounters)
+  * [Orks: The Great WAAAGH!](https://github.com/MeridiusIX/Orks-The-Great-WAAAGH)
+  * [Parallax Concepts Encounters](https://github.com/MeridiusIX/Parallax-Concepts-Encounters)
+  * [Pravda Heavy Industries](https://github.com/MeridiusIX/Pravda-Heavy-Industries)
+  * [Reavers: Terror Of The Verse](https://github.com/MeridiusIX/Reavers-Terror-of-the-Verse)
+  * [Robot Raider Pods](https://github.com/MeridiusIX/Robot-Raider-Pods)
+  * [Trade Operators Coalition](https://github.com/MeridiusIX/Trade-Operators-Coalition)

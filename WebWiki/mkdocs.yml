@@ -64,7 +64,10 @@ nav:
           - Event Condition: Event-Conditions
           - Event Action: Event-Action
           - Custom Event Actions: Custom-Event-Actions-and-ScenarioTools
-      - Player Conditions (New): Player-Condition-Profile
+      - Missions & Contracts:
+          - Overview: Mission-and-Contract
+          - Mission Profile: Mission-Profile
+      - Player Conditions: Player-Condition-Profile
       - Zone: Zone-Profile
   - Template / Example Files:
       - SpawnGroup.sbc: https://gist.github.com/MeridiusIX/1ae743505ec489d31e6ac17edf16e5e0?ts=2

@@ -12,9 +12,9 @@ Due to limitations in the game's ModAPI, the only two contract types it made sen
 MES contract logic runs on Events, Event Conditions and Eevent Actions - but special versions of them: Since every created contract is its own instance, the logic also needs to be instanced. As a result, MES contract logic runs on versions of them called Event Template, Event Condition Template, Event Action Template and Event TemplateGroup (Trigger Group equivalents).
 
 ### Mission Profile
-* [Mission Profile main page](Mission-Profile.md)
-
 The mission profile defines all the custom styling and logic hooks for MES logic for a contract. It also contains some general settings on how to treat a contract. It references `[InstanceEventGroupId:EventTemplateGroupId]` which contains all of the contract logic handled within MES. This is the logic that is, as described above, instanced.
+
+* [Mission Profile main page](Mission-Profile.md)
 
 ### Event TemplateGroup
 These are essentially TriggerGroups but for Event Templates instead of Triggers. All of your instanced logic must be referenced here.
@@ -47,15 +47,18 @@ An example:
 </Definitions>
 ```
 ### Event Template
-These support the exact same tags as Events, but use the header `[MES Event Template]`
+These support the exact same tags as Events, but use the header `[MES Event Template]`.
+
 * [Event Profile overview](Event.md)
 
 ### Event Condition Template
 These support the exact same tags as Event Conditions, but use the header `[MES Event Condition Template]`.
+
 * [Event Condition Profile overview](Event-Conditions.md)
 
 ### Event Action Template
 These support the exact same tags as Event Actions, but use the header `[MES Event Action Template]`.
+
 * [Event Action Profile overview](Event-Action.md)
 
 ## Variables

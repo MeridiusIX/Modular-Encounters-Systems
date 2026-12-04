@@ -26,14 +26,10 @@ namespace ModularEncountersSystems.Spawning
 {
     public static class BotSpawner
     {
-
         public static void Setup()
         {
-
             BotOverrideConfig();
-
             MES_SessionCore.UnloadActions += Unload;
-
         }
 
         public static bool SpawnBots(SpawnGroupCollection collection, PathDetails path, EnvironmentEvaluation environment)
@@ -56,7 +52,6 @@ namespace ModularEncountersSystems.Spawning
 
             for (int i = 0; i < count; i++)
             {
-
                 BotSpawnProfile profile = null;
                 string botType = "";
                 string role = "";
@@ -73,44 +68,23 @@ namespace ModularEncountersSystems.Spawning
 
                 if (collection.Conditions.BotProfiles.Count > 0)
                 {
-
                     if (collection.Conditions.BotProfiles.Count == 1)
-                    {
-
                         profile = collection.Conditions.BotProfiles[0];
-
-                    }
                     else
-                    {
-
                         profile = collection.Conditions.BotProfiles[MathTools.RandomBetween(0, collection.Conditions.BotProfiles.Count)];
 
-                    }
-
-
                     IMyCharacter character = null;
-                    SpawnBotRequest(profile, matrix, out character, null, owner);
+                    SpawnBotRequest(profile, matrix, out character, null, owner, false);
                     spawnedBot = true;
-
                 }
                 else
                 {
-
                     if (collection.Conditions.CreatureIds.Count > 0)
                     {
-
                         if (collection.Conditions.CreatureIds.Count == 1)
-                        {
-
                             botType = collection.Conditions.CreatureIds[0];
-
-                        }
                         else
-                        {
-
                             botType = collection.Conditions.CreatureIds[MathTools.RandomBetween(0, collection.Conditions.CreatureIds.Count)];
-
-                        }
 
                         role = collection.Conditions.AiEnabledRole;
                         useAiEnabled = collection.Conditions.AiEnabledModBots;
@@ -122,69 +96,29 @@ namespace ModularEncountersSystems.Spawning
                         //MyVisualScriptLogicProvider.ShowNotificationToAll("Bot Faction Owner: " + collection.Faction, 3000);
                         SpawnBotRequest(botType, matrix, out character, name, useAiEnabled, role, null, owner, color);
                         spawnedBot = true;
-
                     }
-
                 }
-
             }
 
             return spawnedBot;
-
         }
 
         public static void SpawnBotRequest(string botId, MatrixD coords, out IMyCharacter character, string name = "", bool aiEnabled = false, string role = null, MyCubeGrid grid = null, long? owner = null, Color? color = null)
         {
-
             character = null;
 
             if (aiEnabled)
             {
-
                 if (APIs.AiEnabledApiLoaded)
                 {
-
                     //Logger.Write("API for AiEnabled Detected");
                     var position = new MyPositionAndOrientation(coords);
                     APIs.AiEnabled.SpawnBotQueued(botId, name, position, grid, role, owner, color);
 
                     if (character != null)
-                    {
-
                         SpawnLogger.Write(string.Format("AiEnabled Character Spawning: {0}", botId), SpawnerDebugEnum.Spawning);
-
-                        /*
-						var botIdentity = character?.ControllerInfo?.ControllingIdentityId ?? 0;
-
-						if (botIdentity != 0 && owner.HasValue) {
-
-
-							var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction((long)owner.Value);
-
-							if (faction != null) {
-
-								var result = MyVisualScriptLogicProvider.SetPlayersFaction(botIdentity, faction?.Tag ?? "");
-								//MyVisualScriptLogicProvider.ShowNotificationToAll("Bot Adding To Faction: " + result, 3000);
-
-							} else {
-
-								//MyVisualScriptLogicProvider.ShowNotificationToAll("Bot Faction Not Found", 3000);
-
-							}
-
-						} else {
-
-							//MyVisualScriptLogicProvider.ShowNotificationToAll("Bot Identity or Owner is 0", 3000);
-
-						}
-						*/
-
-                    }
                     else
-                    {
                         SpawnLogger.Write(string.Format("AiEnabled Spawn Failed For: {0}", botId), SpawnerDebugEnum.Spawning);
-                    }
-
                 }
                 else
                 {

@@ -2126,7 +2126,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                 var matrix = MatrixD.CreateWorld(coords, RemoteControl.WorldMatrix.Backward, RemoteControl.WorldMatrix.Up);
                                 IMyCharacter character = null;
 
-                                BotSpawner.SpawnBotRequest(botProfile, matrix, out character, _behavior, RemoteControl.OwnerId, false);
+                                BotSpawner.SpawnBotRequest(
+                                    profile: botProfile,
+                                    coords: matrix,
+                                    character: out character,
+                                    behavior: _behavior,
+                                    owner: RemoteControl.OwnerId,
+                                    useBuiltIn: false
+                                    );
 
                                 list.Remove(cell);
                             }

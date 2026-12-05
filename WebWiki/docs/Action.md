@@ -38,6 +38,7 @@ Below are the tags you are able to use in your Action Profiles. They are divided
 **[Communication](#communication)**  
 **[Damage](#damage)**   
 **[Effects](#effects)**  
+**[Event](#event)**  
 **[General](#general)**  
 **[Grid](#grid)**  
 **[Inventory](#inventory)**  
@@ -933,6 +934,100 @@ This section contains actions for playing audio and visual effects.
 |Allowed Value(s):||
 |Multiple Tags Allowed:|No|
 
+# Event
+
+This section contains actions that affect MES Events.
+
+<!--ActivateEvent  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateEvent|
+|:----|:----|
+|Tag Format:|`[ActivateEvent:Value]`|
+|Description:|This tag specifies if one or more MES Events should run their actions right away. This skips the Event's conditions and cooldown, and also runs Events that are disabled.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ActivateEventIds  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateEventIds|
+|:----|:----|
+|Tag Format:|`[ActivateEventIds:Value]`|
+|Description:|This tag specifies the SubtypeId of an Event that should run its actions if `ActivateEvent` is `true`.|
+|Allowed Values:|Any Event Profile SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--ActivateEventTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateEventTags|
+|:----|:----|
+|Tag Format:|`[ActivateEventTags:Value]`|
+|Description:|This tag specifies an Event Tag. If `ActivateEvent` is `true`, every Event with a matching Event Tag runs its actions.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ResetCooldownTimeOfEvents  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetCooldownTimeOfEvents|
+|:----|:----|
+|Tag Format:|`[ResetCooldownTimeOfEvents:Value]`|
+|Description:|This tag specifies if one or more Events should start their cooldown again from now, with a new random time between their `MinCooldownMs` and `MaxCooldownMs`.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ResetEventCooldownIds  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownIds|
+|:----|:----|
+|Tag Format:|`[ResetEventCooldownIds:Value]`|
+|Description:|This tag specifies the SubtypeId of an Event that should have its cooldown reset if `ResetCooldownTimeOfEvents` is `true`.|
+|Allowed Values:|Any Event Profile SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--ResetEventCooldownTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownTags|
+|:----|:----|
+|Tag Format:|`[ResetEventCooldownTags:Value]`|
+|Description:|This tag specifies an Event Tag. If `ResetCooldownTimeOfEvents` is `true`, every Event with a matching Event Tag has its cooldown reset.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEvents  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEvents|
+|:----|:----|
+|Tag Format:|`[ToggleEvents:Value]`|
+|Description:|This tag specifies if one or more Events should be enabled or disabled.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ToggleEventIds  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventIds|
+|:----|:----|
+|Tag Format:|`[ToggleEventIds:Value]`|
+|Description:|This tag specifies the SubtypeId of an Event to enable or disable if `ToggleEvents` is `true`. Pair each one with a `ToggleEventIdModes` tag, in the same order.|
+|Allowed Values:|Any Event Profile SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEventIdModes  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventIdModes|
+|:----|:----|
+|Tag Format:|`[ToggleEventIdModes:Value]`|
+|Description:|This tag specifies if the Event in the matching `ToggleEventIds` tag is enabled (`true`) or disabled (`false`).|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEventTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventTags|
+|:----|:----|
+|Tag Format:|`[ToggleEventTags:Value]`|
+|Description:|This tag specifies an Event Tag. If `ToggleEvents` is `true`, every Event with a matching Event Tag is enabled or disabled. Pair each one with a `ToggleEventTagModes` tag, in the same order.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEventTagModes  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventTagModes|
+|:----|:----|
+|Tag Format:|`[ToggleEventTagModes:Value]`|
+|Description:|This tag specifies if the Events in the matching `ToggleEventTags` tag are enabled (`true`) or disabled (`false`).|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|Yes|
+
+***
+
 # General
 
 This section contains actions that don't quite fit the other sections.  
@@ -1495,6 +1590,14 @@ This section contains actions that allow you to change properties of Triggers on
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
+<!--ResetTriggerCooldownTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetTriggerCooldownTags|
+|:----|:----|
+|Tag Format:|`[ResetTriggerCooldownTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `ResetCooldownTimeOfTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag starts its cooldown again from now.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
 <!--EnableTriggers  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EnableTriggers|
 |:----|:----|
@@ -1508,6 +1611,14 @@ This section contains actions that allow you to change properties of Triggers on
 |:----|:----|
 |Tag Format:|`[EnableTriggerNames:Value]`|
 |Description:|This tag specifies a name of a Trigger Profile that should have be Enabled.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--EnableTriggerTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EnableTriggerTags|
+|:----|:----|
+|Tag Format:|`[EnableTriggerTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `EnableTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag is enabled (ie, UseTrigger set to true).|
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
@@ -1527,6 +1638,14 @@ This section contains actions that allow you to change properties of Triggers on
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
+<!--DisableTriggerTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|DisableTriggerTags|
+|:----|:----|
+|Tag Format:|`[DisableTriggerTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `DisableTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag is disabled (ie, UseTrigger set to false).|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
 <!--ManuallyActivateTrigger  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ManuallyActivateTrigger|
 |:----|:----|
@@ -1540,6 +1659,14 @@ This section contains actions that allow you to change properties of Triggers on
 |:----|:----|
 |Tag Format:|`[ManuallyActivatedTriggerNames:Value]`|
 |Description:|This tag specifies a name of a Trigger Profile that should be Manually Triggered.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ManuallyActivatedTriggerTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ManuallyActivatedTriggerTags|
+|:----|:----|
+|Tag Format:|`[ManuallyActivatedTriggerTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `ManuallyActivateTrigger` is `true`, every enabled Trigger on the current NPC with a matching Trigger Tag is manually triggered. `Damage` and `CommandReceived` Triggers are not included.|
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 

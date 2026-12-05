@@ -750,20 +750,19 @@ namespace ModularEncountersSystems.Events.Action
 
                                 if (PlayerCondition.ArePlayerConditionsMet(IssueMissionPlayerConditionIds, player.Player.IdentityId, actions.IssueMissionOverridePositioninPlayerCondition, positionOverride))
                                 {
+                                    var defId = new MyDefinitionId();
+                                    if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
+                                        continue;
+                                    }
+
                                     // Create the mission/contract
                                     var mission = new Mission(actions.IssueMissionIds[i]);
                                     MyAddContractResultWrapper result;
                                     if (!mission.Init(out result, contractblock) || !result.Success)
                                     {
                                         BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (on init)", BehaviorDebugEnum.Action);
-                                        continue;
-                                    }
-
-                                    var defId = new MyDefinitionId();
-                                    if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
-                                    {
-                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
-                                        MyAPIGateway.ContractSystem.RemoveContract(result.ContractId);
                                         continue;
                                     }
 

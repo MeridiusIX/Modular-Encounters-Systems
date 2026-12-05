@@ -106,7 +106,7 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" >Manipulation</a>
     <ul>
-                <li class="toctree-l3"><a class="" href="../Block-Replacement">Block Replacement</a>
+                <li class="toctree-l3"><a class="" href="../Manipulation">Overview</a>
                 </li>
                 <li class="toctree-l3"><a class="" href="../Dereliction">Dereliction</a>
                 </li>
@@ -892,11 +892,42 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">If a player accepts a contract, other players who are in the same faction and within 400m are also issued this contract - unless SoloMission is set to <code>false</code>.</td>
+<td style="text-align: left;">If a player accepts a contract, other players who are in the same faction and within <code>[SharedMissionPlayerRange:Value]</code> are also issued this contract - unless SoloMission is set to <code>false</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Values:</td>
 <td style="text-align: left;"><code>true</code><br/><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--SharedMissionPlayerRange-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">SharedMissionPlayerRange</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[SharedMissionPlayerRange:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">If <code>[SoloMission:false]</code>, this tag defines how far away (in meters) other players in the same faction as the player accepting the contract can be to also be considered part of the same contract.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any positive number, <code>-1</code> to match all players of the Lead Player's faction.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Default Value(s):</td>
+<td style="text-align: left;">400</td>
 </tr>
 <tr>
 <td style="text-align: left;">Multiple Tag Allowed:</td>

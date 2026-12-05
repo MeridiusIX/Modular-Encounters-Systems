@@ -32,7 +32,7 @@ nav:
           - Zone Conditions: Zone-Conditions-Profile
           - Spawning Conditions Groups: Spawn-Conditions-Groups
           - Manipulation:
-              - Block Replacement: Block-Replacement
+              - Overview: Manipulation
               - Dereliction: Dereliction
               - Loot: Loot
               - Loot Profile Group: Loot-Profile-Group

@@ -97,7 +97,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|Reward|
 |:----|:----|
 |Tag Format:|`[Reward:Value]`|
-|Description:|The reward of the contract in credits.|
+|Description:|The reward of the contract in credits. It is issued to the Lead Player only.|
 |Allowed Values:|Any number, can be negative.|
 |Multiple Tag Allowed:|No|
 
@@ -113,7 +113,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ReputationReward|
 |:----|:----|
 |Tag Format:|`[ReputationReward:Value]`|
-|Description:|The reputation reward of the contract.|
+|Description:|The reputation reward of the contract. It is issued to all participating players individually.|
 |Allowed Values:|Any positive number.|
 |Multiple Tag Allowed:|No|
 

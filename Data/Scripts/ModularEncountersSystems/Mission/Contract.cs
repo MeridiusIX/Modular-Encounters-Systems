@@ -87,13 +87,13 @@ namespace ModularEncountersSystems.Missions
             var LeadPlayer = PlayerManager.GetPlayerWithIdentityId(playerIdentityId);
             Players.Add(LeadPlayer);
 
-            Vector3D position;
-            position = LeadPlayer.GetCharacterPosition();
-
             var acceptingPlayerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(playerIdentityId);
 
             if (!MissionReference.Profile.SoloMission && acceptingPlayerFaction != null)
             {
+                Vector3D position;
+                position = LeadPlayer.GetCharacterPosition();
+
                 List<PlayerEntity> localPlayerList;
                 if (MissionReference.Profile.SharedMissionPlayerRange != -1)
                     PlayerManager.GetPlayersWithinDistance(position, MissionReference.Profile.SharedMissionPlayerRange, out localPlayerList);

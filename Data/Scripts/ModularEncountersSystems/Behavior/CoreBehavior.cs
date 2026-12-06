@@ -1667,6 +1667,9 @@ namespace ModularEncountersSystems.Behavior {
 
 		public void RemoteIsClosing(IMyEntity entity) {
 
+			if (IsEMPd)
+				IsWorking = false;
+
 			if (Trigger != null)
 				Trigger.ProcessCompromisedTriggerWatcher(RemoteCompromiseCheck());
 

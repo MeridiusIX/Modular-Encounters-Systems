@@ -974,7 +974,7 @@ This section contains actions that affect MES Events.
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownIds|
 |:----|:----|
 |Tag Format:|`[ResetEventCooldownIds:Value]`|
-|Description:|This tag specifies the SubtypeId of an Event that should have its cooldown reset if `ResetCooldownTimeOfEvents` is `true`.|
+|Description:|This tag specifies the SubtypeId of an Event that should have its cooldown timer reset if `ResetCooldownTimeOfEvents` is `true`.|
 |Allowed Values:|Any Event Profile SubtypeId|
 |Multiple Tag Allowed:|Yes|
 
@@ -982,7 +982,7 @@ This section contains actions that affect MES Events.
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownTags|
 |:----|:----|
 |Tag Format:|`[ResetEventCooldownTags:Value]`|
-|Description:|This tag specifies an Event Tag. If `ResetCooldownTimeOfEvents` is `true`, every Event with a matching Event Tag has its cooldown reset.|
+|Description:|This tag specifies an Event Tag. If `ResetCooldownTimeOfEvents` is `true`, every Event with a matching Event Tag should have its cooldown timer reset.|
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
@@ -1594,7 +1594,7 @@ This section contains actions that allow you to change properties of Triggers on
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetTriggerCooldownTags|
 |:----|:----|
 |Tag Format:|`[ResetTriggerCooldownTags:Value]`|
-|Description:|This tag specifies a Trigger Tag. If `ResetCooldownTimeOfTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag starts its cooldown again from now.|
+|Description:|This tag specifies a Trigger Tag. If `ResetCooldownTimeOfTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag should have its cooldown timer reset.|
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 

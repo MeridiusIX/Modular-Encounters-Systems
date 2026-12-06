@@ -113,7 +113,7 @@ Here's an example of how a Condition Profile Definition is setup:
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CustomCounters|
 |:----|:----|
 |Tag Format:|`[CustomCounters:Value]`|
-|Description:|Specifies the name of an Integer Counter Variable you want to have checked if `CheckCustomCounters` is `true`. You must also provide a value to `CustomCountersTargets` as well for this tag to work.|
+|Description:|Specifies the name of an Integer Counter Variable you want to have checked if `CheckCustomCounters` is `true`. You must also provide a value to `CustomCountersTargets` as well for this tag to work. Use `{SelfScore}` to check this NPC's `Score` from its Prefab Data instead of a counter, or `{CommandScore}` to check the `Score` of the NPC that sent the received command.|
 |Allowed Values:|Any name string excluding characters `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 

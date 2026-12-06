@@ -47,7 +47,7 @@ The above profile could be attached to an Action Profile that is attached to a *
 
 ### Placeholders
 
-MES replaces these values in RivalAI Chat and in many RivalAI Action, Trigger and Condition fields. MES Events only replace them where the table says so, and contract Placeholders are listed on the Mission and Contract page.
+MES replaces each value in the fields its row names. A row that names no fields works in RivalAI Chat messages and `Author`, and in RivalAI fields that hold a name, such as Trigger and Event names and Tags in Actions, Zone and Waypoint names, `SandboxStrings` and the `SpawnGroups` of a `SpawnData` profile. MES Events only replace them where the table says so, and contract Placeholders are listed on the Mission and Contract page.
 
 |Placeholder:|Replaced With:|
 |:----|:----|
@@ -61,13 +61,11 @@ MES replaces these values in RivalAI Chat and in many RivalAI Action, Trigger an
 |`{SpawnGroupName}`|SubtypeId of the NPC's spawn group. Also works in the `SandboxVariables` and `FalseSandboxVariables` spawn conditions, as the spawn group being checked.|
 |`{SpawnGroupNameTruncated}`|SubtypeId of the NPC's spawn group without `_SpawnGroup`.|
 |`{EventInstance}`|Instance Id of the MES Event whose `SpawnData` spawned the NPC, or `-1`.|
-|`{Position}`|Position of the NPC's Remote Control, as `{X:0 Y:0 Z:0}`. `InstanceEventGroupReplaceValues` only.|
+|`{Position}`|Position of the NPC's Remote Control, as `{X:... Y:... Z:...}`. `InstanceEventGroupReplaceValues` only; in other RivalAI fields it becomes `{X:0 Y:0 Z:0}`.|
 |`{FactionTag}`|Faction tag of the NPC sending the command. `CommandCode` of a Command Profile only.|
-|`{SelfScore}`|In a Condition's `CustomCounters`: compares this NPC's `Score` from its Prefab Data instead of a counter.|
-|`{CommandScore}`|In a Condition's `CustomCounters`: compares the `Score` of the NPC that sent the received command instead of a counter.|
-|`{StringName}`|Value of the NPC's custom string with that name, set with `CustomStrings`.|
-|`{CounterName}`|Value of the NPC's custom counter with that name, set with `CustomCountersVariables`.|
-|`{VariableName}`|Value of the sandbox variable with that name. Also works in some MES Event fields, such as `SandboxStrings` and `GPSDescriptions`.|
+|`{StringName}`|Use your own custom string name in the braces, such as `{MyString}`. Replaced with the value of the NPC's custom string with that name, set with `CustomStrings`.|
+|`{CounterName}`|Use your own custom counter name in the braces, such as `{MyCounter}`. Replaced with the value of the NPC's custom counter with that name, set with `CustomCountersVariables`.|
+|`{VariableName}`|Use your own sandbox variable name in the braces, such as `{MyVariable}`. Replaced with the value of the sandbox variable with that name. Also works in some MES Event fields, such as `SandboxStrings` and `GPSDescriptions`.|
 |`{PlayerRelation}`|Use as the whole `Color` value: `Red`, `White` or `Green` from the receiving player's reputation with the NPC's faction (-501 or lower, -500 to 499, 500 or higher). RivalAI Chat only.|
 
 ***

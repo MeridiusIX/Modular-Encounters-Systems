@@ -444,6 +444,9 @@ namespace ModularEncountersSystems.Behavior {
 
 			_behaviorRunTimer = MyAPIGateway.Session.GameDateTime; //
 
+			if (IsEMPd)
+				RemoteIsWorking(RemoteControl);
+
 			MainBehavior();
 			_currentProcessingState |= BehaviorProcessState.Complete;
 		}

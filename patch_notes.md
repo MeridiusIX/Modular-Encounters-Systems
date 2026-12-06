@@ -1,7 +1,36 @@
-# Update 2.76.00
+# Update 2.77.00
 
-* Added: First level of support for vanilla NPC bots. See [this explanation](https://discord.com/channels/398249868805537803/557949898922786816/1571995313302933651) on the MES discord for details.
-* Added: New SpawnDebug logging category "All" which turns all logging on / off: /MES.SpawnDebug.All.true
-* Improved: Information output form /MES.GESAP and /MES.Info.GetActiveNpcs commands.
-* Fixed [#466](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/466): Duplicate enter/leave messages for zones. Thanks to Jasper for the PR!
-* Fixed: Issue with NPC encounter tracking that would cause subgrids (including wheels) of encounters to count as individual encounters. As such, they would quickly fill up the pool of maximum allowed NPC spawns in an area until removed. This will not fix existing NPCs but will fix any newly spawning ones. Use /MES.GESAP to see active NPCs for each spawning type and clean them up manually to fix spawning issues. Big thanks to Mike Dude and Digi for helping with this.
+* Added support for issuing contracts to players in Actions without them having to accept them in a contract block:
+    * Action [IssueMissions:bool]
+    * Action [IssueMissionIds:string]
+    * Action [IssueMissionLocations:vector3d]
+    * Action [IssueMissionPlayerConditionIds:string]
+    * Action [IssueMissionFactionTags:string]
+    * Action [IssueMissionOverridePositioninPlayerCondition:bool]
+    * Action [ContractBlockHostNpcGridNames:string]
+* Added support for issuing contracts to players in Event Actions:
+    * Action [IssueMissions:bool]
+    * Action [IssueMissionIds:string]
+    * Action [IssueMissionLocations:vector3d]
+    * Action [IssueMissionPlayerConditionIds:string]
+    * Action [IssueMissionFactionTags:string]
+    * Action [IssueMissionOverridePositioninPlayerCondition:bool]
+    * Action [IssueMissionHostNpcGridNames:string]
+    * Action [IssueMissionHostContractBlocks:string]
+* Added eligibility check for contracts that prevent a contract from being accepted from a contract block in the first place (the defined Event Conditions for the Mission Profile).
+* Added Mission Profile tag [PreventAbandon:bool] which re-issues a contract immediately if it has been abandoned.
+* Added Mission Profile tag [SharedMissionPlayerRange:double] to define in which range around the lead player other players should be considered as part of the contract during accept.
+* Added /MES.Info.GetActiveContracts to receive an overview of all active MES contracts in the world and which players they belong to.
+* Added Bot Spawn Profile tag [SpawnInMainCockpit:bool] and Conditions [CheckMainCockpitOccupied:bool] & [MainCockpitOccupied:bool].
+* Added Event Conditions [PlayerNearDistanceFromCoordsCounter:string] & [PlayerNearMinDistanceFromCoordsCounter:string]
+* Added Event Conditions [PlayerNearCoordsVariable:string], [CheckNpcGridInWorld:bool] & [CheckNpcGridInWorldByName:string]
+* Improved: Significant improvements to the /MES.GESAP command to include more and better debugging information.
+* Improved: Output for /MES.Info.GetGridBehavior command.
+* Imprvoed: Teleport actions now supports sandbox Vector3Ds.
+* Improvied: Swapped all instances of player iteration to PlayerManager to improve check consistency.
+* Fixed [#476](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/476): Several improvements to prevent exploits. Thanks to Vanir for the PR!
+* Fixed [#475](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/475): Several issues with setting WeaponCore weapon ranges from MES. Thanks to Mike Dude for the PR!
+* Fixed [#469](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/469): Issue with mod storage always being purged from prefabs. Thanks to Mike Dude for the PR!
+* Fixed MES Creature Spawner which broke last MES update and would no longer spawn AiEnabled bots.
+
+Don't forget that the current MES Wiki is not the GitHub one. Find the udpated one here: https://meridiusix.github.io/Modular-Encounters-Systems/

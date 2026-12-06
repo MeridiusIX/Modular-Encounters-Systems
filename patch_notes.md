@@ -1,5 +1,4 @@
 # Update 2.77.00
-
 * Added support for issuing contracts to players in Actions without them having to accept them in a contract block:
     * Action [IssueMissions:bool]
     * Action [IssueMissionIds:string]

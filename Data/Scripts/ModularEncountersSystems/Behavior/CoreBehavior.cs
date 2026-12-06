@@ -1632,6 +1632,7 @@ namespace ModularEncountersSystems.Behavior {
 
 				if(Trigger != null)
 					Trigger.ProcessCompromisedTriggerWatcher(RemoteCompromiseCheck());
+				return;
 			}
 
 			if (this.RemoteControl.IsWorking && this.RemoteControl.IsFunctional)

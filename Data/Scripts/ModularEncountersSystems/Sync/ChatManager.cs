@@ -98,13 +98,12 @@ namespace ModularEncountersSystems.Sync {
                 return true;
 
             //Other chat is sent to NPC behaviors as a command from the player's entity and position.
-            var player = PlayerManager.GetPlayerWithIdentityId(identityId)?.Player;
-            var entity = player?.Controller?.ControlledEntity?.Entity;
+            var player = PlayerManager.GetPlayerWithIdentityId(identityId);
 
-            if (entity == null)
+            if (player == null)
                 return false;
 
-            chatData.PlayerEntity = entity.EntityId;
+            chatData.PlayerEntity = player.Entity.EntityId;
             chatData.PlayerPosition = player.GetPosition();
             return true;
 

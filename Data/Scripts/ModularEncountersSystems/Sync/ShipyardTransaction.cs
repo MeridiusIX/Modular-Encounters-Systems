@@ -123,23 +123,39 @@ namespace ModularEncountersSystems.Sync {
 			
 			}
 
+			//The menu only lists nearby grids the player owns, but an order is just entity ids
+			//from the client. Blueprint Building targets the projection, which is checked later.
+			if (Mode != ShipyardModes.BlueprintBuilding) {
+
+				var cubeGrid = grid.CubeGrid;
+				bool owned = cubeGrid.BigOwners?.Contains(identityId) == true || (Mode == ShipyardModes.GridTakeover && cubeGrid.SmallOwners?.Contains(identityId) == true);
+
+				if (!owned || cubeGrid == projector.CubeGrid || grid.Distance(projector.GetPosition()) > shipyardProfile.InteractionRadius) {
+
+					ShipyardTransactionResult.SendResult(ShipyardTransactionResultEnum.ShipyardRulesNotSatisfied, Mode, sender, ProjectorId);
+					return;
+
+				}
+
+			}
+
 			//Reputation
 			var faction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(projector.OwnerId);
 			var rep = MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(identityId, faction?.FactionId ?? 0);
 
-			if (Mode == ShipyardModes.BlueprintBuilding)
+			if (Mode == ShipyardModes.BlueprintBuilding && shipyardProfile.AllowBlueprintBuilding)
 				ProcessBlueprintBuilding(player, grid, projector, shipyardProfile, rep, sender);
 
-			if (Mode == ShipyardModes.ScrapPurchasing)
+			if (Mode == ShipyardModes.ScrapPurchasing && shipyardProfile.AllowScrapPurchasing)
 				ProcessScrapPurchasing(player, grid, projector, shipyardProfile, rep, sender);
 
-			if (Mode == ShipyardModes.RepairAndConstruction)
+			if (Mode == ShipyardModes.RepairAndConstruction && shipyardProfile.AllowRepairAndConstruction)
 				ProcessRepairAndConstruct(player, grid, projector, shipyardProfile, rep, sender);
 
-            if (Mode == ShipyardModes.CustomReplacement)
+            if (Mode == ShipyardModes.CustomReplacement && shipyardProfile.AllowCustomReplacement)
                 ProcessCustomReplacement(player, grid, projector, shipyardProfile, rep, sender);
 
-            if (Mode == ShipyardModes.GridTakeover)
+            if (Mode == ShipyardModes.GridTakeover && shipyardProfile.AllowGridTakeover)
 				ProcessGridTakeover(player, grid, projector, shipyardProfile, rep, sender);
 
 		}

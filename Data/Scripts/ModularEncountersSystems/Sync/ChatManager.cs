@@ -1,4 +1,5 @@
 ﻿using ModularEncountersSystems.Core;
+using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using Sandbox.Game;
@@ -65,6 +66,47 @@ namespace ModularEncountersSystems.Sync {
             chat.CameraPosition = playerPos.Translation;
             chat.IsAdmin = true;
             ChatReceivedNetwork(chat);
+
+        }
+
+        //Chat data from the network. The client fills in its own identity and admin flag, so
+        //replace them with what the server knows about the sender before the data is used.
+        public static void ChatReceivedNetwork(ChatMessage chatData, ulong sender, bool fromServer) {
+
+            if (chatData.Mode == ChatMsgMode.ReturnMessage && !fromServer)
+                return;
+
+            if (chatData.Mode == ChatMsgMode.ServerProcessing && !ValidateSender(chatData, sender))
+                return;
+
+            ChatReceivedNetwork(chatData);
+
+        }
+
+        private static bool ValidateSender(ChatMessage chatData, ulong sender) {
+
+            var identityId = MyAPIGateway.Players.TryGetIdentityId(sender);
+
+            if (!MyAPIGateway.Multiplayer.IsServer || identityId == 0 || chatData.Message == null)
+                return false;
+
+            chatData.SteamId = sender;
+            chatData.PlayerId = identityId;
+            chatData.IsAdmin = chatData.Message.StartsWith("/MES.") && MyAPIGateway.Session.IsUserAdmin(sender);
+
+            if (chatData.IsAdmin)
+                return true;
+
+            //Other chat is sent to NPC behaviors as a command from the player's entity and position.
+            var player = PlayerManager.GetPlayerWithIdentityId(identityId)?.Player;
+            var entity = player?.Controller?.ControlledEntity?.Entity;
+
+            if (entity == null)
+                return false;
+
+            chatData.PlayerEntity = entity.EntityId;
+            chatData.PlayerPosition = player.GetPosition();
+            return true;
 
         }
 

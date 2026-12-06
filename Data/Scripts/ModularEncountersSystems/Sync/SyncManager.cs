@@ -68,7 +68,7 @@ namespace ModularEncountersSystems.Sync {
 
                     if(chatData != null) {
 
-                        ChatManager.ChatReceivedNetwork(chatData);
+                        ChatManager.ChatReceivedNetwork(chatData, sender, fromServer);
 
                     }
 

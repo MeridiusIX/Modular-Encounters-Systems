@@ -68,7 +68,7 @@ namespace ModularEncountersSystems.Sync {
 
                     if(chatData != null) {
 
-                        ChatManager.ChatReceivedNetwork(chatData);
+                        ChatManager.ChatReceivedNetwork(chatData, sender, fromServer);
 
                     }
 
@@ -102,7 +102,7 @@ namespace ModularEncountersSystems.Sync {
 
                     var repChange = MyAPIGateway.Utilities.SerializeFromBinary<ReputationChange>(container.Data);
 
-                    if (repChange != null) {
+                    if (repChange != null && fromServer) {
 
                         repChange.Process();
 

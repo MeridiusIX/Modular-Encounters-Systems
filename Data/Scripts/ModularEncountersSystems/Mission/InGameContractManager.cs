@@ -485,6 +485,12 @@ namespace ModularEncountersSystems.Missions
                 sb.Append($"      - Faction:              ").Append(activeContract.FactionTag).AppendLine();
                 sb.Append($"      - Tags:                 ").Append(string.Join(", ", missionProfile.Tags)).AppendLine();
 
+                List<PlayerEntity> contractPlayers = new List<PlayerEntity>(PlayerManager.Players.Where(x => x.ProgressionData.Tags.Contains($"@{activeContract.ContractId}")).ToList());
+                List<string> contractPlayersNames = new List<string>();
+                foreach (var p in contractPlayers)
+                    contractPlayersNames.Add($"{p.Player.DisplayName} ({p.Player.IdentityId})");
+                sb.Append($"      - Players:              ").Append(string.Join(", ", contractPlayersNames)).AppendLine();
+
                 var baseContract = MyAPIGateway.ContractSystem.GetContractById(activeContract.ContractId);
                 var timeRemaining = "N/A";
                 if (baseContract.Duration != -1)

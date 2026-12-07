@@ -444,6 +444,9 @@ namespace ModularEncountersSystems.Behavior {
 
 			_behaviorRunTimer = MyAPIGateway.Session.GameDateTime; //
 
+			if (IsEMPd)
+				RemoteIsWorking(RemoteControl);
+
 			MainBehavior();
 			_currentProcessingState |= BehaviorProcessState.Complete;
 		}
@@ -1629,6 +1632,7 @@ namespace ModularEncountersSystems.Behavior {
 
 				if(Trigger != null)
 					Trigger.ProcessCompromisedTriggerWatcher(RemoteCompromiseCheck());
+				return;
 			}
 
 			if (this.RemoteControl.IsWorking && this.RemoteControl.IsFunctional)
@@ -1662,6 +1666,9 @@ namespace ModularEncountersSystems.Behavior {
 		}
 
 		public void RemoteIsClosing(IMyEntity entity) {
+
+			if (IsEMPd)
+				IsWorking = false;
 
 			if (Trigger != null)
 				Trigger.ProcessCompromisedTriggerWatcher(RemoteCompromiseCheck());

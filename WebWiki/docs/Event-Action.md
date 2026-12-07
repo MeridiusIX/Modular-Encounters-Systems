@@ -365,14 +365,14 @@ Jaa events!
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEvents|
 |:----|:----|
 |Tag Format:|`[ToggleEvents:Value]`|
-|Description:|nan|
+|Description:|This tag specifies if one or more Events should be enabled or disabled.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|no|
 <!--ToggleEventIds  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventIds|
 |:----|:----|
 |Tag Format:|`[ToggleEventIds:Value]`|
-|Description:|nan|
+|Description:|This tag specifies the SubtypeId of an Event to enable or disable if `ToggleEvents` is `true`. Pair each one with a `ToggleEventIdModes` tag, in the same order.|
 |Allowed Values:|Any Event Profile SubtypeId|
 |Multiple Tag Allowed:|yes|
 <!--ToggleEventIdModes  -->
@@ -386,7 +386,7 @@ Jaa events!
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventTags|
 |:----|:----|
 |Tag Format:|`[ToggleEventTags:Value]`|
-|Description:|nan|
+|Description:|This tag specifies an Event Tag. If `ToggleEvents` is `true`, every Event with a matching Event Tag is enabled or disabled. Pair each one with a `ToggleEventTagModes` tag, in the same order.|
 |Allowed Values:|Any name string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|yes|
 <!--ToggleEventTagModes  -->
@@ -400,21 +400,21 @@ Jaa events!
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetCooldownTimeOfEvents|
 |:----|:----|
 |Tag Format:|`[ResetCooldownTimeOfEvents:Value]`|
-|Description:|nan|
+|Description:|This tag specifies if one or more Events should start their cooldown again from now, with a new random time between their `MinCooldownMs` and `MaxCooldownMs`.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|no|
 <!--ResetEventCooldownIds  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownIds|
 |:----|:----|
 |Tag Format:|`[ResetEventCooldownIds:Value]`|
-|Description:|nan|
+|Description:|This tag specifies the SubtypeId of an Event that should have its cooldown timer reset if `ResetCooldownTimeOfEvents` is `true`.|
 |Allowed Values:|Any Event Profile SubtypeId|
 |Multiple Tag Allowed:|yes|
 <!--ResetEventCooldownTags  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownTags|
 |:----|:----|
 |Tag Format:|`[ResetEventCooldownTags:Value]`|
-|Description:|nan|
+|Description:|This tag specifies an Event Tag. If `ResetCooldownTimeOfEvents` is `true`, every Event with a matching Event Tag should have its cooldown timer reset.|
 |Allowed Values:|Any name string excluding characters ": [ ]"|
 |Multiple Tag Allowed:|yes|
 

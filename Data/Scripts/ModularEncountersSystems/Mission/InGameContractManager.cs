@@ -175,14 +175,13 @@ namespace ModularEncountersSystems.Missions
 
                             if (contractBlock != null)
                             {
+                                RemoveActiveContractInternal(contractId);
                                 var mission = new Mission(contract.MissionProfileSubtypeId, grid.Npc);
 
                                 MyAddContractResultWrapper result;
                                 mission.Init(out result, contractBlock);
 
                                 MyAPIGateway.ContractSystem.AcceptContract(acceptingPlayerId, result.ContractId);
-                                RemoveActiveContractInternal(contractId);
-                                return;
                             }
                         }
                     }

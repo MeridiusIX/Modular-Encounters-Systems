@@ -81,7 +81,7 @@ namespace ModularEncountersSystems.Missions
             {
                 if (contract.ContractId == contractId)
                 {
-                    if (!contract.MissionReference.RunEventConditions())
+                    if (!contract.MissionReference.RunEventConditions() || !contract.MissionReference.RunPlayerCondition(playerId))
                     {
                         // TODO: See if this is better than a chat message or not. Might be obstructed by the contracts screen.
                         MyVisualScriptLogicProvider.ShowNotification("You do not meet the requirements to accept this contract.", 20000, "Red", playerId);

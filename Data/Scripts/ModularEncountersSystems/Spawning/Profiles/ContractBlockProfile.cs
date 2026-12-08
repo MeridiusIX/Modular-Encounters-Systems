@@ -35,8 +35,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 			SetupComplete = false;
 
 
-			MinContracts = 100;
-			MaxContracts = 100;
+			MinContracts = -1;
+			MaxContracts = -1;
 
 
 			MissionIds = new List<string>();
@@ -124,7 +124,9 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				missionIds.Add(MissionIds[i]);
 			}
 
-			var contractCount = MathTools.RandomBetween(Math.Min(MinContracts, MaxContracts), MaxContracts + 1);
+			var maxContracts = MaxContracts >= 0 ? MaxContracts : missionIds.Count;
+			var minContracts = MinContracts >= 0 ? Math.Min(MinContracts, maxContracts) : maxContracts;
+			var contractCount = MathTools.RandomBetween(minContracts, maxContracts + 1);
 
 			while (missionIds.Count > contractCount && missionIds.Count > 0)
 				missionIds.RemoveAt(MathTools.RandomBetween(0, missionIds.Count));

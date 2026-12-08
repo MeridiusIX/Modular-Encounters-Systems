@@ -216,11 +216,11 @@ namespace ModularEncountersSystems.Create
             [PersistantConditionIds:MES_EventPersistantCondition_Area_{Name}]
 
 
-            [UseAnyPassingCondition:true]
+            [UseAnyPassingCondition:false]
             [ActionExecution:Sequential]
 			[TimeUntilNextActionMs:1000]
 
-            [ActionIds:MES_EventAction_Area_{Name}]
+            [ActionIds:MES_EventAction_Area_{Name}_A]
             [ActionIds:MES_EventAction_Area_{Name}_End]
 
 
@@ -236,7 +236,7 @@ namespace ModularEncountersSystems.Create
             [MES Event Action]
 
             [UseChatBroadcast:true]
-            [ChatData:MES_EventChat_Area_{Name}]
+            [ChatData:MES_EventChat_Area_{Name}_A]
 
         </Description>
     </EntityComponent>

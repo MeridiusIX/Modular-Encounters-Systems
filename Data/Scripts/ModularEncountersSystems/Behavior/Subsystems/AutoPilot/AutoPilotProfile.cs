@@ -1026,6 +1026,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
 			}
 
+			//AttackRunMaxTimeTrigger
+			if (tag.Contains("[AttackRunMaxTimeTrigger:") == true) {
+
+				TagParse.TagIntCheck(tag, ref this.AttackRunMaxTimeTrigger);
+
+			}
+
 			//AttackRunOverrideDistance
 			if (tag.Contains("[AttackRunOverrideDistance:") == true) {
 

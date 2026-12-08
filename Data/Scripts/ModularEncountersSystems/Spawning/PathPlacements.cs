@@ -666,6 +666,13 @@ namespace ModularEncountersSystems.Spawning {
 
 					}
 
+					if (environment.NearestPlanet.AltitudeAtPosition(startPath) < Settings.PlanetaryCargoShips.MinPathAltitude || environment.NearestPlanet.AltitudeAtPosition(endPath) < Settings.PlanetaryCargoShips.MinPathAltitude) {
+
+						obstructed = true;
+						break;
+
+					}
+
 
 				}
 

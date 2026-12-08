@@ -71,7 +71,8 @@ namespace ModularEncountersSystems.Events
                 {"MinCooldownMs", (s, o) => TagParse.TagIntCheck(s, ref MinCooldownMs) },
                 {"MaxCooldownMs", (s, o) => TagParse.TagIntCheck(s, ref MaxCooldownMs) },
                 {"StartsReady", (s, o) => TagParse.TagBoolCheck(s, ref StartsReady) },
-                {"PersistantConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantConditionIds) },
+                {"PersistantConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantConditionIds) }, // Kept for backwards compatibility
+                {"PersistentConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantConditionIds) },
                 {"ConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref ConditionIds) },
                 {"UseAnyPassingCondition", (s, o) => TagParse.TagBoolCheck(s, ref UseAnyPassingCondition) },
                 {"OnFailResetCooldown", (s, o) => TagParse.TagBoolCheck(s, ref OnFailResetCooldown) },

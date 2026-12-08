@@ -148,7 +148,7 @@ namespace ModularEncountersSystems.Create
 
            // Your XML string with placeholders replaced
             sb.Append($@"
-    <!-- Persistant-->
+    <!-- Persistent-->
     <EntityComponent xsi:type=""MyObjectBuilder_InventoryComponentDefinition"">
         <Id>
             <TypeId>Inventory</TypeId>
@@ -190,7 +190,7 @@ namespace ModularEncountersSystems.Create
     <EntityComponent xsi:type=""MyObjectBuilder_InventoryComponentDefinition"">
         <Id>
             <TypeId>Inventory</TypeId>
-            <SubtypeId>MES_EventPersistantCondition_Area_{Name}</SubtypeId>
+            <SubtypeId>MES_EventPersistentCondition_Area_{Name}</SubtypeId>
         </Id>
         <Description>
             [MES Event Condition]
@@ -213,7 +213,7 @@ namespace ModularEncountersSystems.Create
             [MinCooldownMs:600000]
             [MaxCooldownMs:600001]
 			[StartsReady:true]
-            [PersistantConditionIds:MES_EventPersistantCondition_Area_{Name}]
+            [PersistentConditionIds:MES_EventPersistentCondition_Area_{Name}]
 
 
             [UseAnyPassingCondition:false]
@@ -318,7 +318,7 @@ namespace ModularEncountersSystems.Create
 
             // Your XML string with placeholders replaced
             sb.Append($@"
-    <!-- Persistant-->
+    <!-- Persistent-->
     <EntityComponent xsi:type=""MyObjectBuilder_InventoryComponentDefinition"">
         <Id>
             <TypeId>Inventory</TypeId>
@@ -357,7 +357,7 @@ namespace ModularEncountersSystems.Create
     <EntityComponent xsi:type=""MyObjectBuilder_InventoryComponentDefinition"">
         <Id>
             <TypeId>Inventory</TypeId>
-            <SubtypeId>MES_EventPersistantCondition_Area_{Name}</SubtypeId>
+            <SubtypeId>MES_EventPersistentCondition_Area_{Name}</SubtypeId>
         </Id>
         <Description>
             [MES Event Condition]
@@ -380,7 +380,7 @@ namespace ModularEncountersSystems.Create
             [MinCooldownMs:600000]
             [MaxCooldownMs:600001]
 			[StartsReady:true]
-            [PersistantConditionIds:MES_EventPersistantCondition_Area_{Name}]
+            [PersistentConditionIds:MES_EventPersistentCondition_Area_{Name}]
 
 
             [UseAnyPassingCondition:true]

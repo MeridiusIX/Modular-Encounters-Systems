@@ -35,8 +35,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 			SetupComplete = false;
 
 
-			MinContracts = 10;
-			MaxContracts = 10;
+			MinContracts = 100;
+			MaxContracts = 100;
 
 
 			MissionIds = new List<string>();
@@ -107,6 +107,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 			}
 
 
+			var missionIds = new List<string>();
+
 			for (int i = 0; i < MissionIds.Count; i++)
 			{
 				MissionProfile missionprofile = null;
@@ -119,8 +121,18 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 
 				}
 
+				missionIds.Add(MissionIds[i]);
+			}
+
+			var contractCount = MathTools.RandomBetween(Math.Min(MinContracts, MaxContracts), MaxContracts + 1);
+
+			while (missionIds.Count > contractCount && missionIds.Count > 0)
+				missionIds.RemoveAt(MathTools.RandomBetween(0, missionIds.Count));
+
+			for (int i = 0; i < missionIds.Count; i++)
+			{
                 MyAddContractResultWrapper result;
-				var mission = new Mission(MissionIds[i], npcData);
+				var mission = new Mission(missionIds[i], npcData);
 				if (!mission.Init(out result, block))
                 {
 					//MyVisualScriptLogicProvider.ShowNotificationToAll($"Failed  {MissionIds[i]}", 5000);

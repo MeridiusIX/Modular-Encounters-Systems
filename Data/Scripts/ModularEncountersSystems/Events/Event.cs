@@ -48,7 +48,7 @@ namespace ModularEncountersSystems.Events
         [ProtoIgnore] public bool ErrorOnSetup;
         [ProtoIgnore] public string ErrorSetupMsg;
         [ProtoIgnore] public List<EventCondition> Conditions;
-        [ProtoIgnore] public List<EventCondition> PersistantConditions;
+        [ProtoIgnore] public List<EventCondition> PersistentConditions;
 
         [ProtoIgnore] public int RequiredConditionIndex;
 
@@ -184,12 +184,12 @@ namespace ModularEncountersSystems.Events
 
             Ready = false;
             Conditions = new List<EventCondition>();
-            PersistantConditions = new List<EventCondition>();
+            PersistentConditions = new List<EventCondition>();
             Actions = new List<EventActionProfile>();
 
 
 
-            foreach (var conditionName in Profile.PersistantConditionIds)
+            foreach (var conditionName in Profile.PersistentConditionIds)
             {
 
                 EventCondition conditionProfile = null;
@@ -202,7 +202,7 @@ namespace ModularEncountersSystems.Events
                         conditionProfile = new EventCondition();
                         conditionProfile.ProfileSubtypeId = conditionName + "@" + InstanceId.ToString();
                         conditionProfile.InitTags(IdsReplacer.ReplaceText(customdata, ReplaceKeys, ReplaceValues));
-                        PersistantConditions.Add(conditionProfile);
+                        PersistentConditions.Add(conditionProfile);
                         continue;
 
                     }
@@ -210,7 +210,7 @@ namespace ModularEncountersSystems.Events
 
                 if (ProfileManager.EventConditions.TryGetValue(conditionName, out conditionProfile))
                 {
-                    PersistantConditions.Add(conditionProfile);
+                    PersistentConditions.Add(conditionProfile);
                 }
 
             }
@@ -399,10 +399,10 @@ namespace ModularEncountersSystems.Events
             }
 
 
-            var persistantConditions = new StringBuilder();
-            for (int i = 0; i < PersistantConditions.Count; i++)
+            var persistentConditions = new StringBuilder();
+            for (int i = 0; i < PersistentConditions.Count; i++)
             {
-                persistantConditions.Append(PersistantConditions[i].ProfileSubtypeId).Append($":{EventCondition.IsConditionMet(PersistantConditions[i])} ");
+                persistentConditions.Append(PersistentConditions[i].ProfileSubtypeId).Append($":{EventCondition.IsConditionMet(PersistentConditions[i])} ");
             }
             var actions = new StringBuilder();
             for (int i = 0; i < Actions.Count; i++)
@@ -419,8 +419,8 @@ namespace ModularEncountersSystems.Events
             sb.Append(" - CooldownReady:               ").Append(this.ValidateCooldown()).AppendLine();
 
 
-            sb.Append(" - PersistantConditions Count:  ").Append(PersistantConditions.Count).AppendLine();
-            sb.Append("     [] PersistantConditions:   ").Append(persistantConditions.ToString()).AppendLine();
+            sb.Append(" - PersistentConditions Count:  ").Append(PersistentConditions.Count).AppendLine();
+            sb.Append("     [] PersistentConditions:   ").Append(persistentConditions.ToString()).AppendLine();
 
             sb.Append(" - Conditions Count:            ").Append(Conditions.Count).AppendLine();
             sb.Append("     [] Conditions:             ").Append(conditions.ToString()).AppendLine();

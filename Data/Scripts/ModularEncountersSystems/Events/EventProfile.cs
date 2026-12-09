@@ -26,7 +26,7 @@ namespace ModularEncountersSystems.Events
         public int MaxCooldownMs;
         public bool StartsReady;
 
-        public List<string> PersistantConditionIds;
+        public List<string> PersistentConditionIds;
 
         public List<string> ConditionIds;
         public bool UseAnyPassingCondition;
@@ -60,7 +60,7 @@ namespace ModularEncountersSystems.Events
             ActionIds = new List<string>();
 
             OnFailResetCooldown = false;
-            PersistantConditionIds = new List<string>();
+            PersistentConditionIds = new List<string>();
             ConditionIds = new List<string>();
             UseAnyPassingCondition = false;
 
@@ -71,8 +71,8 @@ namespace ModularEncountersSystems.Events
                 {"MinCooldownMs", (s, o) => TagParse.TagIntCheck(s, ref MinCooldownMs) },
                 {"MaxCooldownMs", (s, o) => TagParse.TagIntCheck(s, ref MaxCooldownMs) },
                 {"StartsReady", (s, o) => TagParse.TagBoolCheck(s, ref StartsReady) },
-                {"PersistantConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantConditionIds) }, // Kept for backwards compatibility
-                {"PersistentConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantConditionIds) },
+                {"PersistantConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentConditionIds) }, // Kept for backwards compatibility
+                {"PersistentConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentConditionIds) },
                 {"ConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref ConditionIds) },
                 {"UseAnyPassingCondition", (s, o) => TagParse.TagBoolCheck(s, ref UseAnyPassingCondition) },
                 {"OnFailResetCooldown", (s, o) => TagParse.TagBoolCheck(s, ref OnFailResetCooldown) },

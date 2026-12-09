@@ -193,8 +193,8 @@ namespace ModularEncountersSystems.Events {
 				}
 
 
-				//Check PersistantCondition
-				if (!EventCondition.AreConditionsMet(false, thisEvent.PersistantConditions))
+				//Check PersistentCondition
+				if (!EventCondition.AreConditionsMet(false, thisEvent.PersistentConditions))
 				{
 					if (thisEvent.Profile.OnFailResetCooldown)
                     {

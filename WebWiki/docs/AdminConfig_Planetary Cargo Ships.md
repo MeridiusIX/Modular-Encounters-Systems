@@ -48,7 +48,7 @@ You can find the Planetary Cargo Ships Settings Configuration File in `MySaveWor
 |:----|:----|
 |XML:|`<PlayerSurfaceAltitude>Value</PlayerSurfaceAltitude>`|
 |Chat Command:|`/MES.Settings.PlanetaryCargoShips.PlayerSurfaceAltitude.Value`|
-|Description:|This setting allows you to specify the minimum altitude from the surface the player must be for a Planetary Cargo Ship spawn event to trigger. `Value` can be any number higher than `0`|
+|Description:|This setting allows you to specify the maximum altitude from the surface the player can be for a Planetary Cargo Ship spawn event to trigger. Players above this altitude get Gravity Cargo Ships instead, so keep this value well above `MaxSpawningAltitude`. `Value` can be any number higher than `0`|
 
 |Setting:|MinPathDistanceFromPlayer|
 |:----|:----|
@@ -90,7 +90,7 @@ You can find the Planetary Cargo Ships Settings Configuration File in `MySaveWor
 |:----|:----|
 |XML:|`<MinPathAltitude>Value</MinPathAltitude>`|
 |Chat Command:|`/MES.Settings.PlanetaryCargoShips.MinPathAltitude.Value`|
-|Description:|This setting allows you to specify the minimum altitude from the surface the cargo ship path should be from start to end. `Value` can be any number higher than `0`|
+|Description:|This setting allows you to specify the minimum altitude from the surface the cargo ship path should be from start to end. Gravity Cargo Ships also use this setting, but only at the start and end of their path. `Value` can be any number higher than `0`|
 
 |Setting:|MinPathDistance|
 |:----|:----|

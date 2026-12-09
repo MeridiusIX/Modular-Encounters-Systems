@@ -232,6 +232,22 @@ namespace ModularEncountersSystems.Helpers {
         }
 
         /// <summary>
+        /// Remove all visible zone spheres and their GPS markers without needing a chat message.
+        /// Used when zones are reset, since the visible entries would otherwise keep pointing at the old, discarded Zone objects.
+        /// </summary>
+        public static void ClearAll() {
+
+            var keys = new List<string>(VisibleZones.Keys);
+
+            foreach (var key in keys) {
+
+                RemoveVisibleZone(key);
+
+            }
+
+        }
+
+        /// <summary>
         /// Update and draw all visible zone spheres. Call once per frame from SessionCore.Update().
         /// Draws both active and inactive zones. Colors indicate filter status / inactive state.
         /// </summary>

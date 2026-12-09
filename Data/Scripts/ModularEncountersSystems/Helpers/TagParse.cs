@@ -8,6 +8,7 @@ using ModularEncountersSystems.Logging;
 using ModularEncountersSystems.Missions;
 using ModularEncountersSystems.Spawning;
 using ModularEncountersSystems.Spawning.Profiles;
+using ModularEncountersSystems.Zones;
 using Sandbox.Common.ObjectBuilders;
 using Sandbox.Game;
 using Sandbox.ModAPI;
@@ -1325,6 +1326,35 @@ namespace ModularEncountersSystems.Helpers {
 				if (Vector3D.TryParse(FixVectorString(array[0]), out parsedVector) && double.TryParse(array[1], out parsedRadius)) {
 
                     result.Add(new KeyValuePair<Vector3D, double>(parsedVector, parsedRadius));
+
+				}
+
+			}
+
+		}
+
+		public static void TagVector3DDoubleDoubleListCheck(string tag, ref List<PlanetCoordinateRadiusPair> result) {
+
+			var tagSplit = ProcessTag(tag);
+
+			if (tagSplit.Length == 2) {
+
+				var array = tagSplit[1].Split(',');
+
+				if (array.Length < 3)
+					return;
+
+				Vector3D parsedVector = Vector3D.Zero;
+				double parsedHeight = 0;
+				double parsedRadius = 0;
+
+				if (Vector3D.TryParse(FixVectorString(array[0].Trim()), out parsedVector) && double.TryParse(array[1], out parsedHeight) && double.TryParse(array[2], out parsedRadius)) {
+
+					var pair = new PlanetCoordinateRadiusPair();
+					pair.Direction = parsedVector;
+					pair.HeightOffset = parsedHeight;
+					pair.Radius = parsedRadius;
+					result.Add(pair);
 
 				}
 

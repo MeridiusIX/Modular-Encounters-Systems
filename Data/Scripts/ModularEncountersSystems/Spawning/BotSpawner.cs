@@ -391,7 +391,7 @@ namespace ModularEncountersSystems.Spawning
                 {
 
                     animalBot.WildlifeCategory = animalBot.BehaviorType == "Spider" ? MyWildlifeCategory.Spider : MyWildlifeCategory.Wolf;
-                    SpawnLogger.Write("Assigned WildlifeCategory " + animalBot.WildlifeCategory.ToString() + " To Bot: " + bot.Id.SubtypeName, SpawnerDebugEnum.Startup, true);
+                    SpawnLogger.Write($"Detected missing WildlifeCategory in Bot Definition '{bot.Id.SubtypeName}'. Defaulting to '{animalBot.WildlifeCategory.ToString()}'", SpawnerDebugEnum.Error, true);
 
                 }
 

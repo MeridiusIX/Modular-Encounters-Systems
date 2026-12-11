@@ -187,9 +187,8 @@ namespace ModularEncountersSystems.Helpers {
 
 
 
-		public static void PopulateNpcFactionLists() {
-
-
+		public static void PopulateNpcFactionLists()
+        {
 			EconomyStationTypes.Add("MiningStation");
 			EconomyStationTypes.Add("OrbitalStation");
 			EconomyStationTypes.Add("Outpost");
@@ -198,38 +197,33 @@ namespace ModularEncountersSystems.Helpers {
 			var identities = new List<IMyIdentity>();
 			MyAPIGateway.Players.GetAllIdentites(identities);
 
-			foreach (var id in MyAPIGateway.Session.Factions.Factions.Keys) {
-
+			foreach (var id in MyAPIGateway.Session.Factions.Factions.Keys)
+            {
 				var faction = MyAPIGateway.Session.Factions.Factions[id];
 				bool playerDetected = false;
 
-				foreach (var member in faction.Members.Keys) {
-
-					if (IsIdentityPlayer(faction.Members[member].PlayerId)) {
-
+				foreach (var member in faction.Members.Keys)
+                {
+					if (IsIdentityPlayer(faction.Members[member].PlayerId))
+                    {
 						var identityBlank = false;
 
-						foreach (var ident in identities) {
-
+						foreach (var ident in identities)
+                        {
 							if (ident.IdentityId == faction.Members[member].PlayerId)
-								if (string.IsNullOrWhiteSpace(ident.DisplayName)) {
-
+								if (string.IsNullOrWhiteSpace(ident.DisplayName))
+                                {
 									identityBlank = true;
 									break;
-
 								}
-
 						}
 
-						if (!identityBlank) {
-
+						if (!identityBlank)
+                        {
 							playerDetected = true;
 							break;
-
 						}
-
 					}
-
 				}
 
 				if (playerDetected)
@@ -238,60 +232,48 @@ namespace ModularEncountersSystems.Helpers {
 				NpcFactions.Add(faction);
 				NpcFactionTags.Add(faction.Tag);
 
-				foreach (var factionOB in MyAPIGateway.Session.Factions.GetObjectBuilder().Factions) {
-
-					if (faction.Tag != factionOB.Tag) {
-
+				foreach (var factionOB in MyAPIGateway.Session.Factions.GetObjectBuilder().Factions)
+                {
+					if (faction.Tag != factionOB.Tag)
 						continue;
 
-					}
-
-					if (factionOB.FactionType == MyFactionTypes.Miner) {
-
+					if (factionOB.FactionType == MyFactionTypes.Miner)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcMinerFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Trader) {
-
+					if (factionOB.FactionType == MyFactionTypes.Trader)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcTraderFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Builder) {
-
+					if (factionOB.FactionType == MyFactionTypes.Builder)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcBuilderFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Military) {
-
+					if (factionOB.FactionType == MyFactionTypes.Military)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcMilitaryFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Pirate) {
-
+					if (factionOB.FactionType == MyFactionTypes.Pirate)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcPirateFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Custom) {
-
+					if (factionOB.FactionType == MyFactionTypes.Custom)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcCustomFactions.Add(faction);
-
 					}
-
 				}
-
 			}
-
 		}
 
 		public static void ChangeDamageOwnerReputation(IMyRemoteControl remoteControl, List<string> factions, long attackingEntity, List<int> amounts, bool applyChangeToAttackerFaction, int minRep, int maxRep) {

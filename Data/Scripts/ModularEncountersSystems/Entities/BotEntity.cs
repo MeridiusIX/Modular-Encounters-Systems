@@ -320,6 +320,16 @@ namespace ModularEncountersSystems.Entities
             sb.Append("  - Closed:               ").Append(IsClosed()).AppendLine();
             sb.Append("  - Position:             ").Append(VectorHelper.GetGPS(Bot?.DisplayName ?? "null", GetPosition())).AppendLine();
             sb.Append("  - Tags:                 ").Append(string.Join(",", Tags)).AppendLine();
+
+            if (InteractionAvailable)
+            {
+                sb.Append("  - Interactions:").AppendLine();
+                if (BlockInteraction != null)
+                    sb.Append("    - BlockInteraction:    ").AppendLine($"{BlockInteraction.BlockName} ({BlockInteraction.BlockDefinitionId}) : {BlockInteraction.InteractionType}").AppendLine();
+                if (CommandInteraction != null)
+                    sb.Append("    - CommandInteraction:  ").AppendLine($"{CommandInteraction.CommandProfileId}").AppendLine();
+            }
+
             sb.AppendLine();
         }
 

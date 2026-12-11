@@ -284,9 +284,17 @@ namespace ModularEncountersSystems.Spawning
                     if (!appliedTags.Contains(t))
                         appliedTags.Add(t);
 
+                BotBlockInteraction botBlockInteraction = null;
+                BotBlockInteraction.TryCreate(profile.BlockInteractionType, profile.InteractionBlockId, profile.InteractionBlockName, behavior?.CurrentGrid, out botBlockInteraction);
+
+                BotCommandInteraction botCommandInteraction = null;
+                BotCommandInteraction.TryCreate(profile.InteractionCommandId, out botCommandInteraction);
+
                 BotEntity botEntity = new BotEntity(character, profile, npc, character)
                 {
-                    Tags = appliedTags
+                    Tags = appliedTags,
+                    BlockInteraction = botBlockInteraction,
+                    CommandInteraction = botCommandInteraction
                 };
             }
 
@@ -379,6 +387,11 @@ namespace ModularEncountersSystems.Spawning
                 if (animalBot == null)
                     continue;
 
+                //The vanilla planet spawner only checks the EnableWolfs / EnableSpiders
+                //world settings for bots that have a WildlifeCategory. Bots without one
+                //(None, the default for most modded creatures) always spawn from the
+                //planet lists built below, even with wolves and spiders disabled.
+                //Give them a category so the settings disabled at the end apply to them.
                 if (animalBot.WildlifeCategory == MyWildlifeCategory.None)
                 {
 

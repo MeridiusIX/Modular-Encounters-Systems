@@ -1,4 +1,4 @@
-﻿using ModularEncountersSystems.API;
+using ModularEncountersSystems.API;
 using ModularEncountersSystems.Behavior;
 using ModularEncountersSystems.Configuration;
 using ModularEncountersSystems.Core;
@@ -382,8 +382,18 @@ namespace ModularEncountersSystems.Spawning
             foreach (var bot in bots)
             {
 
-                if (bot as MyAnimalBotDefinition == null)
+                var animalBot = bot as MyAnimalBotDefinition;
+
+                if (animalBot == null)
                     continue;
+
+                if (animalBot.WildlifeCategory == MyWildlifeCategory.None)
+                {
+
+                    animalBot.WildlifeCategory = animalBot.BehaviorType == "Spider" ? MyWildlifeCategory.Spider : MyWildlifeCategory.Wolf;
+                    SpawnLogger.Write($"Detected missing WildlifeCategory in Bot Definition '{bot.Id.SubtypeName}'. Defaulting to '{animalBot.WildlifeCategory.ToString()}'", SpawnerDebugEnum.Error, true);
+
+                }
 
                 var animal = new MyPlanetAnimal();
                 animal.AnimalType = bot.Id.SubtypeName;

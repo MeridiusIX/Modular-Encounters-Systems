@@ -84,7 +84,7 @@ namespace ModularEncountersSystems.Entities
                 if (!bot.SpawnedByMES || printed.Contains(bot.Entity.EntityId))
                     continue;
 
-                sb.Append("- " + bot.LinkedNpc.Grid.GridName).AppendLine();
+                sb.Append("- " + bot.LinkedNpc?.Grid?.GridName ?? "null").AppendLine();
                 bot.GetBotInfo(sb);
                 printed.Add(bot.Entity.EntityId);
 

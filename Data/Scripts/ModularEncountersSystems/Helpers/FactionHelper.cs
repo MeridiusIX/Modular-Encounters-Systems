@@ -203,28 +203,11 @@ namespace ModularEncountersSystems.Helpers {
 				bool playerDetected = false;
 
 				foreach (var member in faction.Members.Keys)
-                {
 					if (IsIdentityPlayer(faction.Members[member].PlayerId))
                     {
-						var identityBlank = false;
-
-						foreach (var ident in identities)
-                        {
-							if (ident.IdentityId == faction.Members[member].PlayerId)
-								if (string.IsNullOrWhiteSpace(ident.DisplayName))
-                                {
-									identityBlank = true;
-									break;
-								}
-						}
-
-						if (!identityBlank)
-                        {
-							playerDetected = true;
-							break;
-						}
+                        playerDetected = true;
+                        break;
 					}
-				}
 
 				if (playerDetected)
 					continue;

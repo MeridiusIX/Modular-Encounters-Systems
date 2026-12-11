@@ -194,9 +194,6 @@ namespace ModularEncountersSystems.Helpers {
 			EconomyStationTypes.Add("Outpost");
 			EconomyStationTypes.Add("SpaceStation");
 
-			var identities = new List<IMyIdentity>();
-			MyAPIGateway.Players.GetAllIdentites(identities);
-
 			foreach (var id in MyAPIGateway.Session.Factions.Factions.Keys)
             {
 				var faction = MyAPIGateway.Session.Factions.Factions[id];

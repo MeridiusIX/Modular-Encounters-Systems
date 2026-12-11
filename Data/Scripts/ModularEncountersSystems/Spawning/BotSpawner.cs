@@ -1,4 +1,4 @@
-﻿using ModularEncountersSystems.API;
+using ModularEncountersSystems.API;
 using ModularEncountersSystems.Behavior;
 using ModularEncountersSystems.Configuration;
 using ModularEncountersSystems.Core;
@@ -284,17 +284,9 @@ namespace ModularEncountersSystems.Spawning
                     if (!appliedTags.Contains(t))
                         appliedTags.Add(t);
 
-                BotBlockInteraction botBlockInteraction = null;
-                BotBlockInteraction.TryCreate(profile.BlockInteractionType, profile.InteractionBlockId, profile.InteractionBlockName, behavior?.CurrentGrid, out botBlockInteraction);
-
-                BotCommandInteraction botCommandInteraction = null;
-                BotCommandInteraction.TryCreate(profile.InteractionCommandId, out botCommandInteraction);
-
                 BotEntity botEntity = new BotEntity(character, profile, npc, character)
                 {
-                    Tags = appliedTags,
-                    BlockInteraction = botBlockInteraction,
-                    CommandInteraction = botCommandInteraction
+                    Tags = appliedTags
                 };
             }
 
@@ -382,8 +374,18 @@ namespace ModularEncountersSystems.Spawning
             foreach (var bot in bots)
             {
 
-                if (bot as MyAnimalBotDefinition == null)
+                var animalBot = bot as MyAnimalBotDefinition;
+
+                if (animalBot == null)
                     continue;
+
+                if (animalBot.WildlifeCategory == MyWildlifeCategory.None)
+                {
+
+                    animalBot.WildlifeCategory = animalBot.BehaviorType == "Spider" ? MyWildlifeCategory.Spider : MyWildlifeCategory.Wolf;
+                    SpawnLogger.Write("Assigned WildlifeCategory " + animalBot.WildlifeCategory.ToString() + " To Bot: " + bot.Id.SubtypeName, SpawnerDebugEnum.Startup, true);
+
+                }
 
                 var animal = new MyPlanetAnimal();
                 animal.AnimalType = bot.Id.SubtypeName;

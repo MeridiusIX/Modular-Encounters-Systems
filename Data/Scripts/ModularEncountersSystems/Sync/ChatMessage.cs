@@ -1448,6 +1448,15 @@ namespace ModularEncountersSystems.Sync {
 				return true;
 			}
 
+			//GetStaticEncounters
+			if (array[2] == "GetStaticEncounters")
+            {
+				ClipboardPayload = NpcManager.GetStaticEncounters();
+				Mode = ChatMsgMode.ReturnMessage;
+				ReturnMessage = "Static Encounter Data Sent To Clipboard.";
+				return true;
+			}
+
 			return false;
 		}
 

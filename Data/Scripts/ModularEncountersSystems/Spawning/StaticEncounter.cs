@@ -294,6 +294,7 @@ namespace ModularEncountersSystems.Spawning
                 PlanetEntityId = planet.Planet.EntityId;
                 var surfaceCoords = planet.SurfaceCoordsAtPosition(planet.Center() + (profile.StaticEncounterPlanetDirection * 10000), true);
                 ExactLocationCoords = profile.StaticEncounterPlanetDirection * profile.StaticEncounterPlanetAltitude + surfaceCoords;
+                ExactLocationUp = profile.StaticEncounterPlanetDirection;
                 TriggerCoords = ExactLocationCoords;
             }
 
@@ -499,6 +500,18 @@ namespace ModularEncountersSystems.Spawning
                     TagParse.TagIntCheck(tag, ref this.MaxSpawnAttempts);
                 }
             }
+        }
+
+        public void GetStaticEncounterInfo(StringBuilder sb)
+        {
+            sb.Append($"  - {SpawnGroupName}").AppendLine();
+            sb.Append("     - Faction:                         ").Append(Faction ?? "null").AppendLine();
+            sb.Append("     - Planet:                          ").Append(PlanetManager.GetPlanetWithId(PlanetEntityId)?.Planet?.Name ?? "null").AppendLine();
+            sb.Append("     - Coodinates:                      ").Append(ExactLocationCoords).AppendLine();
+            sb.Append("     - Radius:                          ").Append(TriggerRadius).AppendLine();
+            sb.Append("     - Previously Spawned:              ").Append(PreviouslySpawnedEncounter).AppendLine();
+            sb.Append("     - Previously Spawned Prefabs:      ").Append(string.Join(", ", PreviouslySpawnedPrefabs)).AppendLine();
+            sb.Append("     - Context:                         ").Append(Context).AppendLine();
         }
     }
 }

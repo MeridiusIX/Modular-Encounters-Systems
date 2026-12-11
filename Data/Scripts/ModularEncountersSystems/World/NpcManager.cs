@@ -427,6 +427,24 @@ namespace ModularEncountersSystems.World {
 
 		}
 
+        public static string GetStaticEncounters()
+        {
+            var sb = new StringBuilder();
+            var allStaticEncounters = NpcManager.StaticEncounters;
+
+            sb.Append("::: All Stored Static Encounters :::").AppendLine();
+            sb.Append("- Total Stored Static Encounter Count: ").Append(allStaticEncounters.Count).AppendLine();
+            sb.AppendLine();
+
+            foreach (var enc in allStaticEncounters)
+            {
+                enc.GetStaticEncounterInfo(sb);
+                sb.AppendLine();
+            }
+
+            return sb.ToString();
+        }
+
 		public static int GetGlobalNpcCount() {
 
 			int totalNPCs = 0;

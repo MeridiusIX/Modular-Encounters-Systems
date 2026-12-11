@@ -284,9 +284,17 @@ namespace ModularEncountersSystems.Spawning
                     if (!appliedTags.Contains(t))
                         appliedTags.Add(t);
 
+                BotBlockInteraction botBlockInteraction = null;
+                BotBlockInteraction.TryCreate(profile.BlockInteractionType, profile.InteractionBlockId, profile.InteractionBlockName, behavior?.CurrentGrid, out botBlockInteraction);
+
+                BotCommandInteraction botCommandInteraction = null;
+                BotCommandInteraction.TryCreate(profile.InteractionCommandId, out botCommandInteraction);
+
                 BotEntity botEntity = new BotEntity(character, profile, npc, character)
                 {
-                    Tags = appliedTags
+                    Tags = appliedTags,
+                    BlockInteraction = botBlockInteraction,
+                    CommandInteraction = botCommandInteraction
                 };
             }
 

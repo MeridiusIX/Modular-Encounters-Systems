@@ -387,11 +387,6 @@ namespace ModularEncountersSystems.Spawning
                 if (animalBot == null)
                     continue;
 
-                //The vanilla planet spawner only checks the EnableWolfs / EnableSpiders
-                //world settings for bots that have a WildlifeCategory. Bots without one
-                //(None, the default for most modded creatures) always spawn from the
-                //planet lists built below, even with wolves and spiders disabled.
-                //Give them a category so the settings disabled at the end apply to them.
                 if (animalBot.WildlifeCategory == MyWildlifeCategory.None)
                 {
 

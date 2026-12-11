@@ -1526,7 +1526,7 @@ namespace ModularEncountersSystems.Sync {
 			//GetEligibleSpawnsAtPosition
 			if (array[2] == "Zone")
 			{
-				if (array.Length < 3)
+				if (array.Length < 4)
 				{
 					ReturnMessage = "Missing Type";
 					return false;
@@ -1534,7 +1534,7 @@ namespace ModularEncountersSystems.Sync {
 				}
 
 				Mode = ChatMsgMode.ReturnMessage;
-				ReturnMessage = "Eligible Spawns Sent To Clipboard.";
+				ReturnMessage = "Zone Template Sent To Clipboard.";
 				ClipboardPayload = CreateMaker.CreateZone(this, array[3]);
 				return true;
 			}
@@ -1544,7 +1544,7 @@ namespace ModularEncountersSystems.Sync {
 			//GetEligibleSpawnsAtPosition
 			if (array[2] == "Event")
 			{
-				if (array.Length < 4)
+				if (array.Length < 5)
 				{
 					ReturnMessage = "Missing Type";
 					return false;
@@ -1555,7 +1555,7 @@ namespace ModularEncountersSystems.Sync {
 				{
 
 					Mode = ChatMsgMode.ReturnMessage;
-					ReturnMessage = "Eligible Spawns Sent To Clipboard.";
+					ReturnMessage = "Event Template Sent To Clipboard.";
 					ClipboardPayload = CreateMaker.CreateEventArea(this,array[4]);
 					return true;
 

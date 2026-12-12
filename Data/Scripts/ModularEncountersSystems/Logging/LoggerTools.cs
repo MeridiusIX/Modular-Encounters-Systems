@@ -2251,7 +2251,7 @@ namespace ModularEncountersSystems.Logging {
 
 			}
 
-			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
+			var threatLevel = SpawnConditions.GetThreatLevel(defaultDist, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
 			MyVisualScriptLogicProvider.ShowNotification("Threat Score At Position With " + defaultDist + " Meters: " + threatLevel, 5000, "White", msg.PlayerId);
 
 		}

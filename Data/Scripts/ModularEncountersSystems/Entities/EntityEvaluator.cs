@@ -749,7 +749,7 @@ namespace ModularEncountersSystems.Entities {
 			result += grid.AllBlocks.Count / 100;
 
 			//Factor Grid Box Size
-			result += (float)Vector3D.Distance(grid.CubeGrid.WorldAABB.Min, grid.CubeGrid.WorldAABB.Max) / 4;
+			result += grid.CubeGrid.LocalAABB.Size.Length() / 4;
 
 			//Factor Static/Dynamic
 			if (grid.CubeGrid.IsStatic)

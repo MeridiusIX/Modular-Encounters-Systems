@@ -542,7 +542,7 @@ namespace ModularEncountersSystems.Events.Condition
 
                     foreach (var player in PlayerManager.Players)
                     {
-                        if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, player.Player.GetPosition(), Profile.ThreatScoreGridConfiguration) >= Profile.ThreatScoreAmount)
+                        if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, player.Player.GetPosition(), Profile.ThreatScoreGridConfiguration, playerIdentityId: player.Player.IdentityId) >= Profile.ThreatScoreAmount)
                         {
                             satisfiedConditions++;
                             break;

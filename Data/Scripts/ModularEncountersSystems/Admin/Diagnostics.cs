@@ -59,7 +59,8 @@ namespace ModularEncountersSystems.Admin {
 
 			//Environment
 			var environment = new EnvironmentEvaluation(msg.PlayerPosition);
-			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition);
+			environment.PlayerIdentityId = msg.PlayerId;
+			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
 			var pcuLevel = SpawnConditions.GetPCULevel(5000, msg.PlayerPosition);
 			SpawnGroupCollection collection = null;
 

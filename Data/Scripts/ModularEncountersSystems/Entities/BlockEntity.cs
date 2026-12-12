@@ -18,7 +18,7 @@ namespace ModularEncountersSystems.Entities {
 		public string BlockType;
 
 		public bool Enabled;		//Block Is Turned On (If It Can Be)
-		public bool Functional;		//Built & Undamaged
+		public bool Functional { get { return Block != null && Block.IsFunctional; } }		//Built & Undamaged
 		public bool Modded;			//Is From a Mod
 		public bool Working;        //Powered
 
@@ -60,7 +60,6 @@ namespace ModularEncountersSystems.Entities {
 
 		public void WorkingChanged(IMyCubeBlock block) {
 
-			Functional = block.IsFunctional;
 			Working = block.IsWorking;
 
 		}

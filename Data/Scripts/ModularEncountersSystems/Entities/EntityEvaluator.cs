@@ -742,7 +742,8 @@ namespace ModularEncountersSystems.Entities {
 			result += GetTargetValueFromBlockList(grid.Turrets, 7.5f, 4, true);
 
 			//Factor Power
-			result += (grid.PowerOutput().Y > 0) ? (grid.PowerOutput().Y / 10) : 0;
+			var maxPower = grid.ActiveEntity() ? GridPowerOutput(grid).Y : 0;
+			result += (maxPower > 0) ? (maxPower / 10) : 0;
 
 			//Factor Total Block Count
 			result += grid.AllBlocks.Count / 100;

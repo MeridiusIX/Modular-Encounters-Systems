@@ -972,6 +972,13 @@ namespace ModularEncountersSystems.Logging {
 				sb.Append(" - ").Append(zone.ProfileSubtypeId).AppendLine();
 				sb.Append(" - ").Append($"new Vector3D({zone.Coordinates.X}, {zone.Coordinates.Y}, {zone.Coordinates.Z})").AppendLine();
 				sb.Append(" - ").Append(zone.Radius).AppendLine();
+
+				//Extra spheres: CoordinateRadiusPairs, including the ones resolved from PlanetCoordinateRadiusPairs
+				foreach (var pair in zone.CoordinateRadiusPairs)
+				{
+					sb.Append(" - Pair: ").Append($"new Vector3D({pair.Key.X}, {pair.Key.Y}, {pair.Key.Z})").Append(" / ").Append(pair.Value).AppendLine();
+				}
+
 				sb.Append(" - ").Append(zone.PublicName).AppendLine();
 				sb.AppendLine();
 			}
@@ -2082,7 +2089,10 @@ namespace ModularEncountersSystems.Logging {
 				sb.Append("[PlanetaryZone:").Append("true").Append("]").AppendLine();
 				sb.Append("[PlanetName:").Append(planet.Planet.Generator.Id.SubtypeName).Append("]").AppendLine();
 				sb.Append("[Direction:{").Append(up).Append("}]").AppendLine();
-				sb.Append("[HeightOffset:").Append(dist).Append("]").AppendLine();
+				sb.Append("[HeightOffset:").Append(dist).Append("]").AppendLine().AppendLine();
+
+				sb.Append("Tag For Zone Profile (Planet-Relative Extra Sphere, Replace 1000 With The Radius You Want):").AppendLine();
+				sb.Append("[PlanetCoordinateRadiusPairs:{").Append(up).Append("}, ").Append(dist).Append(", 1000]").AppendLine();
 
 			}
 
@@ -2385,6 +2395,7 @@ namespace ModularEncountersSystems.Logging {
 
 		public static void ResetZones(ChatMessage msg) {
 
+			ZoneDebugVisualizer.ClearAll();
 			ZoneManager.ResetAllZones();
 			MyVisualScriptLogicProvider.ShowNotification("All Zone Data Reset", 5000, "White", msg.PlayerId);
 			return;

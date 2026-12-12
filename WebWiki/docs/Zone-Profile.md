@@ -102,10 +102,20 @@ Below are the types of tags you can include in your Zone Profile:
 | Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | CoordinateRadiusPairs                                                                                                                           |
 | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tag Format:                                                                                                                                                                                    | `[CoordinateRadiusPairs:Coordinates, Radius]`                                                                                                 |
-| Description:                                                                                                                                                                                   | This tag allows for defining more zone centers, with their associated radii. This only supports world coordinates - not planet-relative setups. |
+| Description:                                                                                                                                                                                   | This tag allows for defining more zone centers, with their associated radii. This only supports world coordinates. For planet-relative setups use `PlanetCoordinateRadiusPairs`. |
 | Allowed Values:                                                                                                                                                                                | Vector3D Coordinates<br />eg: `{X:0 Y:0 Z:0}`<br />Double Radius<br />eg: `1000`                                                            |
 | Default Value(s):                                                                                                                                                                              | `N/A`                                                                                                                                         |
 | Multiple Tag Allowed:                                                                                                                                                                          | Yes                                                                                                                                             |
+
+<!--PlanetCoordinateRadiusPairs-->
+
+| Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | PlanetCoordinateRadiusPairs |
+| :--- | :--- |
+| Tag Format: | `[PlanetCoordinateRadiusPairs:Direction, HeightOffset, Radius]` |
+| Description: | This tag allows for defining more zone centers relative to the planet, with their associated radii. It is the planet-relative version of `CoordinateRadiusPairs` and works like the `Direction` and `HeightOffset` tags: the center of each sphere is the surface location nearest to its direction from the planet center, moved by its height offset along that direction. The spheres are added to the zone's other spheres. This tag only takes effect if `PlanetaryZone` is `true` and `PlanetName` is not empty; otherwise the entries are ignored and a warning is written to the MES log.<br />Use the `/MES.Info.GetLocationMatrix` chat command to get a ready-made line for your current player position. Persistent zones that already exist in a world need `/MES.Debug.ResetZones` before changes to this tag take effect. |
+| Allowed Values: | Vector3D Direction<br />eg: `{X:0 Y:1 Z:0}`<br />Double Height Offset (can be negative)<br />eg: `250`<br />Double Radius<br />eg: `1000` |
+| Default Value(s): | `N/A` |
+| Multiple Tag Allowed: | Yes |
 
 <!--Radius-->
 

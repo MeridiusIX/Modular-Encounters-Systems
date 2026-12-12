@@ -19,7 +19,6 @@ namespace ModularEncountersSystems.Entities {
 
 		public bool Enabled;		//Block Is Turned On (If It Can Be)
 		public bool Functional { get { return Block != null && Block.IsFunctional; } }		//Built & Undamaged
-		public bool Modded;			//Is From a Mod
 		public bool Working;        //Powered
 
 		public GridEntity ParentGrid;

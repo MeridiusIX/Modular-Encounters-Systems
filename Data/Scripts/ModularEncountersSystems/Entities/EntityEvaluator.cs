@@ -724,22 +724,22 @@ namespace ModularEncountersSystems.Entities {
 			if (grid.IsClosed() || grid.AllBlocks.Count <= 1)
 				return result;
 
-			result += GetTargetValueFromBlockList(grid.Antennas, 4, 2);
-			result += GetTargetValueFromBlockList(grid.Beacons, 3, 2);
-			result += GetTargetValueFromBlockList(grid.Containers, 0.5f, 2, true);
-			result += GetTargetValueFromBlockList(grid.Controllers, 0.5f, 2);
-			result += GetTargetValueFromBlockList(grid.Gravity, 2, 4, true);
-			result += GetTargetValueFromBlockList(grid.Guns, 5, 4, true);
-			result += GetTargetValueFromBlockList(grid.JumpDrives, 10, 2);
-			result += GetTargetValueFromBlockList(grid.Mechanical, 1, 2);
-			result += GetTargetValueFromBlockList(grid.Medical, 10, 2);
-			result += GetTargetValueFromBlockList(grid.NanoBots, 15, 2);
-			result += GetTargetValueFromBlockList(grid.Production, 2, 2, true);
-			result += GetTargetValueFromBlockList(grid.Power, 0.5f, 2, true);
-			result += GetTargetValueFromBlockList(grid.Shields, 15, 2);
-			result += GetTargetValueFromBlockList(grid.Thrusters, 1, 2);
-			result += GetTargetValueFromBlockList(grid.Tools, 2, 2, true);
-			result += GetTargetValueFromBlockList(grid.Turrets, 7.5f, 4, true);
+			result += GetTargetValueFromBlockList(grid.Antennas, 4);
+			result += GetTargetValueFromBlockList(grid.Beacons, 3);
+			result += GetTargetValueFromBlockList(grid.Containers, 0.5f, true);
+			result += GetTargetValueFromBlockList(grid.Controllers, 0.5f);
+			result += GetTargetValueFromBlockList(grid.Gravity, 2, true);
+			result += GetTargetValueFromBlockList(grid.Guns, 5, true);
+			result += GetTargetValueFromBlockList(grid.JumpDrives, 10);
+			result += GetTargetValueFromBlockList(grid.Mechanical, 1);
+			result += GetTargetValueFromBlockList(grid.Medical, 10);
+			result += GetTargetValueFromBlockList(grid.NanoBots, 15);
+			result += GetTargetValueFromBlockList(grid.Production, 2, true);
+			result += GetTargetValueFromBlockList(grid.Power, 0.5f, true);
+			result += GetTargetValueFromBlockList(grid.Shields, 15);
+			result += GetTargetValueFromBlockList(grid.Thrusters, 1);
+			result += GetTargetValueFromBlockList(grid.Tools, 2, true);
+			result += GetTargetValueFromBlockList(grid.Turrets, 7.5f, true);
 
 			//Factor Power
 			var maxPower = grid.ActiveEntity() ? GridPowerOutput(grid).Y : 0;
@@ -812,7 +812,7 @@ namespace ModularEncountersSystems.Entities {
 
 		}
 
-		public static float GetTargetValueFromBlockList(List<BlockEntity> blockList, float threatValue, float modMultiplier = 2, bool scanInventory = false) {
+		public static float GetTargetValueFromBlockList(List<BlockEntity> blockList, float threatValue, bool scanInventory = false) {
 
 			float result = 0;
 
@@ -821,7 +821,7 @@ namespace ModularEncountersSystems.Entities {
 				if (block.IsClosed() || !block.Functional)
 					continue;
 
-				var value = threatValue * (block.Modded ? modMultiplier : 1);
+				var value = threatValue;
 
 				if (scanInventory) {
 

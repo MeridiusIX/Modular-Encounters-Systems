@@ -30,11 +30,15 @@ namespace ModularEncountersSystems.Helpers
         {
             { BlockInteractionType.Contract, "contract" },
             { BlockInteractionType.Store, "store" },
+            { BlockInteractionType.Services, "services" },
+            { BlockInteractionType.ATM, "ATM" },
         };
         public enum BlockInteractionType
         {
             Contract,
             Store,
+            Services,
+            ATM,
         }
 
         public BotBlockInteraction()

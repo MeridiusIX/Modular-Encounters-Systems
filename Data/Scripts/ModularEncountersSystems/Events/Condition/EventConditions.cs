@@ -540,7 +540,7 @@ namespace ModularEncountersSystems.Events.Condition
                     else if (comparetype == ThreatScoreTypeEnum.PlayerLocation)
                         PlayerManager.GetPlayersWithinDistance(Profile.ThreatScoreVector3, Profile.ThreatScoreDistanceFromVector3, out playerList);
 
-                    foreach (var player in PlayerManager.Players)
+                    foreach (var player in playerList)
                     {
                         if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, player.Player.GetPosition(), Profile.ThreatScoreGridConfiguration, playerIdentityId: player.Player.IdentityId) >= Profile.ThreatScoreAmount)
                         {

@@ -56,6 +56,7 @@ namespace ModularEncountersSystems.Spawning {
 			ClearedContainerTypes = false;
 			RevertStorage = false;
 			AppliedGlobalManipulations = false;
+			BlockCount = 0;
 
 		}
 

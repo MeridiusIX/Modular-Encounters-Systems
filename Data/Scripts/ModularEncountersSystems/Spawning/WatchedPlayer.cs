@@ -86,7 +86,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.SpaceCargoShip, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.SpaceCargoShip);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.SpaceCargoShip, playerIdentityId: Player.Player.IdentityId);
 
                 }
                 
@@ -99,7 +99,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.PlanetaryCargoShip, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.PlanetaryCargoShip);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.PlanetaryCargoShip, playerIdentityId: Player.Player.IdentityId);
 
                 }
 
@@ -115,7 +115,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.RandomEncounter, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.RandomEncounter);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.RandomEncounter, playerIdentityId: Player.Player.IdentityId);
 
                     if (result)
                         RandomEncounterCoolDownTimer = Settings.RandomEncounters.PlayerSpawnCooldown;
@@ -134,7 +134,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.PlanetaryInstallation, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.PlanetaryInstallation);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.PlanetaryInstallation, playerIdentityId: Player.Player.IdentityId);
 
                     if (result)
                         PlanetaryInstallationCooldownTimer = Settings.PlanetaryInstallations.PlayerSpawnCooldown;
@@ -153,7 +153,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.BossEncounter, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.BossEncounter);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.BossEncounter, playerIdentityId: Player.Player.IdentityId);
 
                     if (result)
                         BossEncounterCooldownTimer = Settings.BossEncounters.PlayerSpawnCooldown;
@@ -169,7 +169,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.Creature, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.Creature);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.Creature, playerIdentityId: Player.Player.IdentityId);
 
                 }
 
@@ -185,7 +185,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 if (SpawnRequest.PlayerSpawnEligiblity(SpawningType.DroneEncounter, this)) {
 
-                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.DroneEncounter);
+                    var result = SpawnRequest.CalculateSpawn(Player.GetPosition(), "Player Triggered: " + Player.Player.DisplayName, SpawningType.DroneEncounter, playerIdentityId: Player.Player.IdentityId);
 
                     if (result)
                         DroneEncounterTimerCooldownTimer = Settings.DroneEncounters.PlayerSpawnCooldown;

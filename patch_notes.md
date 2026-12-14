@@ -23,6 +23,8 @@
 * Added Bot Spawn Profile tag [SpawnInMainCockpit:bool] and Conditions [CheckMainCockpitOccupied:bool] & [MainCockpitOccupied:bool].
 * Added Event Conditions [PlayerNearDistanceFromCoordsCounter:string] & [PlayerNearMinDistanceFromCoordsCounter:string]
 * Added Event Conditions [PlayerNearCoordsVariable:string], [CheckNpcGridInWorld:bool] & [CheckNpcGridInWorldByName:string]
+* Added Zone tag [PlanetCoordinateRadiusPairs:{X:0 Y:0 Z:0},height,radius] to define additional planet-relative Zone spheres via Direction, HeightOffset and Radius. Only takes effect on zones with [PlanetaryZone:true] and a non-empty [PlanetName:].
+* Added output of a ready-made [PlanetCoordinateRadiusPairs] line to /MES.Info.GetLocationMatrix.
 * Improved: Significant improvements to the /MES.GESAP command to include more and better debugging information.
 * Improved: Output for /MES.Info.GetGridBehavior command.
 * Imprvoed: Teleport actions now supports sandbox Vector3Ds.

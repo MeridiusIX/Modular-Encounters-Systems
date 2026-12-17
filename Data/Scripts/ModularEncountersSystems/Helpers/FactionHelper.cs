@@ -437,6 +437,14 @@ namespace ModularEncountersSystems.Helpers {
                 }
             }
 
+            else
+            {
+                var faction = MyAPIGateway.Session.Factions.TryGetFactionByTag(factionTag);
+
+                if (faction != null)
+                    returnList.Add(faction);
+            }
+
             return returnList;
         }
 

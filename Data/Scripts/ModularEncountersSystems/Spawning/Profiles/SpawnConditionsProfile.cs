@@ -688,7 +688,7 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 			DisableDampeners = false;
 			ReactorsOn = true;
 			UseBoundingBoxCheck = false;
-			RemoveVoxelsIfGridRemoved = false;
+			RemoveVoxelsIfGridRemoved = true;
 			UseGridOrigin = false;
 			AlignToSurface = false;
 

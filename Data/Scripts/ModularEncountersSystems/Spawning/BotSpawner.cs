@@ -179,7 +179,7 @@ namespace ModularEncountersSystems.Spawning
                         behavior.CurrentGrid.OccupiedSeatIds.Add(cockpit.EntityId);
                         MyAPIGateway.Utilities.InvokeOnGameThread(() => behavior.CurrentGrid.OccupiedSeatIds.Remove(cockpit.EntityId), StartAt: MyAPIGateway.Session.GameplayFrameCounter + 5);
 
-                        var loc = cockpit.PositionComp.WorldVolume.Center;
+                        var loc = cockpit.GetPosition();
 
                         coords = MatrixD.CreateWorld(loc, behavior.Grid.RemoteControl.WorldMatrix.Backward, behavior.Grid.RemoteControl.WorldMatrix.Up);
                     }

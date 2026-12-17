@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using VRage.Game.ModAPI;
+using VRage.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.Tasks {
@@ -125,7 +126,18 @@ namespace ModularEncountersSystems.Tasks {
 
 
 				if (grid.Npc != null)
+                {
                     grid.Npc.RemoveBots();
+
+                    // TODO: This may need to be restricted to only be run if the main grid of an encounter is cleaned up
+                    if (grid.Npc.Conditions.RemoveVoxelsIfGridRemoved)
+                        foreach (var id in grid.Npc.VoxelMapIds)
+                        {
+                            IMyEntity vm = null;
+                            if (MyAPIGateway.Entities.TryGetEntityById(id, out vm) && vm as IMyVoxelMap != null)
+                                vm.Close();
+                        }
+                }
 
 				cubeGrid.DismountAllCockpits();
 				grid.DisconnectSubgrids();

@@ -450,7 +450,7 @@ namespace ModularEncountersSystems.Missions
             if (storeItem.ItemType == StoreProfileItemTypes.RandomItem)
                 itemId = EconomyHelper.GetRandomItemId(storeItem, null);
 
-            if (!itemId.HasValue)
+            if (!itemId.HasValue || !EconomyHelper.AllItemIds.Contains(itemId.Value))
             {
                 result = default(MyAddContractResultWrapper);
                 result.Success = false;

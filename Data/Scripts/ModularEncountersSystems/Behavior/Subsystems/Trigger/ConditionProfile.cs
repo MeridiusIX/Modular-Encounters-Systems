@@ -2129,10 +2129,22 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                         foreach (var block in _behavior.CurrentGrid.Controllers)
                         {
                             IMyCockpit cockpit = block?.Block as IMyCockpit;
-                            if (cockpit != null && cockpit.IsMainCockpit && cockpit.IsOccupied)
+                            if (cockpit != null && cockpit.IsMainCockpit)
                             {
-                                satisfiedConditions++;
-                                break;
+                                if (ConditionReference.MainCockpitOccupied && cockpit.IsOccupied)
+                                {
+                                    satisfiedConditions++;
+                                    break;
+                                }
+                                else if (!ConditionReference.MainCockpitOccupied && !cockpit.IsOccupied)
+                                {
+                                    satisfiedConditions++;
+                                    break;
+                                }
+                                else
+                                {
+                                    break;
+                                }
                             }
                         }
                     }

@@ -2126,12 +2126,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                     if (_behavior.CurrentGrid != null && _behavior.CurrentGrid.ActiveEntity())
                     {
-                        foreach (var cockpit in _behavior.CurrentGrid.Controllers)
-                            if (cockpit.Block as IMyCockpit != null && (cockpit.Block as IMyCockpit).IsMainCockpit)
+                        foreach (var block in _behavior.CurrentGrid.Controllers)
+                        {
+                            IMyCockpit cockpit = block?.Block as IMyCockpit;
+                            if (cockpit != null && cockpit.IsMainCockpit && cockpit.IsOccupied)
                             {
                                 satisfiedConditions++;
                                 break;
                             }
+                        }
                     }
                 }
 

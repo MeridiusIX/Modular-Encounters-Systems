@@ -627,6 +627,7 @@ namespace ModularEncountersSystems.World {
 			CustomStrings = new Dictionary<string, string>();
 			CustomCountersVariables = new Dictionary<string, int>();
 			Bots = new List<BotEntity>();
+			VoxelMapIds = new List<long>();
 			CustomVector3Ds = new Dictionary<string, Vector3D>();
 			CustomVector3DsSerializeable = new List<KeyValuePair<string, Vector3D>>();
 
@@ -1305,12 +1306,13 @@ namespace ModularEncountersSystems.World {
 			sb.Append(" - EventInstanceId:     ").Append(EventInstanceId).AppendLine();
 
             List<string> voxelMaps = new List<string>();
-            foreach (var id in VoxelMapIds)
-            {
-                IMyEntity vm = null;
-                if (MyAPIGateway.Entities.TryGetEntityById(id, out vm) && vm as IMyVoxelMap != null)
-                    voxelMaps.Add((vm as IMyVoxelMap).StorageName);
-            }
+            if (VoxelMapIds != null)
+                foreach (var id in VoxelMapIds)
+                {
+                    IMyEntity vm = null;
+                    if (MyAPIGateway.Entities.TryGetEntityById(id, out vm) && vm as IMyVoxelMap != null)
+                        voxelMaps.Add((vm as IMyVoxelMap).StorageName);
+                }
 			sb.Append(" - VoxelMaps:           ").Append(string.Join(", ", voxelMaps)).AppendLine();
 
             sb.AppendLine();

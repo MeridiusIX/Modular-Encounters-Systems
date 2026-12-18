@@ -130,7 +130,7 @@ namespace ModularEncountersSystems.Tasks {
                     grid.Npc.RemoveBots();
 
                     // TODO: This may need to be restricted to only be run if the main grid of an encounter is cleaned up
-                    if (grid.Npc.Conditions.RemoveVoxelsIfGridRemoved)
+                    if (grid.Npc.Conditions != null && grid.Npc.Conditions.RemoveVoxelsIfGridRemoved && grid.Npc.VoxelMapIds != null)
                         foreach (var id in grid.Npc.VoxelMapIds)
                         {
                             IMyEntity vm = null;

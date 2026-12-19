@@ -5,6 +5,7 @@ using ModularEncountersSystems.Files;
 using ModularEncountersSystems.World;
 using Sandbox.ModAPI;
 using VRageMath;
+using System;
 
 namespace ModularEncountersSystems.Helpers
 {
@@ -151,8 +152,16 @@ namespace ModularEncountersSystems.Helpers
 
         public static string ReplaceFirstOccurence(string input, string wordToReplace, string replaceWith)
         {
-            Regex r = new Regex(wordToReplace, RegexOptions.IgnoreCase);
-            return r.Replace(input, replaceWith, 1);
+            // Safety to prevent infinite recursion in case the value of a variable is its own variablename.
+            if (replaceWith.EndsWith(wordToReplace + "}"))
+                return input;
+
+            int idx = input.IndexOf(wordToReplace, StringComparison.OrdinalIgnoreCase);
+
+            if (idx < 0)
+                return input;
+
+            return input.Substring(0, idx) + replaceWith + input.Substring(idx + wordToReplace.Length);
         }
     }
 }

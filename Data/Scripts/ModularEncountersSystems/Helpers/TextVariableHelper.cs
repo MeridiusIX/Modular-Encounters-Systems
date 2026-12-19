@@ -16,21 +16,25 @@ namespace ModularEncountersSystems.Helpers
             string output = input;
             var variables = ExtractVariablesFromString(input);
 
-            foreach (var variable in variables)
-                ProfileManager.GetTextComponentCollection(variable);
-
             marker = "{Pattern.";
+            foreach (var variable in variables)
+                if (output.Contains(marker + variable + "}"))
+                    ProfileManager.GetTextComponentCollection(variable);
+
             if (output.Contains(marker))
             {
-                foreach (KeyValuePair<string, TextComponentCollection> col in ProfileManager.TextComponentCollections)
+                lock (ProfileManager.TextComponentCollections)
                 {
-                    while (output.Contains(marker + col.Key + "}"))
+                    foreach (KeyValuePair<string, TextComponentCollection> col in ProfileManager.TextComponentCollections)
                     {
-                        string keyword = col.Value.SelectRandomTextComponent();
-                        output = ReplaceFirstOccurence(output, marker + col.Key + "}", keyword);
+                        while (output.Contains(marker + col.Key + "}"))
+                        {
+                            string keyword = col.Value.SelectRandomTextComponent();
+                            output = ReplaceFirstOccurence(output, marker + col.Key + "}", keyword);
 
-                        if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
-                            ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
+                            if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
+                                output = ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
+                        }
                     }
                 }
             }
@@ -50,13 +54,16 @@ namespace ModularEncountersSystems.Helpers
                 marker = "{NPC.";
                 foreach (KeyValuePair<string, string> bi in builtIn)
                 {
+                    if (bi.Value == null)
+                        continue;
+
                     while (output.Contains(marker + bi.Key + "}"))
                     {
                         string keyword = bi.Value;
                         output = ReplaceFirstOccurence(output, marker + bi.Key + "}", keyword);
 
                         if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
-                            ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
+                            output = ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
                     }
                 }
 
@@ -65,13 +72,16 @@ namespace ModularEncountersSystems.Helpers
                 {
                     foreach (KeyValuePair<string, string> cs in npc.CustomStrings)
                     {
+                        if (cs.Value == null)
+                            continue;
+
                         while (output.Contains(marker + cs.Key + "}"))
                         {
                             string keyword = cs.Value;
                             output = ReplaceFirstOccurence(output, marker + cs.Key + "}", keyword);
 
                             if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
-                                ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
+                                output = ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
                         }
                     }
                 }
@@ -91,6 +101,9 @@ namespace ModularEncountersSystems.Helpers
                 {
                     foreach (KeyValuePair<string, Vector3D> cv3d in npc.CustomVector3Ds)
                     {
+                        if (cv3d.Value == null)
+                            continue;
+
                         while (output.Contains(marker + cv3d.Key + "}"))
                             output = ReplaceFirstOccurence(output, marker + cv3d.Key + "}", "{" + cv3d.Value.ToString() + "}");
                     }
@@ -102,6 +115,9 @@ namespace ModularEncountersSystems.Helpers
             {
                 foreach (KeyValuePair<string, object> svar in MyAPIUtilities.Static.Variables)
                 {
+                    if (svar.Value == null)
+                        continue;
+
                     while (output.Contains(marker + svar.Key + "}"))
                     {
                         string keyword;
@@ -113,7 +129,7 @@ namespace ModularEncountersSystems.Helpers
                         output = ReplaceFirstOccurence(output, marker + svar.Key + "}", keyword);
 
                         if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
-                            ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
+                            output = ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
                     }
                 }
             }

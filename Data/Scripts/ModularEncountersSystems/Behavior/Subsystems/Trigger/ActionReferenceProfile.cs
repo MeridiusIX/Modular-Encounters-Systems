@@ -384,6 +384,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public List<string> BotTags;
 		public List<string> BotSpawnProfileNames;
 		public List<string> BotSpawnBlockOverrides;
+		public List<string> BotSpawnBlockNameOverrides;
         public List<Vector3D> BotSpawnPointOverrides;
 		public bool OnlySpawnBotsInPressurizedRooms;
 		public bool RemoveBotsFromGrid;
@@ -931,6 +932,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 			BotTags = new List<string>();
 			BotSpawnProfileNames = new List<string>();
 			BotSpawnBlockOverrides = new List<string>();
+			BotSpawnBlockNameOverrides = new List<string>();
             BotSpawnPointOverrides = new List<Vector3D>();
 			OnlySpawnBotsInPressurizedRooms = false;
 			RemoveBotsFromGrid = false;
@@ -1381,6 +1383,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"BotTags", (s, o) => TagParse.TagStringListCheck(s, ref BotTags) },
                 {"BotSpawnProfileNames", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnProfileNames) },
                 {"BotSpawnBlockOverrides", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnBlockOverrides) },
+                {"BotSpawnBlockNameOverrides", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnBlockNameOverrides) },
                 {"BotSpawnPointOverrides", (s, o) => TagParse.TagVector3DListCheck(s, ref BotSpawnPointOverrides) },
                 {"RemoveBotsFromGrid", (s, o) => TagParse.TagBoolCheck(s, ref RemoveBotsFromGrid) },
                 {"EjectBotsFromSeats", (s, o) => TagParse.TagBoolCheck(s, ref EjectBotsFromSeats) },

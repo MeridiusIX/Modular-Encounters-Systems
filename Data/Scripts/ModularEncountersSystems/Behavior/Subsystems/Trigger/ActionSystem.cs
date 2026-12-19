@@ -2072,13 +2072,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             {
                                 if (actions.BotSpawnBlockOverrides.Count <= 0)
                                 {
-                                    if (botProfile.SpawnBlocks.Contains(b.BlockDefinition.Id.ToString()))
-                                        spawnBlocks.Add(b);
+                                    if (b.FatBlock != null && (actions.BotSpawnBlockNameOverrides.Count <= 0 || (actions.BotSpawnBlockNameOverrides.Count > 0 && actions.BotSpawnBlockNameOverrides.Contains(b.FatBlock.DisplayNameText))))
+                                        if (botProfile.SpawnBlocks.Contains(b.BlockDefinition.Id.ToString()))
+                                            spawnBlocks.Add(b);
                                 }
                                 else
                                 {
-                                    if (actions.BotSpawnBlockOverrides.Contains(b.BlockDefinition.Id.ToString()))
-                                        spawnBlocks.Add(b);
+                                    if (b.FatBlock != null && (actions.BotSpawnBlockNameOverrides.Count <= 0 || (actions.BotSpawnBlockNameOverrides.Count > 0 && actions.BotSpawnBlockNameOverrides.Contains(b.FatBlock.DisplayNameText))))
+                                        if (actions.BotSpawnBlockOverrides.Contains(b.BlockDefinition.Id.ToString()))
+                                            spawnBlocks.Add(b);
                                 }
                             }
                             if (spawnBlocks.Count <= 0 && actions.BotSpawnPointOverrides.Count <= 0)

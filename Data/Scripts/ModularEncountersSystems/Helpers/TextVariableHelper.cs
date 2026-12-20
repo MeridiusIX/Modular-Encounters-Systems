@@ -14,6 +14,7 @@ namespace ModularEncountersSystems.Helpers
         public static string ProcessTextVariables(string input, NpcData npc = null)
         {
             string marker = "";
+            int counter = 0;
             string output = input;
             var variables = ExtractVariablesFromString(input);
 
@@ -28,8 +29,11 @@ namespace ModularEncountersSystems.Helpers
                 {
                     foreach (KeyValuePair<string, TextComponentCollection> col in ProfileManager.TextComponentCollections)
                     {
-                        while (output.Contains(marker + col.Key + "}"))
+                        counter = 0;
+                        while (counter < 100 && output.Contains(marker + col.Key + "}"))
                         {
+                            counter++;
+
                             string keyword = col.Value.SelectRandomTextComponent();
                             output = ReplaceFirstOccurence(output, marker + col.Key + "}", keyword);
 
@@ -58,8 +62,11 @@ namespace ModularEncountersSystems.Helpers
                     if (bi.Value == null)
                         continue;
 
-                    while (output.Contains(marker + bi.Key + "}"))
+                    counter = 0;
+                    while (counter < 100 && output.Contains(marker + bi.Key + "}"))
                     {
+                        counter++;
+
                         string keyword = bi.Value;
                         output = ReplaceFirstOccurence(output, marker + bi.Key + "}", keyword);
 
@@ -76,8 +83,11 @@ namespace ModularEncountersSystems.Helpers
                         if (cs.Value == null)
                             continue;
 
-                        while (output.Contains(marker + cs.Key + "}"))
+                        counter = 0;
+                        while (counter < 100 && output.Contains(marker + cs.Key + "}"))
                         {
+                            counter++;
+
                             string keyword = cs.Value;
                             output = ReplaceFirstOccurence(output, marker + cs.Key + "}", keyword);
 
@@ -92,8 +102,12 @@ namespace ModularEncountersSystems.Helpers
                 {
                     foreach (KeyValuePair<string, int> ccv in npc.CustomCountersVariables)
                     {
-                        while (output.Contains(marker + ccv.Key + "}"))
+                        counter = 0;
+                        while (counter < 100 && output.Contains(marker + ccv.Key + "}"))
+                        {
+                            counter++;
                             output = ReplaceFirstOccurence(output, marker + ccv.Key + "}", ccv.Value.ToString());
+                        }
                     }
                 }
 
@@ -105,8 +119,12 @@ namespace ModularEncountersSystems.Helpers
                         if (cv3d.Value == null)
                             continue;
 
-                        while (output.Contains(marker + cv3d.Key + "}"))
+                        counter = 0;
+                        while (counter < 100 && output.Contains(marker + cv3d.Key + "}"))
+                        {
+                            counter++;
                             output = ReplaceFirstOccurence(output, marker + cv3d.Key + "}", "{" + cv3d.Value.ToString() + "}");
+                        }
                     }
                 }
             }
@@ -119,8 +137,11 @@ namespace ModularEncountersSystems.Helpers
                     if (svar.Value == null)
                         continue;
 
-                    while (output.Contains(marker + svar.Key + "}"))
+                    counter = 0;
+                    while (counter < 100 && output.Contains(marker + svar.Key + "}"))
                     {
+                        counter++;
+
                         string keyword;
                         if (svar.Value is Vector3D)
                             keyword = "{" + svar.Value.ToString() + "}";
@@ -153,8 +174,8 @@ namespace ModularEncountersSystems.Helpers
         public static string ReplaceFirstOccurence(string input, string wordToReplace, string replaceWith)
         {
             // Safety to prevent infinite recursion in case the value of a variable is its own variablename.
-            if (replaceWith.EndsWith(wordToReplace + "}"))
-                return input;
+            if (wordToReplace == replaceWith)
+                replaceWith = replaceWith.Replace("{", "").Replace("}", "");
 
             int idx = input.IndexOf(wordToReplace, StringComparison.OrdinalIgnoreCase);
 

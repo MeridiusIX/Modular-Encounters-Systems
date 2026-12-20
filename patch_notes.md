@@ -1,5 +1,4 @@
-# Update 2.74.06
+# Update 2.77.02
+* Fixed Condition CheckMainCockpitOccupied not actually checking if the cockpit was occupied and only checking if it existed.
 
-* asd
-
-enenra & CptArthur
+Don't forget that the current MES Wiki is not the GitHub one. Find the udpated one here: https://meridiusix.github.io/Modular-Encounters-Systems/

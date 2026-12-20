@@ -93,10 +93,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
 				if (State.DataMode == AutoPilotDataMode.Primary) {
 
-					bool settingBlank = string.IsNullOrWhiteSpace(State.PrimaryAutopilotId);
 					bool profileBlank = string.IsNullOrWhiteSpace(State.PrimaryAutoPilot?.ProfileSubtypeId);
 
-					if (settingBlank && !profileBlank) {
+					if (!profileBlank) {
 
 						State.PrimaryAutopilotId = State.PrimaryAutoPilot.ProfileSubtypeId;
 
@@ -111,7 +110,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
 				if (State.DataMode == AutoPilotDataMode.Secondary) {
 
-					//TODO: Fix Immediately
+					if (!string.IsNullOrWhiteSpace(State.SecondaryAutoPilot?.ProfileSubtypeId))
+						State.SecondaryAutopilotId = State.SecondaryAutoPilot.ProfileSubtypeId;
+
 					if (State.SecondaryAutopilotId != State.SecondaryAutoPilot?.ProfileSubtypeId)
 						State.SecondaryAutoPilot = ProfileManager.GetAutopilotProfile(State.SecondaryAutopilotId);
 
@@ -121,7 +122,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
 				if (State.DataMode == AutoPilotDataMode.Tertiary) {
 
-					//TODO: Fix Immediately
+					if (!string.IsNullOrWhiteSpace(State.TertiaryAutoPilot?.ProfileSubtypeId))
+						State.TertiaryAutopilotId = State.TertiaryAutoPilot.ProfileSubtypeId;
+
 					if (State.TertiaryAutopilotId != State.TertiaryAutoPilot?.ProfileSubtypeId)
 						State.TertiaryAutoPilot = ProfileManager.GetAutopilotProfile(State.TertiaryAutopilotId);
 
@@ -1270,7 +1273,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
 
 			//BehaviorLogger.Write("Autopilot: Projectile Lead", BehaviorDebugEnum.TempDebug);
-			if (Targeting.Target != null && _initialWaypoint == _pendingWaypoint && Targeting.Target.CurrentSpeed() > 0.1) {
+			if (Targeting.Target != null && _initialWaypoint == _pendingWaypoint && Targeting.Target.CurrentSpeed() > 0.1 && !CurrentMode.HasFlag(NewAutoPilotMode.WaypointFromEscort)) {
 
 				bool gotLead = false;
 
@@ -1446,11 +1449,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
 			}
 
+			bool pickConeDirection = false;
+
 			//Check if New Offset Direction Is Required
 			if (_offsetRequiresCalculation) {
 
 				_offsetRequiresCalculation = false;
 				_offsetMatrix = MatrixD.Identity;
+				pickConeDirection = true;
 
 				if (InGravity()) {
 
@@ -1468,6 +1474,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
                             if (orthogonalDir.LengthSquared() > 0.0001f)
                             {
                                 _offsetDirection = Vector3D.Normalize(orthogonalDir);
+                                pickConeDirection = false;
                             }
                             else
                             {
@@ -1531,7 +1538,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 				_offsetMatrix = Targeting.Target.GetEntity().PositionComp.WorldMatrixRef;
 
 
-				if (!keepInDirectionOfVelocity && Data.OffsetMaxAngleFromTarget != 180)
+				if (pickConeDirection && Data.OffsetMaxAngleFromTarget != 180)
 				{
                     //180 means that it can fly past the target on its way to the next waypoint
                     //angle like 90 means it will come close
@@ -1561,6 +1568,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
                     //double angle = 180 - Data.OffsetMaxAngleFromTarget;
 
                     _offsetDirection = VectorHelper.RandomDirectionInCone(vectorTargetToNPC, Data.OffsetMaxAngleFromTarget);
+
+                    if (InGravity())
+                        _offsetDirection = Vector3D.Normalize(_offsetDirection - Vector3D.Dot(_offsetDirection, _upDirection) * _upDirection);
 
 
 

@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace ModularEncountersSystems.Missions {
-
+namespace ModularEncountersSystems.Missions
+{
     public enum MissionType
     {
         Custom,
@@ -28,7 +28,7 @@ namespace ModularEncountersSystems.Missions {
 
         public List<string> ReplaceKeys;
         public List<string> ReplaceValues;
-        public Dictionary<string,string> ReplacePairs;
+        public Dictionary<string, string> ReplacePairs;
 
 
         public MissionType MissionType;
@@ -36,9 +36,10 @@ namespace ModularEncountersSystems.Missions {
         public string StoreProfileId;
 
         public bool SoloMission;
+        public double SharedMissionPlayerRange;
 
         //Conditions
-        public List<string> PersistantEventConditionIds;
+        public List<string> PersistentEventConditionIds;
         public List<string> EventConditionIds;
         public bool UseAnyPassingEventCondition;
 
@@ -49,6 +50,8 @@ namespace ModularEncountersSystems.Missions {
 
         public string InstanceEventGroupId;
         public bool Exclusive;
+
+        public bool PreventAbandon;
 
         public List<string> CustomApiMapping;
         public string ActivateBooleanNameOnSucces;
@@ -76,8 +79,9 @@ namespace ModularEncountersSystems.Missions {
             ReplacePairs = new Dictionary<string, string>();
 
             SoloMission = false;
+            SharedMissionPlayerRange = 400;
 
-            PersistantEventConditionIds = new List<string>();
+            PersistentEventConditionIds = new List<string>();
             UseAnyPassingEventCondition = false;
             EventConditionIds = new List<string>();
 
@@ -90,6 +94,7 @@ namespace ModularEncountersSystems.Missions {
             ActivateBooleanNameOnSucces = "";
 
             Exclusive = false;
+            PreventAbandon = false;
             CustomApiMapping = new List<string>();
 
             EditorReference = new Dictionary<string, Action<string, object>> {
@@ -108,7 +113,9 @@ namespace ModularEncountersSystems.Missions {
                 {"ReplaceValues", (s, o) => TagParse.TagStringListCheck(s, false,ref ReplaceValues) },
                 {"ReplacePairs", (s, o) => TagParse.TagStringDictCheck(s,ref ReplacePairs) },
 
-                {"PersistantEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistantEventConditionIds) },
+                {"PersistantEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentEventConditionIds) }, // Kept for backwards compatibility
+                {"PersistentEventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PersistentEventConditionIds) },
+
                 {"UseAnyPassingEventCondition", (s, o) => TagParse.TagBoolCheck(s, ref UseAnyPassingEventCondition) },
                 {"EventConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref EventConditionIds) },
 
@@ -123,37 +130,28 @@ namespace ModularEncountersSystems.Missions {
                 {"PlayerConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PlayerConditionIds) },
 
                 {"SoloMission", (s, o) => TagParse.TagBoolCheck(s, ref SoloMission) },
+                {"SharedMissionPlayerRange", (s, o) => TagParse.TagDoubleCheck(s, ref SharedMissionPlayerRange) },
 
                 {"InstanceEventGroupId", (s, o) => TagParse.TagStringCheck(s, ref InstanceEventGroupId) },
                 {"Exclusive", (s, o) => TagParse.TagBoolCheck(s, ref Exclusive) },
+                {"PreventAbandon", (s, o) => TagParse.TagBoolCheck(s, ref PreventAbandon) },
                 {"CustomApiMapping", (s, o) => TagParse.TagStringListCheck(s, ref CustomApiMapping) },
                 {"ActivateBooleanNameOnSucces", (s, o) => TagParse.TagStringCheck(s, ref ActivateBooleanNameOnSucces) },
             };
-
         }
 
         public void InitTags(string customData)
         {
-
             if (string.IsNullOrWhiteSpace(customData) == false)
             {
-
                 var descSplit = customData.Split('\n');
-
                 foreach (var tag in descSplit)
-                {
-
                     EditValue(tag);
-
-                }
-
             }
-
         }
 
         public void EditValue(string receivedValue)
         {
-
             var processedTag = TagParse.ProcessTag(receivedValue);
 
             if (processedTag.Length < 2)
@@ -166,8 +164,6 @@ namespace ModularEncountersSystems.Missions {
                 return;
 
             referenceMethod?.Invoke(receivedValue, null);
-
         }
-
     }
 }

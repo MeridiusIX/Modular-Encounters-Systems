@@ -1,4 +1,5 @@
 ﻿using ModularEncountersSystems.Behavior.Subsystems.Trigger;
+using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Logging;
 using ModularEncountersSystems.Sync;
 using Sandbox.Definitions;
@@ -32,7 +33,11 @@ namespace ModularEncountersSystems.Helpers {
 
         public static void Setup()
         {
-            var checkpoint = MyAPIGateway.Session.GetCheckpoint(string.Empty);
+            _nPCIdentities.Clear();
+            var checkpoint = MyAPIGateway.Session?.GetCheckpoint(string.Empty);
+
+            if (checkpoint?.NonPlayerIdentities == null)
+                return;
 
             foreach(var id in checkpoint.NonPlayerIdentities)
             {
@@ -182,50 +187,24 @@ namespace ModularEncountersSystems.Helpers {
 
 
 
-		public static void PopulateNpcFactionLists() {
-
-
+		public static void PopulateNpcFactionLists()
+        {
 			EconomyStationTypes.Add("MiningStation");
 			EconomyStationTypes.Add("OrbitalStation");
 			EconomyStationTypes.Add("Outpost");
 			EconomyStationTypes.Add("SpaceStation");
 
-			var identities = new List<IMyIdentity>();
-			MyAPIGateway.Players.GetAllIdentites(identities);
-
-			foreach (var id in MyAPIGateway.Session.Factions.Factions.Keys) {
-
+			foreach (var id in MyAPIGateway.Session.Factions.Factions.Keys)
+            {
 				var faction = MyAPIGateway.Session.Factions.Factions[id];
 				bool playerDetected = false;
 
-				foreach (var member in faction.Members.Keys) {
-
-					if (IsIdentityPlayer(faction.Members[member].PlayerId)) {
-
-						var identityBlank = false;
-
-						foreach (var ident in identities) {
-
-							if (ident.IdentityId == faction.Members[member].PlayerId)
-								if (string.IsNullOrWhiteSpace(ident.DisplayName)) {
-
-									identityBlank = true;
-									break;
-
-								}
-
-						}
-
-						if (!identityBlank) {
-
-							playerDetected = true;
-							break;
-
-						}
-
+				foreach (var member in faction.Members.Keys)
+					if (IsIdentityPlayer(faction.Members[member].PlayerId))
+                    {
+                        playerDetected = true;
+                        break;
 					}
-
-				}
 
 				if (playerDetected)
 					continue;
@@ -233,60 +212,48 @@ namespace ModularEncountersSystems.Helpers {
 				NpcFactions.Add(faction);
 				NpcFactionTags.Add(faction.Tag);
 
-				foreach (var factionOB in MyAPIGateway.Session.Factions.GetObjectBuilder().Factions) {
-
-					if (faction.Tag != factionOB.Tag) {
-
+				foreach (var factionOB in MyAPIGateway.Session.Factions.GetObjectBuilder().Factions)
+                {
+					if (faction.Tag != factionOB.Tag)
 						continue;
 
-					}
-
-					if (factionOB.FactionType == MyFactionTypes.Miner) {
-
+					if (factionOB.FactionType == MyFactionTypes.Miner)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcMinerFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Trader) {
-
+					if (factionOB.FactionType == MyFactionTypes.Trader)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcTraderFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Builder) {
-
+					if (factionOB.FactionType == MyFactionTypes.Builder)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcBuilderFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Military) {
-
+					if (factionOB.FactionType == MyFactionTypes.Military)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcMilitaryFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Pirate) {
-
+					if (factionOB.FactionType == MyFactionTypes.Pirate)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcPirateFactions.Add(faction);
-
 					}
 
-					if (factionOB.FactionType == MyFactionTypes.Custom) {
-
+					if (factionOB.FactionType == MyFactionTypes.Custom)
+                    {
 						EconomyFactionTags.Add(faction.Tag);
 						NpcCustomFactions.Add(faction);
-
 					}
-
 				}
-
 			}
-
 		}
 
 		public static void ChangeDamageOwnerReputation(IMyRemoteControl remoteControl, List<string> factions, long attackingEntity, List<int> amounts, bool applyChangeToAttackerFaction, int minRep, int maxRep) {
@@ -313,54 +280,39 @@ namespace ModularEncountersSystems.Helpers {
 
 		}
 
-		public static void ChangeReputationWithPlayersInRadius(IMyRemoteControl remoteControl, double radius, List<int> amounts, List<string> factions, bool applyReputationChangeToFactionMembers, int minRep, int maxRep, List<string> ReputationPlayerConditionIds = null) {
-
-			if (amounts.Count != factions.Count) {
-
+		public static void ChangeReputationWithPlayersInRadius(IMyRemoteControl remoteControl, double radius, List<int> amounts, List<string> factions, bool applyReputationChangeToFactionMembers, int minRep, int maxRep, List<string> ReputationPlayerConditionIds = null)
+        {
+			if (amounts.Count != factions.Count)
+            {
 				BehaviorLogger.Write("Could Not Do Reputation Change. Faction Tag and Rep Amount Counts Do Not Match", BehaviorDebugEnum.Action);
 				return;
-
 			}
 
-			var playerList = new List<IMyPlayer>();
 			var playerIds = new List<long>();
-			MyAPIGateway.Players.GetPlayers(playerList);
-
-			foreach (var player in playerList) {
-
-				if (player.IsBot || player.SteamUserId <= 0)
-					continue;
-
+			foreach (var player in PlayerManager.Players)
+            {
 				if (Vector3D.Distance(player.GetPosition(), remoteControl.GetPosition()) > radius)
 					continue;
 
-				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count>0)
-					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.IdentityId))
+				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count > 0)
+					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.Player.IdentityId))
 						continue;
 
-
-
-
-				if (player.IdentityId != 0 && !playerIds.Contains(player.IdentityId))
-					playerIds.Add(player.IdentityId);
-
-
+				if (player.Player.IdentityId != 0 && !playerIds.Contains(player.Player.IdentityId))
+					playerIds.Add(player.Player.IdentityId);
 			}
 
 			ChangePlayerReputationWithFactions(remoteControl, amounts, playerIds, factions, applyReputationChangeToFactionMembers, minRep, maxRep);
-
 		}
 
 
 		public static void ChangePlayerReputationWithFactions(IMyRemoteControl remoteControl, int amount, List<long> players, string factionTag, bool applyReputationChangeToFactionMembers, int minRep, int maxRep)
 		{
-
 			var amounts = new List<int>();
 			amounts.Add(amount);
 
 			var factionTags = new List<string>();
 			factionTags.Add(factionTag);
-
 
 			ChangePlayerReputationWithFactions(remoteControl, amounts, players, factionTags, applyReputationChangeToFactionMembers, minRep, maxRep);
 		}
@@ -368,28 +320,23 @@ namespace ModularEncountersSystems.Helpers {
 
 		public static List<long> GetPlayersInFaction(IMyRemoteControl remoteControl, IMyFaction faction, double radius, List<string> ReputationPlayerConditionIds = null)
         {
-			var playerList = new List<IMyPlayer>();
 			var playerIds = new List<long>();
-			MyAPIGateway.Players.GetPlayers(playerList);
-
-			foreach (var player in playerList) {
-
-				if (player.IsBot || player.SteamUserId <= 0)
-					continue;
-
-                if (faction != MyAPIGateway.Session.Factions.TryGetPlayerFaction(player.IdentityId))
+			foreach (var player in PlayerManager.Players)
+            {
+                if (faction != MyAPIGateway.Session.Factions.TryGetPlayerFaction(player.Player.IdentityId))
                     continue;
 
 				if (remoteControl != null && radius != -1 && Vector3D.Distance(player.GetPosition(), remoteControl.GetPosition()) > radius)
 					continue;
 
-				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count>0)
-					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.IdentityId))
+				if (ReputationPlayerConditionIds != null && ReputationPlayerConditionIds.Count > 0)
+					if(!PlayerCondition.ArePlayerConditionsMet(ReputationPlayerConditionIds, player.Player.IdentityId))
 						continue;
 
-				if (player.IdentityId != 0 && !playerIds.Contains(player.IdentityId))
-					playerIds.Add(player.IdentityId);
+				if (player.Player.IdentityId != 0 && !playerIds.Contains(player.Player.IdentityId))
+					playerIds.Add(player.Player.IdentityId);
 			}
+
             return playerIds;
 		}
 
@@ -465,7 +412,7 @@ namespace ModularEncountersSystems.Helpers {
                 var refFaction = MyAPIGateway.Session.Factions.TryGetFactionByTag(remoteControl.GetOwnerFactionTag());
                 foreach (var f in NpcFactions)
                 {
-                    if (MyAPIGateway.Session.Factions.GetReputationBetweenFactions(refFaction.FactionId, f.FactionId) < 500 && MyAPIGateway.Session.Factions.GetReputationBetweenFactions(refFaction.FactionId, f.FactionId) > -500)
+                    if (MyAPIGateway.Session.Factions.GetReputationBetweenFactions(refFaction.FactionId, f.FactionId) < 500 && MyAPIGateway.Session.Factions.GetReputationBetweenFactions(refFaction.FactionId, f.FactionId) >= -500)
                     {
                         returnList.Add(f);
                     }
@@ -483,11 +430,19 @@ namespace ModularEncountersSystems.Helpers {
                 var refFaction = MyAPIGateway.Session.Factions.TryGetFactionByTag(remoteControl.GetOwnerFactionTag());
                 foreach (var f in NpcFactions)
                 {
-                    if (MyAPIGateway.Session.Factions.GetReputationBetweenFactions(refFaction.FactionId, f.FactionId) <= -500)
+                    if (MyAPIGateway.Session.Factions.GetReputationBetweenFactions(refFaction.FactionId, f.FactionId) < -500)
                     {
                         returnList.Add(f);
                     }
                 }
+            }
+
+            else
+            {
+                var faction = MyAPIGateway.Session.Factions.TryGetFactionByTag(factionTag);
+
+                if (faction != null)
+                    returnList.Add(faction);
             }
 
             return returnList;

@@ -381,8 +381,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 
 		public bool AddBotsToGrid;
 		public int BotCount;
+		public List<string> BotTags;
 		public List<string> BotSpawnProfileNames;
+		public List<string> BotSpawnBlockOverrides;
+		public List<string> BotSpawnBlockNameOverrides;
+        public List<Vector3D> BotSpawnPointOverrides;
 		public bool OnlySpawnBotsInPressurizedRooms;
+		public bool RemoveBotsFromGrid;
+		public bool EjectBotsFromSeats;
 
 		public bool SetWeaponsToMinRange;
 		public bool SetWeaponsToMaxRange;
@@ -394,8 +400,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public bool DisableHighestRangeAntennas;
 
 		public bool AssignEscortFromCommand;
+		public bool LeaveEscortSlot;
 
 		public bool UseCurrentPositionAsPatrolReference;
+		public bool UseCommandWaypointAsPatrolReference;
+		public bool UseWaypointAsPatrolReference;
+		public string PatrolReferenceWaypoint;
 		public bool ClearCustomPatrolReference;
 
 		public bool SetGridToStatic;
@@ -460,7 +470,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public bool ClearContractContentsFirst;
 		public List<string> ContractBlocks;
 		public List<string> ContractBlockProfiles;
+		public List<string> ContractBlockHostNpcGridNames;
 
+        public bool IssueMissions;
+        public List<string> IssueMissionIds;
+        public List<Vector3D> IssueMissionLocations;
+        public List<string> IssueMissionPlayerConditionIds;
+        public List<string> IssueMissionFactionTags;
+		public bool IssueMissionOverridePositioninPlayerCondition;
 
 		public bool ActivateEvent;
 		public List<string> ActivateEventIds;
@@ -912,8 +929,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 
 			AddBotsToGrid = false;
 			BotCount = 1;
+			BotTags = new List<string>();
 			BotSpawnProfileNames = new List<string>();
+			BotSpawnBlockOverrides = new List<string>();
+			BotSpawnBlockNameOverrides = new List<string>();
+            BotSpawnPointOverrides = new List<Vector3D>();
 			OnlySpawnBotsInPressurizedRooms = false;
+			RemoveBotsFromGrid = false;
+            EjectBotsFromSeats = false;
 
 			ChangeBehaviorSubclass = false;
 			NewBehaviorSubclass = BehaviorSubclass.None;
@@ -925,8 +948,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 			DisableHighestRangeAntennas = false;
 
 			AssignEscortFromCommand = false;
+			LeaveEscortSlot = false;
 
 			UseCurrentPositionAsPatrolReference = false;
+			UseCommandWaypointAsPatrolReference = false;
+			UseWaypointAsPatrolReference = false;
+			PatrolReferenceWaypoint = "";
 			ClearCustomPatrolReference = false;
 
 			SetGridToStatic = false;
@@ -992,7 +1019,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 			ClearContractContentsFirst = true;
 			ContractBlocks = new List<string>();
 			ContractBlockProfiles = new List<string>();
+			ContractBlockHostNpcGridNames = new List<string>();
 
+
+			IssueMissions = false;
+			IssueMissionIds = new List<string>();
+			IssueMissionLocations = new List<Vector3D>();
+			IssueMissionPlayerConditionIds = new List<string>();
+			IssueMissionFactionTags = new List<string>();
+			IssueMissionOverridePositioninPlayerCondition = false;
 
 
 			ActivateEvent = false;
@@ -1345,7 +1380,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"ZoneCustomBoolChangeValue", (s, o) => TagParse.TagBoolListCheck(s, ref ZoneCustomBoolChangeValue) },
                 {"AddBotsToGrid", (s, o) => TagParse.TagBoolCheck(s, ref AddBotsToGrid) },
                 {"BotCount", (s, o) => TagParse.TagIntCheck(s, ref BotCount) },
+                {"BotTags", (s, o) => TagParse.TagStringListCheck(s, ref BotTags) },
                 {"BotSpawnProfileNames", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnProfileNames) },
+                {"BotSpawnBlockOverrides", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnBlockOverrides) },
+                {"BotSpawnBlockNameOverrides", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnBlockNameOverrides) },
+                {"BotSpawnPointOverrides", (s, o) => TagParse.TagVector3DListCheck(s, ref BotSpawnPointOverrides) },
+                {"RemoveBotsFromGrid", (s, o) => TagParse.TagBoolCheck(s, ref RemoveBotsFromGrid) },
+                {"EjectBotsFromSeats", (s, o) => TagParse.TagBoolCheck(s, ref EjectBotsFromSeats) },
                 {"OnlySpawnBotsInPressurizedRooms", (s, o) => TagParse.TagBoolCheck(s, ref OnlySpawnBotsInPressurizedRooms) },
                 {"ChangeBehaviorSubclass", (s, o) => TagParse.TagBoolCheck(s, ref ChangeBehaviorSubclass) },
                 {"NewBehaviorSubclass", (s, o) => TagParse.TagBehaviorSubclassEnumCheck(s, ref NewBehaviorSubclass) },
@@ -1354,7 +1395,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"EnableHighestRangeAntennas", (s, o) => TagParse.TagBoolCheck(s, ref EnableHighestRangeAntennas) },
                 {"DisableHighestRangeAntennas", (s, o) => TagParse.TagBoolCheck(s, ref DisableHighestRangeAntennas) },
                 {"AssignEscortFromCommand", (s, o) => TagParse.TagBoolCheck(s, ref AssignEscortFromCommand) },
+                {"LeaveEscortSlot", (s, o) => TagParse.TagBoolCheck(s, ref LeaveEscortSlot) },
                 {"UseCurrentPositionAsPatrolReference", (s, o) => TagParse.TagBoolCheck(s, ref UseCurrentPositionAsPatrolReference) },
+                {"UseCommandWaypointAsPatrolReference", (s, o) => TagParse.TagBoolCheck(s, ref UseCommandWaypointAsPatrolReference) },
+                {"UseWaypointAsPatrolReference", (s, o) => TagParse.TagBoolCheck(s, ref UseWaypointAsPatrolReference) },
+                {"PatrolReferenceWaypoint", (s, o) => TagParse.TagStringCheck(s, ref PatrolReferenceWaypoint) },
                 {"ClearCustomPatrolReference", (s, o) => TagParse.TagBoolCheck(s, ref ClearCustomPatrolReference) },
                 {"SetGridToStatic", (s, o) => TagParse.TagBoolCheck(s, ref SetGridToStatic) },
                 {"SetGridToDynamic", (s, o) => TagParse.TagBoolCheck(s, ref SetGridToDynamic) },
@@ -1413,6 +1458,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"ContractBlocks", (s, o) => TagParse.TagStringListCheck(s, ref ContractBlocks) },
                 {"ContractBlockProfiles", (s, o) => TagParse.TagStringListCheck(s, ref ContractBlockProfiles) },
                 {"ContractProfiles", (s, o) => TagParse.TagStringListCheck(s, ref ContractBlockProfiles) },
+                {"ContractBlockHostNpcGridNames", (s, o) => TagParse.TagStringListCheck(s, ref ContractBlockHostNpcGridNames) },
+
+                {"IssueMissions", (s, o) => TagParse.TagBoolCheck(s, ref IssueMissions) },
+                {"IssueMissionIds", (s, o) => TagParse.TagStringListCheck(s, ref IssueMissionIds) },
+                {"IssueMissionLocations", (s, o) => TagParse.TagVector3DListCheck(s, ref IssueMissionLocations) },
+                {"IssueMissionPlayerConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref IssueMissionPlayerConditionIds) },
+                {"IssueMissionFactionTags", (s, o) => TagParse.TagStringListCheck(s, ref IssueMissionFactionTags) },
+                {"IssueMissionOverridePositioninPlayerCondition", (s, o) => TagParse.TagBoolCheck(s, ref IssueMissionOverridePositioninPlayerCondition) },
+
                 {"ActivateEvent", (s, o) => TagParse.TagBoolCheck(s, ref ActivateEvent) },
                 {"ActivateEventIds", (s, o) => TagParse.TagStringListCheck(s, ref ActivateEventIds) },
                 {"ActivateEventTags", (s, o) => TagParse.TagStringListCheck(s, ref ActivateEventTags) },

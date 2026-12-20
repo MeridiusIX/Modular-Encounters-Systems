@@ -41,35 +41,35 @@ To link a profile to your SpawnGroup, simply use the `SpawnConditionsProfiles` t
 
 Below are several types of condition tags you can include in your Spawn Condition Profile:
 
-[**Space-Cargo-Ships**](#Space-Cargo-Ships)  
-[**Random-Encounters**](#Random-Encounters)  
-[**Planetary-Cargo-Ships**](#Planetary-Cargo-Ships)  
-[**Planetary-Installations**](#Planetary-Installations)  
-[**Boss-Encounters**](#Boss-Encounters)  
-[**Creatures**](#Creatures)  
-[**Drone-Encounters**](#Drone-Encounters)  
-[**Static-Encounters**](#Static-Encounters)  
-[**Other-NPCs**](#Other-NPCs)  
+[**Space-Cargo-Ships**](#space-cargo-ships)  
+[**Random-Encounters**](#random-encounters)  
+[**Planetary-Cargo-Ships**](#planetary-cargo-ships)  
+[**Planetary-Installations**](#planetary-installations)  
+[**Boss-Encounters**](#boss-encounters)  
+[**Creatures**](#creatures)  
+[**Drone-Encounters**](#drone-encounters)  
+[**Static-Encounters**](#static-encounters)  
+[**Other-NPCs**](#other-npcs)  
   
-[**General**](#General)  
-[**Combat**](#Combat)  
-[**Cost**](#Cost)  
-[**Date-Time**](#Date-Time)  
-[**Economy**](#Economy)  
-[**Faction**](#Faction)  
-[**Known-Player-Location**](#Known-Player-Location)  
-[**Misc**](#Misc)  
-[**Mods**](#Mods)  
-[**Planetary**](#Planetary)  
-[**Players**](#Players)  
-[**Prefabs**](#Prefabs)  
-[**Reputation**](#Reputation)  
-[**Restrictions**](#Restrictions)  
-[**Settings**](#Settings)  
-[**Threat**](#Threat)  
-[**Variables**](#Variables)  
-[**World**](#World)  
-[**Zone**](#Zone)  
+[**General**](#general)  
+[**Combat**](#combat)  
+[**Cost**](#cost)  
+[**Date-Time**](#date-time)  
+[**Economy**](#economy)  
+[**Faction**](#faction)  
+[**Known-Player-Location**](#known-player-location)  
+[**Misc**](#misc)  
+[**Mods**](#mods)  
+[**Planetary**](#planetary)  
+[**Players**](#players)  
+[**Prefabs**](#prefabs)  
+[**Reputation**](#reputation)  
+[**Restrictions**](#restrictions)  
+[**Settings**](#settings)  
+[**Threat**](#threat)  
+[**Variables**](#variables)  
+[**World**](#world)  
+[**Zone**](#zone)  
 
 
 # Space-Cargo-Ships
@@ -277,6 +277,15 @@ Below are several types of condition tags you can include in your Spawn Conditio
 |Tag Format:|`[RotateInstallations:Value1,Value2,Value3,etc]`|
 |Description:|This tag allows you to specify one or more rotations to use on an installation to give it a tilt in the ground. Each Value is replaced by the following: `{X:0 Y:0 Z:0}`. X affects Pitch, Y affects Yaw, Z affects Roll. Each of the X,Y,Z values accept a range between `-45` to `45`. Providing a value of `{X:100 Y:100 Z:100}` will result in a randomized rotation being used. When providing multiple values, the first value will affect the first prefab, second value affects second prefab, etc.|
 |Allowed Values:|Rotation (see above for example)<br>If providing multiple values, use comma with no spaces as shown in `Tag Format`|
+|Default Value(s):|`none`|
+|Multiple Tag Allowed:|No|
+
+<!-- RotateInstallationsDegrees  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RotateInstallationsDegrees|
+|:----|:----|
+|Tag Format:|`[RotateInstallationsDegrees:Value1,Value2,Value3,etc]`|
+|Description:|This tag allows you to turn one or more prefabs in the spawngroup by a set number of degrees, for example to park a vehicle sideways next to a building. Each `Value` is replaced by the following: `{X:0 Y:0 Z:0}`. `X` affects Pitch (positive tilts the front up), `Y` affects Yaw (positive turns to the right), `Z` affects Roll (positive tilts to the right). When providing multiple values, the first value will affect the first prefab, second value affects second prefab, etc. A prefab that has a value here ignores the other RotateInstallations tags.|
+|Allowed Values:|Rotation in degrees (see above for example)<br>If providing multiple values, use comma with no spaces as shown in `Tag Format`|
 |Default Value(s):|`none`|
 |Multiple Tag Allowed:|No|
 
@@ -1334,6 +1343,15 @@ There is no need for these tags anymore.
 |Tag Format:|`[MaxWaterDepth:Value]`|
 |Description:|This tag allows you to specify the maximum water depth at which an encounter can spawn. It is the counterpart to `MinWaterDepth` and uses the same depth measurement: for grids that spawn underwater it limits how deep they can be placed, and for grids that spawn on the water surface it limits the water depth beneath the surface (for example to keep docks or wrecks in shallow water). It also applies to creatures that use `CanSpawnUnderwater`. If this tag is not used, there is no maximum depth. A value of `0` allows no water placements (creatures will only spawn on dry land). This is used with the [Water Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2200451495) by Jakaria|
 |Allowed Values:|Any Number Equal To Or Greater Than `0`<br>Value must be equal to or higher than `MinWaterDepth` if tag is used<br>`-1` (no maximum)|
+|Default Value(s):|`-1`|
+|Multiple Tag Allowed:|No|
+
+<!-- MaxWaterCoverage  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|MaxWaterCoverage|
+|:----|:----|
+|Tag Format:|`[MaxWaterCoverage:Value]`|
+|Description:|This tag allows you to specify the maximum share of water in the area around the player for this encounter to spawn. If more of the surrounding area is water than this value, the encounter will not appear. It applies to any encounter that sets it, including dry land installations, so land encounters can be excluded from the spawn pool when appropriate. This is used with the [Water Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2200451495) by Jakaria|
+|Allowed Values:|Floating Point Value Between `0` and `1`<br>`-1` (no maximum)|
 |Default Value(s):|`-1`|
 |Multiple Tag Allowed:|No|
 

@@ -1,5 +1,6 @@
 using System;
 using System.Text.RegularExpressions;
+using ModularEncountersSystems.Helpers;
 
 namespace ModularEncountersSystems.Spawning.Manipulation
 {
@@ -16,7 +17,7 @@ namespace ModularEncountersSystems.Spawning.Manipulation
         public static string[] GoodAdjectives = {
 
             "Gilded",
-            "Privilaged",
+            "Privileged",
             "Honorable",
             "Heroic",
             "Brave",
@@ -978,6 +979,9 @@ namespace ModularEncountersSystems.Spawning.Manipulation
         }
         public static string CreateRandomNameFromPattern(string pattern)
         {
+            // Use new system if marker is present.
+            if (pattern.Contains("{Pattern."))
+                return TextVariableHelper.ProcessTextVariables(pattern);
 
             string newPattern = pattern;
 

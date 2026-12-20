@@ -45,13 +45,28 @@ Here is an example of how a Chat Profile definition is setup:
 
 The above profile could be attached to an Action Profile that is attached to a **PlayerNear** Trigger Profile. It is configured to play one message from the messages provided randomly - and only has a 50% chance of broadcasting the message, then it will no longer broadcast from this Chat Profile. Using the settings included in this document, you can have Chat or Notifications that play at timed intervals, or when specific events are triggered in a Trigger Profile.
 
-When specifying chat messages in the tags below, there are special tags you can include in your message to dynamically change the text.
+### Placeholders
 
- - `{PlayerName}` - will be replaced with the name of the player receiving the message.  
- - `{AntennaName}` - will be replaced with the name of the sending antenna (highest range antenna is used.) This also works for the Author Name as well.
- - `{Faction}` - will be replaced with the Faction Tag of the NPC.
- - `{GPS}` - will be replaced with the GPS coordinates of the grid broadcasting the message (should only use this with chat).
- - `{GridName}` - will be replaced with the name of the sending grid. This also works for the Author Name as well.
+MES replaces each value in the fields its row names. A row that names no fields works in RivalAI Chat messages and `Author`, and in RivalAI fields that hold a name, such as Trigger and Event names and Tags in Actions, Zone and Waypoint names, `SandboxStrings` and the `SpawnGroups` of a `SpawnData` profile. MES Events only replace them where the table says so, and contract Placeholders are listed on the Mission and Contract page.
+
+|Placeholder:|Replaced With:|
+|:----|:----|
+|`{PlayerName}`|Name of the player receiving the message, or `Player` if `SendToAllOnlinePlayers` is `true`. Chat messages only, including MES Event chat.|
+|`{PlayerFactionName}`|Faction name of the player receiving the message, or `Unaffiliated`. Chat messages only.|
+|`{GPS}`|GPS coordinates of the NPC grid, named with `GPSLabel`. The player also gets them as a GPS marker. Chat messages only.|
+|`{AntennaName}`|Name of the NPC's highest range antenna, or empty if `IgnoreAntennaRequirement` or `SendToAllOnlinePlayers` is `true`. Chat messages, `Author` and `GPSLabel` only.|
+|`{GridName}`|Name of the NPC grid. Chat messages, `Author` and `GPSLabel` only. For block names, see `ProcessBlocksForCustomGridName` on the Manipulation page.|
+|`{OriginalName}`|The random grid name from `UseRandomNameGenerator`, without the `RandomGridNamePrefix`. Empty if the grid was not renamed. `Author` only.|
+|`{Faction}`|Faction tag of the NPC. In MES Events it works only in the `SpawnGroups` of a `SpawnData` profile, where it becomes the matching `SpawnFactionTags` value.|
+|`{SpawnGroupName}`|SubtypeId of the NPC's spawn group. Also works in the `SandboxVariables` and `FalseSandboxVariables` spawn conditions, as the spawn group being checked.|
+|`{SpawnGroupNameTruncated}`|SubtypeId of the NPC's spawn group without `_SpawnGroup`.|
+|`{EventInstance}`|Instance Id of the MES Event whose `SpawnData` spawned the NPC, or `-1`.|
+|`{Position}`|Position of the NPC's Remote Control, as `{X:... Y:... Z:...}`. `InstanceEventGroupReplaceValues` only; in other RivalAI fields it becomes `{X:0 Y:0 Z:0}`.|
+|`{FactionTag}`|Faction tag of the NPC sending the command. `CommandCode` of a Command Profile only.|
+|`{StringName}`|Use your own custom string name in the braces, such as `{MyString}`. Replaced with the value of the NPC's custom string with that name, set with `CustomStrings`.|
+|`{CounterName}`|Use your own custom counter name in the braces, such as `{MyCounter}`. Replaced with the value of the NPC's custom counter with that name, set with `CustomCountersVariables`.|
+|`{VariableName}`|Use your own sandbox variable name in the braces, such as `{MyVariable}`. Replaced with the value of the sandbox variable with that name. Also works in some MES Event fields, such as `SandboxStrings` and `GPSDescriptions`.|
+|`{PlayerRelation}`|Use as the whole `Color` value: `Red`, `White` or `Green` from the receiving player's reputation with the NPC's faction (-501 or lower, -500 to 499, 500 or higher). RivalAI Chat only.|
 
 ***
 

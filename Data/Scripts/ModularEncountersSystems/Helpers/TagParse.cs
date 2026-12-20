@@ -18,6 +18,7 @@ using VRage.Game;
 using VRage.ObjectBuilders;
 using VRage.Utils;
 using VRageMath;
+using static ModularEncountersSystems.Helpers.BotBlockInteraction;
 
 namespace ModularEncountersSystems.Helpers {
 	public static class TagParse {
@@ -1526,6 +1527,41 @@ namespace ModularEncountersSystems.Helpers {
 
 			original = result;
 
+		}
+
+
+		public static void TagSkinSetEnumCheck(string tag, ref List<SkinSetEnum> original) {
+
+			SkinSetEnum result = SkinSetEnum.FactionDefault;
+			var tagSplit = ProcessTag(tag);
+
+			if (tagSplit.Length == 2) {
+
+				if (SkinSetEnum.TryParse(tagSplit[1], out result) == false) {
+
+					return;
+
+				}
+
+			}
+
+			original.Add(result);
+
+		}
+
+
+		public static void TagBlockInteractionTypeEnumCheck(string tag, ref BlockInteractionType original)
+        {
+			BlockInteractionType result = BlockInteractionType.Contract;
+			var tagSplit = ProcessTag(tag);
+
+			if (tagSplit.Length == 2)
+            {
+				if (BlockInteractionType.TryParse(tagSplit[1], out result) == false)
+					return;
+			}
+
+			original = result;
 		}
 
 		public static void TagTextTemplateCheck(string tag, ref TextTemplate original) {

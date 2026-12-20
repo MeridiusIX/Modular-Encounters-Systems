@@ -32,22 +32,23 @@ Here is an example of how an Action Profile definition is setup:
 
 Below are the tags you are able to use in your Action Profiles. They are divided into several categories based on what they affect.
 
-**[Abilities](#Abilities)**  
-**[Behavior](#Behavior)**  
-**[Blocks](#Blocks)**  
-**[Communication](#Communication)**  
-**[Damage](#Damage)**   
-**[Effects](#Effects)**  
-**[General](#General)**  
-**[Grid](#Grid)**  
-**[Inventory](#Inventory)**  
-**[PlayerTags](#PlayerTags)**  
-**[Reputation](#Reputation)**  
-**[Spawning](#Spawning)**  
-**[Targeting](#Targeting)**  
-**[Trigger](#Trigger)**  
-**[Variables](#Variables)**  
-**[Zone](#Zone)**  
+**[Abilities](#abilities)**  
+**[Behavior](#behavior)**  
+**[Blocks](#blocks)**  
+**[Communication](#communication)**  
+**[Damage](#damage)**   
+**[Effects](#effects)**  
+**[Event](#event)**  
+**[General](#general)**  
+**[Grid](#grid)**  
+**[Inventory](#inventory)**  
+**[PlayerTags](#playertags)**  
+**[Reputation](#reputation)**  
+**[Spawning](#spawning)**  
+**[Targeting](#targeting)**  
+**[Trigger](#trigger)**  
+**[Variables](#variables)**  
+**[Zone](#zone)**  
 
 ***
 
@@ -308,11 +309,35 @@ This section contains actions that relate to changes that can be made to the beh
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
+<!--UseCommandWaypointAsPatrolReference-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|UseCommandWaypointAsPatrolReference|
+|:----|:----|
+|Tag Format:|`[UseCommandWaypointAsPatrolReference:Value]`|
+|Description:|This tag sets the waypoint sent with the received Command (`SendWaypoint`) as the Patrol Reference of the NPC. Nothing changes if there is no waypoint or it is no longer valid. Used from the next patrol waypoint.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--UseWaypointAsPatrolReference-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|UseWaypointAsPatrolReference|
+|:----|:----|
+|Tag Format:|`[UseWaypointAsPatrolReference:Value]`|
+|Description:|This tag sets the waypoint profile in `PatrolReferenceWaypoint` as the Patrol Reference of the NPC. Nothing changes if the waypoint can't be calculated (eg: relative to the Target with no target). Used from the next patrol waypoint.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--PatrolReferenceWaypoint-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|PatrolReferenceWaypoint|
+|:----|:----|
+|Tag Format:|`[PatrolReferenceWaypoint:Value]`|
+|Description:|Specifies the waypoint profile id used by the `UseWaypointAsPatrolReference` tag.|
+|Allowed Values:|Any String Value|
+|Multiple Tag Allowed:|No|
+
 <!--ClearCustomPatrolReference-->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ClearCustomPatrolReference|
 |:----|:----|
 |Tag Format:|`[ClearCustomPatrolReference:Value]`|
-|Description:|This tag removes any saved coordinates that may have been set using `UseCurrentPositionAsPatrolReference` so behaviors using patrol will revert to using their initial spawn coordinates to calculate patrol offsets.|
+|Description:|This tag removes any saved coordinates that may have been set using `UseCurrentPositionAsPatrolReference`, `UseCommandWaypointAsPatrolReference` or `UseWaypointAsPatrolReference` so behaviors using patrol will revert to using their initial spawn coordinates to calculate patrol offsets.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -738,6 +763,14 @@ This section contains actions for NPC to NPC communication.
 |Allowed Value(s):|`true`<br />`false`|
 |Multiple Tags Allowed:|No|
 
+<!-- LeaveEscortSlot -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|LeaveEscortSlot|
+|:----|:----|
+|Tag Format:|`[LeaveEscortSlot:Value]`|
+|Description:|Used on an escort. When true, the escort stops escorting its leader and frees its escort slot on the leader, so the leader can fill the slot again and the escort can be assigned to another leader. Also clears the escort's relative dampening.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
 ***
 
 # Damage
@@ -901,6 +934,100 @@ This section contains actions for playing audio and visual effects.
 |Allowed Value(s):||
 |Multiple Tags Allowed:|No|
 
+# Event
+
+This section contains actions that affect MES Events.
+
+<!--ActivateEvent  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateEvent|
+|:----|:----|
+|Tag Format:|`[ActivateEvent:Value]`|
+|Description:|This tag specifies if one or more MES Events should run their actions right away. This skips the Event's conditions and cooldown, and also runs Events that are disabled.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ActivateEventIds  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateEventIds|
+|:----|:----|
+|Tag Format:|`[ActivateEventIds:Value]`|
+|Description:|This tag specifies the SubtypeId of an Event that should run its actions if `ActivateEvent` is `true`.|
+|Allowed Values:|Any Event Profile SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--ActivateEventTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ActivateEventTags|
+|:----|:----|
+|Tag Format:|`[ActivateEventTags:Value]`|
+|Description:|This tag specifies an Event Tag. If `ActivateEvent` is `true`, every Event with a matching Event Tag runs its actions.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ResetCooldownTimeOfEvents  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetCooldownTimeOfEvents|
+|:----|:----|
+|Tag Format:|`[ResetCooldownTimeOfEvents:Value]`|
+|Description:|This tag specifies if one or more Events should start their cooldown again from now, with a new random time between their `MinCooldownMs` and `MaxCooldownMs`.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ResetEventCooldownIds  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownIds|
+|:----|:----|
+|Tag Format:|`[ResetEventCooldownIds:Value]`|
+|Description:|This tag specifies the SubtypeId of an Event that should have its cooldown timer reset if `ResetCooldownTimeOfEvents` is `true`.|
+|Allowed Values:|Any Event Profile SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--ResetEventCooldownTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetEventCooldownTags|
+|:----|:----|
+|Tag Format:|`[ResetEventCooldownTags:Value]`|
+|Description:|This tag specifies an Event Tag. If `ResetCooldownTimeOfEvents` is `true`, every Event with a matching Event Tag should have its cooldown timer reset.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEvents  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEvents|
+|:----|:----|
+|Tag Format:|`[ToggleEvents:Value]`|
+|Description:|This tag specifies if one or more Events should be enabled or disabled.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ToggleEventIds  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventIds|
+|:----|:----|
+|Tag Format:|`[ToggleEventIds:Value]`|
+|Description:|This tag specifies the SubtypeId of an Event to enable or disable if `ToggleEvents` is `true`. Pair each one with a `ToggleEventIdModes` tag, in the same order.|
+|Allowed Values:|Any Event Profile SubtypeId|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEventIdModes  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventIdModes|
+|:----|:----|
+|Tag Format:|`[ToggleEventIdModes:Value]`|
+|Description:|This tag specifies if the Event in the matching `ToggleEventIds` tag is enabled (`true`) or disabled (`false`).|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEventTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventTags|
+|:----|:----|
+|Tag Format:|`[ToggleEventTags:Value]`|
+|Description:|This tag specifies an Event Tag. If `ToggleEvents` is `true`, every Event with a matching Event Tag is enabled or disabled. Pair each one with a `ToggleEventTagModes` tag, in the same order.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ToggleEventTagModes  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ToggleEventTagModes|
+|:----|:----|
+|Tag Format:|`[ToggleEventTagModes:Value]`|
+|Description:|This tag specifies if the Events in the matching `ToggleEventTags` tag are enabled (`true`) or disabled (`false`).|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|Yes|
+
+***
+
 # General
 
 This section contains actions that don't quite fit the other sections.  
@@ -954,7 +1081,7 @@ This section contains actions that affect the entire grid.
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|OldBlockColors|
 |:----|:----|
 |Tag Format:|`[OldBlockColors:Value]`|
-|Description:|This tag specifies the old colors that are targeted for replacement when using the `RecolorGrid` tag. You should also include `NewBlockColors` and `NewBlockSkins` tags together when using this tag.|
+|Description:|This tag specifies the old colors that are targeted for replacement when using the `RecolorGrid` tag. You should also include `NewBlockColors` and `NewBlockSkins` tags together when using this tag. Values converted from the in-game color menu and rounded to 3 decimals will match: X is Hue / 360, Y is Saturation / 100 - 0.8, and Z is Value / 100 - 0.45, so H 120, S 24.1, V 43.9 is `{X:0.333 Y:-0.559 Z:-0.011}`.|
 |Allowed Values:|A Vector3D Value in the following format:<br />`{X:# Y:# Z:#}`<br />X: Right<br />Y: Up<br />Z: Forward<br />Replace `#` with matching values from ColorMaskHSV|
 |Multiple Tag Allowed:|Yes|
 
@@ -1295,7 +1422,23 @@ This section contains actions that allow NPCs to Spawn other NPCs, along with ot
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AddBotsToGrid|
 |:----|:----|
 |Tag Format:|`[AddBotsToGrid:Value]`|
-|Description:|This tag specifies if a number of AiEnabled (External Mod) Bots should be spawned onto the NPC Grid.|
+|Description:|This tag specifies if a number of bots should be spawned onto the NPC Grid.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--RemoveBotsFromGrid-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RemoveBotsFromGrid|
+|:----|:----|
+|Tag Format:|`[RemoveBotsFromGrid:Value]`|
+|Description:|This tag specifies if vanilla bots associated with it should be removed from the NPC Grid. Subsets of bots can be targeted via `BotTags:Value]`.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--EjectBotsFromSeats-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EjectBotsFromSeats|
+|:----|:----|
+|Tag Format:|`[EjectBotsFromSeats:Value]`|
+|Description:|This tag specifies if seated vanilla bots associated with the NPC Grid should be ejected from their seats. Subsets of bots can be targeted via `BotTags:Value]`.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -1303,7 +1446,7 @@ This section contains actions that allow NPCs to Spawn other NPCs, along with ot
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|BotCount|
 |:----|:----|
 |Tag Format:|`[BotCount:Value]`|
-|Description:|This tag specifies the number of AiEnabled bots that should be spawned onto the grid.|
+|Description:|This tag specifies the number of bots that should be spawned onto the grid.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -1315,11 +1458,35 @@ This section contains actions that allow NPCs to Spawn other NPCs, along with ot
 |Allowed Values:|Any `Spawn Bot Profile` SubtypeId|
 |Multiple Tag Allowed:|Yes|
 
+<!--BotTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|BotTags|
+|:----|:----|
+|Tag Format:|`[BotTags:Value]`|
+|Description:|This tag specifies the tags to associate with the vanilla bots that are spawned with `[AddBotsToGrid:true]`. It also lets you select which vanilla bots are targeted by other actions affecting bots, such as `[RemoveBotsFromGrid:true]` or `[EjectBotsFromSeats:true]`. All tags listed will be applied to each spawned bot. Tags defined here are applied in addition to tags defined in the Bot Spawner Profile.|
+|Allowed Values:|Any `string` excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--BotSpawnBlockOverrides-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|BotSpawnBlockOverrides|
+|:----|:----|
+|Tag Format:|`[BotSpawnBlockOverrides:Value]`|
+|Description:|This tag allows for overriding all `[SpawnBlocks:Value]` defined in Bot Spawner Profiles for the vanilla bots spawned in the current action. SpawnBlocks are the blocks in which vanilla blocks are spawned into. As such, an armor block would not be suitable, but a Cockpit or a Passage-type block would work. If bots should spawn seated in a cockpit listed here, be sure to also set `[SpawnSeated:true]` in their Bot Spawner Profiles. Bots will pick a random block from this list to spawn in - provided it is not already occupied.|
+|Allowed Values:|Any valid `Type/Subtype` combination (include `MyObjectBuilder_` for types!)|
+|Multiple Tag Allowed:|Yes|
+
+<!--BotSpawnPointOverrides-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|BotSpawnPointOverrides|
+|:----|:----|
+|Tag Format:|`[BotSpawnPointOverrides:Value]`|
+|Description:|SpawnPoints are the coordinate offsets onto which bots are spawned in relation to the encounter's Remote Control block. Bots will pick a random point from this list to spawn in.|
+|Allowed Values:|A Vector3D Value in the following format:<br />`{X:# Y:# Z:#}`<br />X: Right<br />Y: Up<br />Z: Forward<br />Replace `#` with values in meters.|
+|Multiple Tag Allowed:|Yes|
+
 <!--OnlySpawnBotsInPressurizedRooms-->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|OnlySpawnBotsInPressurizedRooms|
 |:----|:----|
 |Tag Format:|`[OnlySpawnBotsInPressurizedRooms:Value]`|
-|Description:|This tag specifies if AiEnabled bots should only be spawned in pressurized spaces on the NPC grid. The location cannot be directly controlled from RivalAI, since the AiEnabled mod is what calculates the safe placement nodes. If you need them to appear in a specific room, you may want to arrange it so that room is the only air-tight space on the grid at the time of spawning.|
+|Description:|This tag specifies if AiEnabled bots should only be spawned in pressurized spaces on the NPC grid. The location cannot be directly controlled from RivalAI, since the AiEnabled mod is what calculates the safe placement nodes. If you need them to appear in a specific room, you may want to arrange it so that room is the only air-tight space on the grid at the time of spawning. <br>Requires the Bot Spawner Profile to define `[UseAiEnabled:true]` and does not work with vanilla bots.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -1423,6 +1590,14 @@ This section contains actions that allow you to change properties of Triggers on
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
+<!--ResetTriggerCooldownTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ResetTriggerCooldownTags|
+|:----|:----|
+|Tag Format:|`[ResetTriggerCooldownTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `ResetCooldownTimeOfTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag should have its cooldown timer reset.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
 <!--EnableTriggers  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EnableTriggers|
 |:----|:----|
@@ -1436,6 +1611,14 @@ This section contains actions that allow you to change properties of Triggers on
 |:----|:----|
 |Tag Format:|`[EnableTriggerNames:Value]`|
 |Description:|This tag specifies a name of a Trigger Profile that should have be Enabled.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--EnableTriggerTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EnableTriggerTags|
+|:----|:----|
+|Tag Format:|`[EnableTriggerTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `EnableTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag is enabled (ie, UseTrigger set to true).|
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
@@ -1455,6 +1638,14 @@ This section contains actions that allow you to change properties of Triggers on
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 
+<!--DisableTriggerTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|DisableTriggerTags|
+|:----|:----|
+|Tag Format:|`[DisableTriggerTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `DisableTriggers` is `true`, every Trigger on the current NPC with a matching Trigger Tag is disabled (ie, UseTrigger set to false).|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
 <!--ManuallyActivateTrigger  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ManuallyActivateTrigger|
 |:----|:----|
@@ -1468,6 +1659,14 @@ This section contains actions that allow you to change properties of Triggers on
 |:----|:----|
 |Tag Format:|`[ManuallyActivatedTriggerNames:Value]`|
 |Description:|This tag specifies a name of a Trigger Profile that should be Manually Triggered.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Multiple Tag Allowed:|Yes|
+
+<!--ManuallyActivatedTriggerTags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ManuallyActivatedTriggerTags|
+|:----|:----|
+|Tag Format:|`[ManuallyActivatedTriggerTags:Value]`|
+|Description:|This tag specifies a Trigger Tag. If `ManuallyActivateTrigger` is `true`, every enabled Trigger on the current NPC with a matching Trigger Tag is manually triggered. `Damage` and `CommandReceived` Triggers are not included.|
 |Allowed Values:|Any text/string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|Yes|
 

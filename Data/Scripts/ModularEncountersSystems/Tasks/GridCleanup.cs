@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using VRage.Game.ModAPI;
+using VRage.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.Tasks {
@@ -42,7 +43,7 @@ namespace ModularEncountersSystems.Tasks {
 
 				if (grid.Npc != null) {
 
-					if (grid.Npc.DespawnAttempts > 10) {
+					if (grid.DespawnAttempts > 10) {
 
 						SpawnLogger.Write(grid.CubeGrid.CustomName + " Attempted Despawn 10 Times. Aborting Process.", SpawnerDebugEnum.CleanUp);
 						Cleaning.FlaggedForRemoval.RemoveAt(i);
@@ -50,24 +51,24 @@ namespace ModularEncountersSystems.Tasks {
 
 					} else {
 
-						grid.Npc.DespawnAttempts++;
+						grid.DespawnAttempts++;
 
 					}
-				
+
 				}
 
 				var cubeGrid = grid.CubeGrid as MyCubeGrid;
 
 				//Check For DespawnActions
-				if (grid?.Npc?.DespawnActions != null) {
+				if (grid?.DespawnActions != null) {
 
-					foreach (var despawnAction in grid.Npc.DespawnActions) {
+					foreach (var despawnAction in grid.DespawnActions) {
 
 						despawnAction?.Invoke(cubeGrid, grid.DespawnSource);
 
 					}
 
-					grid.Npc.DespawnActions.Clear();
+					grid.DespawnActions.Clear();
 
 				}
 
@@ -111,7 +112,7 @@ namespace ModularEncountersSystems.Tasks {
 
 						SpawnLogger.Write(" - " + grid.CubeGrid.CustomName + " Has Non-NPC Ownership. Cleaning Aborted.", SpawnerDebugEnum.CleanUp);
 						Cleaning.FlaggedForRemoval.RemoveAt(i);
-						
+
 						if(!grid.ForceRemove)
 							break;
 
@@ -122,6 +123,21 @@ namespace ModularEncountersSystems.Tasks {
 
 
 				}
+
+
+				if (grid.Npc != null)
+                {
+                    grid.Npc.RemoveBots();
+
+                    // TODO: This may need to be restricted to only be run if the main grid of an encounter is cleaned up
+                    if (grid.Npc.Conditions != null && grid.Npc.Conditions.RemoveVoxelsIfGridRemoved && grid.Npc.VoxelMapIds != null)
+                        foreach (var id in grid.Npc.VoxelMapIds)
+                        {
+                            IMyEntity vm = null;
+                            if (MyAPIGateway.Entities.TryGetEntityById(id, out vm) && vm as IMyVoxelMap != null)
+                                vm.Close();
+                        }
+                }
 
 				cubeGrid.DismountAllCockpits();
 				grid.DisconnectSubgrids();
@@ -147,7 +163,7 @@ namespace ModularEncountersSystems.Tasks {
 				Cleaning.PendingGridsForRemoval = false;
 
 			}
-				
+
 
 		}
 

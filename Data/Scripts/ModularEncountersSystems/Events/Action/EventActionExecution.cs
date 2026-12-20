@@ -356,8 +356,8 @@ namespace ModularEncountersSystems.Events.Action
                                 if (actions.GPSColors.Count > i && actions.GPSColors[i] != Vector3D.Zero)
                                 {
                                     color.R = (byte)actions.GPSColors[i].X;
-                                    color.B = (byte)actions.GPSColors[i].Y;
-                                    color.G = (byte)actions.GPSColors[i].Z;
+                                    color.G = (byte)actions.GPSColors[i].Y;
+                                    color.B = (byte)actions.GPSColors[i].Z;
                                 }
 
                                 else
@@ -369,8 +369,8 @@ namespace ModularEncountersSystems.Events.Action
                                         if (MyAPIGateway.Utilities.GetVariable(tempVar, out tempVector))
                                         {
                                             color.R = (byte)tempVector.X;
-                                            color.B = (byte)tempVector.Y;
-                                            color.G = (byte)tempVector.Z;
+                                            color.G = (byte)tempVector.Y;
+                                            color.B = (byte)tempVector.Z;
                                         }
                                     }
                                 }
@@ -676,6 +676,105 @@ namespace ModularEncountersSystems.Events.Action
                 }
 
 
+                lastAction = "IssueMissions";
+                if (actions.IssueMissions)
+                {
+                    if (actions.IssueMissionIds.Count > 0 && actions.IssueMissionPlayerConditionIds.Count > 0)
+                    {
+                        for (int i = 0; i < actions.IssueMissionIds.Count && i < actions.IssueMissionIds.Count; i++)
+                        {
+                            if (actions.IssueMissionPlayerConditionIds.Count <= i || actions.IssueMissionFactionTags.Count <= i)
+                                continue;
+
+                            MissionProfile profile = null;
+                            if (!ProfileManager.MissionProfiles.TryGetValue(actions.IssueMissionIds[i], out profile))
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Couldn't find Mission Profile With Name: " + actions.IssueMissionIds[i], BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Find the contract block
+                            BlockEntity contractblock = null;
+                            if (actions.IssueMissionHostContractBlocks.Count > i && actions.IssueMissionHostNpcGridNames.Count > i)
+                            {
+                                var found = false;
+                                foreach (var grid in GridManager.Grids)
+                                {
+                                    if (found)
+                                        break;
+
+                                    if (grid.Npc != null && grid.GridName == actions.IssueMissionHostNpcGridNames[i])
+                                    {
+                                        foreach (var cb in grid.Contracts)
+                                        {
+                                            if (cb.ActiveEntity() && cb.Block.CustomName == actions.IssueMissionHostContractBlocks[i])
+                                            {
+                                                contractblock = cb;
+                                                found = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (!found)
+                                {
+                                    BehaviorLogger.Write(actions.ProfileSubtypeId + $": Couldn't find Contract Block '{actions.IssueMissionHostContractBlocks[i]}' on host grid: {actions.IssueMissionHostNpcGridNames[i]}", BehaviorDebugEnum.Action);
+                                    continue;
+                                }
+                            }
+                            else
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": No Contract Block defined.", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Determine the faction offering the mission/contract
+                            IMyFaction faction = MyAPIGateway.Session.Factions.TryGetFactionByTag(IdsReplacer.ReplaceId(null, actions.IssueMissionFactionTags[i]));
+                            if (faction == null)
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (faction not found)", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Find players that match the conditions
+                            foreach (var player in PlayerManager.Players)
+                            {
+                                var IssueMissionPlayerConditionIds = IdsReplacer.ReplaceIds(null, actions.IssueMissionPlayerConditionIds);
+
+                                Vector3D positionOverride;
+                                if (actions.IssueMissionLocations.Count > i)
+                                    positionOverride = actions.IssueMissionLocations[i];
+                                else
+                                    positionOverride = contractblock.GetPosition();
+
+                                if (PlayerCondition.ArePlayerConditionsMet(IssueMissionPlayerConditionIds, player.Player.IdentityId, actions.IssueMissionOverridePositioninPlayerCondition, positionOverride))
+                                {
+                                    var defId = new MyDefinitionId();
+                                    if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
+                                        continue;
+                                    }
+
+                                    // Create the mission/contract
+                                    var mission = new Mission(actions.IssueMissionIds[i]);
+                                    MyAddContractResultWrapper result;
+                                    if (!mission.Init(out result, contractblock) || !result.Success)
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (on init)", BehaviorDebugEnum.Action);
+                                        continue;
+                                    }
+
+                                    // Issue mission/contract to each player
+                                    MyAPIGateway.ContractSystem.AcceptContract(player.Player.IdentityId, result.ContractId);
+                                }
+                            }
+                        }
+                    }
+                }
+
+
                 //This should be as last.
                 lastAction = "RemoveThisInstanceGroup";
                 if (actions.RemoveThisInstanceGroup)
@@ -683,6 +782,9 @@ namespace ModularEncountersSystems.Events.Action
                     var Tag = instanceId.ToString();
                     foreach (var Event in EventManager.EventsList)
                     {
+                        if (!Event.Valid)
+                            continue;
+
                         if (Event.Profile.Tags.Contains(Tag))
                         {
                             Event.MarkedforRemoval = true;
@@ -699,6 +801,9 @@ namespace ModularEncountersSystems.Events.Action
                     var Tag = instanceId.ToString();
                     foreach (var Event in EventManager.EventsList)
                     {
+                        if (!Event.Valid)
+                            continue;
+
                         if (Event.Profile.Tags.Contains(Tag))
                         {
                             Event.MarkedforRemoval = true;
@@ -715,6 +820,9 @@ namespace ModularEncountersSystems.Events.Action
                     var Tag = instanceId.ToString();
                     foreach (var Event in EventManager.EventsList)
                     {
+                        if (!Event.Valid)
+                            continue;
+
                         if (Event.Profile.Tags.Contains(Tag))
                         {
                             Event.MarkedforRemoval = true;
@@ -835,6 +943,9 @@ namespace ModularEncountersSystems.Events.Action
                 var Name = EventName;
                 foreach (var Event in EventManager.EventsList)
                 {
+                    if (!Event.Valid)
+                        continue;
+
                     if (Name == Event.ProfileSubtypeId)
                     {
                         Event.LastTriggerTime = MyAPIGateway.Session.GameDateTime;
@@ -847,6 +958,9 @@ namespace ModularEncountersSystems.Events.Action
             {
                 foreach (var Event in EventManager.EventsList)
                 {
+                    if (!Event.Valid)
+                        continue;
+
                     if (Event.Profile.Tags.Contains(Tag))
                     {
                         Event.LastTriggerTime = MyAPIGateway.Session.GameDateTime;
@@ -865,6 +979,9 @@ namespace ModularEncountersSystems.Events.Action
 
                 foreach (var Event in EventManager.EventsList)
                 {
+                    if (!Event.Valid)
+                        continue;
+
                     if (Name == Event.ProfileSubtypeId)
                     {
                         Event.RunCount += IncreaseRunCountEventIdAmount[i];
@@ -877,6 +994,9 @@ namespace ModularEncountersSystems.Events.Action
                 var Tag = IncreaseRunCountEventTags[i];
                 foreach (var Event in EventManager.EventsList)
                 {
+                    if (!Event.Valid)
+                        continue;
+
                     if (Event.Profile.Tags.Contains(Tag))
                     {
                         Event.RunCount += IncreaseRunCountEventTagAmount[i];
@@ -894,6 +1014,9 @@ namespace ModularEncountersSystems.Events.Action
 
                 foreach (var Event in EventManager.EventsList)
                 {
+                    if (!Event.Valid)
+                        continue;
+
                     if (Name == Event.ProfileSubtypeId)
                     {
                         Event.EventEnabled = ToggleEventIdModes[i];
@@ -906,6 +1029,9 @@ namespace ModularEncountersSystems.Events.Action
                 var Tag = ToggleEventTags[i];
                 foreach (var Event in EventManager.EventsList)
                 {
+                    if (!Event.Valid)
+                        continue;
+
                     if (Event.Profile.Tags.Contains(Tag))
                     {
                         Event.EventEnabled = ToggleEventTagModes[i];

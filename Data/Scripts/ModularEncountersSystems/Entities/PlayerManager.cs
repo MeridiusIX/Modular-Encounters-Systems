@@ -92,9 +92,9 @@ namespace ModularEncountersSystems.Entities
         }
 
 
-        public static void PlayersNearby(Vector3D position, int distance, out List<long> playerId)
+        public static void GetPlayersWithinDistance(Vector3D position, double distance, out List<PlayerEntity> playerEntities)
         {
-            playerId = new List<long>();
+            playerEntities = new List<PlayerEntity>();
 
             foreach (var player in Players)
             {
@@ -102,9 +102,7 @@ namespace ModularEncountersSystems.Entities
                     continue;
 
                 if (Vector3D.Distance(player.GetPosition(), position) < distance)
-                {
-                    playerId.Add(player.Player.IdentityId);
-                }
+                    playerEntities.Add(player);
             }
         }
 
@@ -138,7 +136,14 @@ namespace ModularEncountersSystems.Entities
 
                 foreach (var player in ActivePlayers)
                 {
-                    if (string.IsNullOrWhiteSpace(player.DisplayName))
+                    if (player == null || string.IsNullOrWhiteSpace(player.DisplayName))
+                        continue;
+
+                    // Vanilla bots (wildlife/creature spawners, wolves, spiders) are IMyPlayer
+                    // objects that share the host's SteamUserId. Without this guard they match a
+                    // real player's entry by SteamUserId below and replace its Player reference,
+                    // which corrupts the entry and leads to duplicate entries on later refreshes.
+                    if (FactionHelper.IsIdentityNPC(player.IdentityId))
                         continue;
 
                     bool foundExisting = false;
@@ -157,7 +162,10 @@ namespace ModularEncountersSystems.Entities
                             if (playerEnt.Player.IdentityId != player.IdentityId)
                             {
                                 playerEnt.Player = player;
+                                playerEnt.PlayerEntityChanged = true;
                             }
+
+                            break;
                         }
                     }
 

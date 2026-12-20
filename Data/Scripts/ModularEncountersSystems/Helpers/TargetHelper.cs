@@ -756,22 +756,11 @@ namespace ModularEncountersSystems.Helpers {
 
 		}
 
-		public static List<IMyPlayer> GetPlayersWithinDistance(Vector3D coords, double radius) {
-
-			var playerList = new List<IMyPlayer>();
-			MyAPIGateway.Players.GetPlayers(playerList, x => FactionHelper.IsIdentityPlayer(x.IdentityId) && Vector3D.Distance(coords, x.GetPosition()) < radius);
-			return playerList;
-
-		}
-		//Overload didn't work for me somehow -cpt
-		public static List<IMyPlayer> GetPlayersWithinRange(Vector3D coords, double minDistance, double maxDistance)
+		public static List<PlayerEntity> GetPlayersWithinRange(Vector3D coords, double minDistance, double maxDistance)
 		{
+            var playerList = PlayerManager.Players.ToList().Where(x => Vector3D.Distance(coords, x.GetPosition()) < maxDistance && Vector3D.Distance(coords, x.GetPosition()) > minDistance);
 
-			var playerList = new List<IMyPlayer>();
-
-			MyAPIGateway.Players.GetPlayers(playerList, x => FactionHelper.IsIdentityPlayer(x.IdentityId) && Vector3D.Distance(coords, x.GetPosition()) < maxDistance && Vector3D.Distance(coords, x.GetPosition()) > minDistance);
-			return playerList;
-
+			return playerList.ToList();
 		}
 
 		//IsGridPowered

@@ -67,6 +67,7 @@ namespace ModularEncountersSystems.World {
 
 		public float ThreatScore;
 		public double ThreatScoreCheckDistance;
+		public long PlayerIdentityId;
 
 		public DateTime ServerTime;
 
@@ -339,7 +340,7 @@ namespace ModularEncountersSystems.World {
 		public void GetThreat(double distance, bool includeNpc) {
 
 			ThreatScoreCheckDistance = distance;
-			ThreatScore = SpawnConditions.GetThreatLevel(distance, includeNpc, Position);
+			ThreatScore = SpawnConditions.GetThreatLevel(distance, includeNpc, Position, playerIdentityId: PlayerIdentityId);
 
 		}
 

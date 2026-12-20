@@ -206,7 +206,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastAction = "SetSandboxStrings";
                 if (actions.SetSandboxStrings)
                 {
-                    foreach (var sandboxString in actions.SandboxStrings) {
+                    foreach (var sandboxString in actions.SandboxStrings)
+                    {
                         SetSandboxString(sandboxString.Key, sandboxString.Value);
                     }
                 }
@@ -687,7 +688,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             else
                             {
 
-                                var potentialPlayer = PlayerManager.GetPlayerUsingTool(tempEntity);
+                                var tempCharacter = tempEntity as IMyCharacter;
+                                var potentialPlayer = tempCharacter != null ? PlayerManager.GetPlayerWithCharacter(tempCharacter) : PlayerManager.GetPlayerUsingTool(tempEntity);
 
                                 if (potentialPlayer != null)
                                 {
@@ -760,7 +762,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             else
                             {
 
-                                var potentialPlayer = PlayerManager.GetPlayerUsingTool(tempEntity);
+                                var tempCharacter = tempEntity as IMyCharacter;
+                                var potentialPlayer = tempCharacter != null ? PlayerManager.GetPlayerWithCharacter(tempCharacter) : PlayerManager.GetPlayerUsingTool(tempEntity);
 
                                 if (potentialPlayer != null)
                                 {
@@ -884,6 +887,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                     var result = _behavior.Escort.ProcessEscortRequest(command);
                     BehaviorLogger.Write(result, BehaviorDebugEnum.Action);
+
+                }
+
+                //LeaveEscortSlot
+                lastAction = "LeaveEscortSlot";
+                if (actions.LeaveEscortSlot)
+                {
+
+                    _behavior.Escort.LeaveEscortSlot();
 
                 }
 
@@ -2034,50 +2046,119 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                 // AddBotsToGrid
                 lastAction = "AddBotsToGrid";
-                if (actions.AddBotsToGrid && _behavior.CurrentGrid != null && APIs.AiEnabledApiLoaded && actions.BotSpawnProfileNames.Count > 0)
+                if (actions.AddBotsToGrid && _behavior.CurrentGrid != null && actions.BotSpawnProfileNames.Count > 0)
                 {
-
-                    //MyVisualScriptLogicProvider.ShowNotificationToAll("Attempting To Add Bots", 3000);
-
-                    List<Vector3D> list = new List<Vector3D>();
-                    APIs.AiEnabled.GetAvailableGridNodes(_behavior.CurrentGrid.CubeGrid as MyCubeGrid, actions.BotCount, list, RemoteControl.WorldMatrix.Up, actions.OnlySpawnBotsInPressurizedRooms);
-                    //var list = APIs.AiEnabled.GetAvailableGridNodes(_behavior.CurrentGrid.CubeGrid as MyCubeGrid, actions.BotCount, RemoteControl.WorldMatrix.Up, actions.OnlySpawnBotsInPressurizedRooms);
-
-                    //MyVisualScriptLogicProvider.ShowNotificationToAll("Node Count: " + list.Count, 3000);
-
-                    for (int i = 0; i < actions.BotCount; i++)
+                    var botProfileName = actions.BotSpawnProfileNames[MathTools.RandomBetween(0, actions.BotSpawnProfileNames.Count)];
+                    BotSpawnProfile botProfile = null;
+                    if (!ProfileManager.BotSpawnProfiles.TryGetValue(botProfileName, out botProfile))
                     {
-
-                        if (list.Count == 0)
-                            break;
-
-                        var cell = list[MathTools.RandomBetween(0, list.Count)];
-                        var botProfileName = actions.BotSpawnProfileNames[MathTools.RandomBetween(0, actions.BotSpawnProfileNames.Count)];
-                        BotSpawnProfile botProfile = null;
-
-                        if (ProfileManager.BotSpawnProfiles.TryGetValue(botProfileName, out botProfile))
-                        {
-
-                            var coords = cell;
-                            var matrix = MatrixD.CreateWorld(coords, RemoteControl.WorldMatrix.Backward, RemoteControl.WorldMatrix.Up);
-                            IMyCharacter character = null;
-
-                            BotSpawner.SpawnBotRequest(botProfile.SerializedData, matrix, out character, _behavior.CurrentGrid.CubeGrid as MyCubeGrid, RemoteControl.OwnerId);
-
-                        }
-                        else
-                        {
-
-                            //MyVisualScriptLogicProvider.ShowNotificationToAll("Bot Spawn Profile Not Found: " + botProfileName, 3000);
-
-                        }
-
-                        list.Remove(cell);
-
+                        BehaviorLogger.Write($"{actions.ProfileSubtypeId}: Could not find Bot Profile Name '{botProfileName}', referenced in action '{actions.ProfileSubtypeId}'.", BehaviorDebugEnum.Action);
                     }
+                    else
+                    {
+                        if (!botProfile.UseAiEnabled)
+                        {
+                            var error = false;
 
-                    //MyVisualScriptLogicProvider.ShowNotificationToAll("Add Bots Done", 3000);
+                            var tag = IdsReplacer.ReplaceId(_behavior?.CurrentGrid?.Npc ?? null, botProfile.BotFactionTag);
+                            if (MyAPIGateway.Session.Factions.TryGetFactionByTag(tag) == null)
+                            {
+                                BehaviorLogger.Write($"{actions.ProfileSubtypeId}: Could not find faction with tag {tag} in referenced bot profile '{botProfile.ProfileSubtypeId}'.", BehaviorDebugEnum.Action);
+                                error = true;
+                            }
 
+                            List<IMySlimBlock> spawnBlocks = new List<IMySlimBlock>();
+                            foreach (var b in _behavior?.CurrentGrid.AllBlocks)
+                            {
+                                if (actions.BotSpawnBlockOverrides.Count <= 0)
+                                {
+                                    if (b.FatBlock != null && (actions.BotSpawnBlockNameOverrides.Count <= 0 || (actions.BotSpawnBlockNameOverrides.Count > 0 && actions.BotSpawnBlockNameOverrides.Contains(b.FatBlock.DisplayNameText))))
+                                        if (botProfile.SpawnBlocks.Contains(b.BlockDefinition.Id.ToString()))
+                                            spawnBlocks.Add(b);
+                                }
+                                else
+                                {
+                                    if (b.FatBlock != null && (actions.BotSpawnBlockNameOverrides.Count <= 0 || (actions.BotSpawnBlockNameOverrides.Count > 0 && actions.BotSpawnBlockNameOverrides.Contains(b.FatBlock.DisplayNameText))))
+                                        if (actions.BotSpawnBlockOverrides.Contains(b.BlockDefinition.Id.ToString()))
+                                            spawnBlocks.Add(b);
+                                }
+                            }
+                            if (spawnBlocks.Count <= 0 && actions.BotSpawnPointOverrides.Count <= 0)
+                            {
+                                BehaviorLogger.Write($"{actions.ProfileSubtypeId}: No valid SpawnPoints defined in action. / No SpawnBlocks found for bot profile '{botProfile.ProfileSubtypeId}' on grid.", BehaviorDebugEnum.Action);
+                                error = true;
+                            }
+
+                            if (!error)
+                            {
+                                var coords = RemoteControl.GetPosition();
+                                var matrix = MatrixD.CreateWorld(coords, RemoteControl.WorldMatrix.Backward, RemoteControl.WorldMatrix.Up);
+
+                                for (int i = 0; i < actions.BotCount; i++) // TODO: Add BotCountVariable?
+                                {
+                                    IMyCharacter character = null;
+                                    BotSpawner.SpawnBotRequest(
+                                        profile: botProfile,
+                                        coords: matrix,
+                                        character: out character,
+                                        behavior: _behavior,
+                                        owner: RemoteControl.OwnerId,
+                                        useBuiltIn: true,
+                                        spawnBlocks: spawnBlocks,
+                                        spawnPoints: actions.BotSpawnPointOverrides,
+                                        tags: actions.BotTags
+                                        );
+                                }
+                            }
+                        }
+
+                        else if (botProfile.UseAiEnabled && APIs.AiEnabledApiLoaded)
+                        {
+                            List<Vector3D> list = new List<Vector3D>();
+                            APIs.AiEnabled.GetAvailableGridNodes(_behavior.CurrentGrid.CubeGrid as MyCubeGrid, actions.BotCount, list, RemoteControl.WorldMatrix.Up, actions.OnlySpawnBotsInPressurizedRooms);
+
+                            for (int i = 0; i < actions.BotCount; i++)
+                            {
+                                if (list.Count == 0)
+                                    break;
+
+                                var cell = list[MathTools.RandomBetween(0, list.Count)];
+
+                                var coords = cell;
+                                var matrix = MatrixD.CreateWorld(coords, RemoteControl.WorldMatrix.Backward, RemoteControl.WorldMatrix.Up);
+                                IMyCharacter character = null;
+
+                                BotSpawner.SpawnBotRequest(
+                                    profile: botProfile,
+                                    coords: matrix,
+                                    character: out character,
+                                    behavior: _behavior,
+                                    owner: RemoteControl.OwnerId,
+                                    useBuiltIn: false
+                                    );
+
+                                list.Remove(cell);
+                            }
+                        }
+                    }
+                }
+
+                // RemoveBotsFromGrid
+                lastAction = "RemoveBotsFromGrid";
+                if (actions.RemoveBotsFromGrid)
+                {
+                    var npcData = _behavior?.CurrentGrid?.Npc ?? null;
+                    if (npcData != null)
+                        npcData.RemoveBots(actions.BotTags);
+                }
+
+                // EjectBotsFromSeats
+                lastAction = "EjectBotsFromSeats";
+                if (actions.EjectBotsFromSeats)
+                {
+                    var npcData = _behavior?.CurrentGrid?.Npc ?? null;
+                    if (npcData != null)
+                        npcData.EjectBots(actions.BotTags);
                 }
 
                 // SetWeaponsToMinRange
@@ -2555,12 +2636,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastAction = "ApplyContractProfiles";
                 if (actions.ApplyContractProfiles && (_behavior.CurrentGrid?.ActiveEntity() ?? false))
                 {
-
                     BehaviorLogger.Write(actions.ProfileSubtypeId + ": Applying contract Profiles.", BehaviorDebugEnum.Action);
                     //BehaviorLogger.Write(string.Format("Store Blocks / Store Profiles ::: {0} / {1}", actions.ContractBlocks.Count, actions.ContractBlocks.Count), BehaviorDebugEnum.Action);
                     for (int i = 0; i < actions.ContractBlockProfiles.Count && i < actions.ContractBlocks.Count; i++)
                     {
-
                         if (string.IsNullOrWhiteSpace(actions.ContractBlockProfiles[i]) || string.IsNullOrWhiteSpace(actions.ContractBlocks[i]))
                             continue;
 
@@ -2568,35 +2647,197 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                         if (!ProfileManager.ContractBlockProfiles.TryGetValue(actions.ContractBlockProfiles[i], out profile))
                         {
-
                             BehaviorLogger.Write(actions.ProfileSubtypeId + ": Couldn't find Mission Profile With Name: " + actions.ContractBlockProfiles[i], BehaviorDebugEnum.Action);
                             continue;
-
                         }
 
                         foreach (var contractblock in _behavior.CurrentGrid.Contracts)
                         {
-
                             if (!contractblock.ActiveEntity() || contractblock.Block.CustomName != actions.ContractBlocks[i]) //|| contractblock.Block.OwnerId != _behavior.RemoteControl.OwnerId
                                 continue;
 
                             BehaviorLogger.Write(actions.ProfileSubtypeId + ": Applying Contract Profile With Name: " + actions.ContractBlocks[i], BehaviorDebugEnum.Action);
                             profile.ApplyProfileToBlock(contractblock, _behavior?.CurrentGrid?.Npc ?? null, actions.ClearContractContentsFirst);
-
-
-
                         }
-
                     }
-
                 }
 
+                lastAction = "IssueMissions";
+                if (actions.IssueMissions)
+                {
+                    if (actions.IssueMissionIds.Count > 0 && actions.IssueMissionPlayerConditionIds.Count > 0)
+                    {
+                        for (int i = 0; i < actions.IssueMissionIds.Count && i < actions.IssueMissionIds.Count; i++)
+                        {
+                            if (actions.IssueMissionPlayerConditionIds.Count <= i || actions.IssueMissionFactionTags.Count <= i)
+                                continue;
+
+                            var npcData = _behavior?.CurrentGrid?.Npc;
+                            if (npcData == null)
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (no NPCData)", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            MissionProfile profile = null;
+                            if (!ProfileManager.MissionProfiles.TryGetValue(actions.IssueMissionIds[i], out profile))
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Couldn't find Mission Profile With Name: " + actions.IssueMissionIds[i], BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Find the contract block
+                            BlockEntity contractblock = null;
+                            if (actions.ContractBlocks.Count > i && actions.ContractBlockHostNpcGridNames.Count <= 0)
+                            {
+                                foreach (var cb in _behavior.CurrentGrid.Contracts)
+                                {
+                                    if (cb.ActiveEntity() && cb.Block.CustomName == actions.ContractBlocks[i])
+                                    {
+                                        contractblock = cb;
+                                        break;
+                                    }
+                                }
+                                if (contractblock == null)
+                                {
+                                    BehaviorLogger.Write(actions.ProfileSubtypeId + ": Couldn't find Contract Block on own grid: " + actions.ContractBlocks[i], BehaviorDebugEnum.Action);
+                                    continue;
+                                }
+                            }
+                            else if (actions.ContractBlocks.Count > i && actions.ContractBlockHostNpcGridNames.Count > i)
+                            {
+                                var found = false;
+                                foreach (var grid in GridManager.Grids)
+                                {
+                                    if (found)
+                                        break;
+
+                                    if (grid.Npc != null && grid.GridName == actions.ContractBlockHostNpcGridNames[i])
+                                    {
+                                        foreach (var cb in grid.Contracts)
+                                        {
+                                            if (cb.ActiveEntity() && cb.Block.CustomName == actions.ContractBlocks[i])
+                                            {
+                                                contractblock = cb;
+                                                found = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+
+                                if (!found)
+                                {
+                                    BehaviorLogger.Write(actions.ProfileSubtypeId + $": Couldn't find Contract Block '{actions.ContractBlocks[i]}' on host grid: {actions.ContractBlockHostNpcGridNames[i]}", BehaviorDebugEnum.Action);
+                                    continue;
+                                }
+                            }
+                            else
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": No Contract Block defined.", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Determine the faction offering the mission/contract
+                            IMyFaction faction = null;
+                            if (string.IsNullOrWhiteSpace(IdsReplacer.ReplaceId(npcData, actions.IssueMissionFactionTags[i])))
+                                faction = _behavior?.Owner?.Faction;
+                            else
+                                faction = MyAPIGateway.Session.Factions.TryGetFactionByTag(IdsReplacer.ReplaceId(npcData, actions.IssueMissionFactionTags[i]));
+
+                            if (faction == null)
+                            {
+                                BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (faction not found)", BehaviorDebugEnum.Action);
+                                continue;
+                            }
+
+                            // Find players that match the conditions
+                            foreach (var player in PlayerManager.Players)
+                            {
+                                var IssueMissionPlayerConditionIds = IdsReplacer.ReplaceIds(npcData, actions.IssueMissionPlayerConditionIds);
+
+                                Vector3D positionOverride;
+                                if (actions.IssueMissionLocations.Count > i)
+                                    positionOverride = actions.IssueMissionLocations[i];
+                                else
+                                    positionOverride = _behavior.RemoteControl.GetPosition();
+
+                                if (PlayerCondition.ArePlayerConditionsMet(IssueMissionPlayerConditionIds, player.Player.IdentityId, actions.IssueMissionOverridePositioninPlayerCondition, positionOverride))
+                                {
+                                    var defId = new MyDefinitionId();
+                                    if (!MyDefinitionId.TryParse($"MyObjectBuilder_ContractTypeDefinition/{profile.ContractSubtypeId}", out defId))
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (contract not found)", BehaviorDebugEnum.Action);
+                                        continue;
+                                    }
+
+                                    // Create the mission/contract
+                                    var mission = new Mission(actions.IssueMissionIds[i], npcData);
+                                    MyAddContractResultWrapper result;
+                                    if (!mission.Init(out result, contractblock) || !result.Success)
+                                    {
+                                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Error issuing mission: " + actions.IssueMissionIds[i] + " (on init)", BehaviorDebugEnum.Action);
+                                        continue;
+                                    }
+
+                                    // Issue mission/contract to the player
+                                    MyAPIGateway.ContractSystem.AcceptContract(player.Player.IdentityId, result.ContractId);
+                                }
+                            }
+                        }
+                    }
+                }
 
                 lastAction = "UseCurrentPositionAsPatrolReference";
                 if (actions.UseCurrentPositionAsPatrolReference && _behavior.RemoteControl != null)
                 {
 
                     _behavior.BehaviorSettings.PatrolOverrideLocation = _behavior.RemoteControl.GetPosition();
+
+                }
+
+                lastAction = "UseCommandWaypointAsPatrolReference";
+                if (actions.UseCommandWaypointAsPatrolReference && command?.Waypoint != null)
+                {
+
+                    var coords = command.Waypoint.GetCoords();
+
+                    if (command.Waypoint.Valid)
+                    {
+
+                        _behavior.BehaviorSettings.PatrolOverrideLocation = coords;
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Patrol Reference Set From Command Waypoint: " + coords.ToString(), BehaviorDebugEnum.Action);
+
+                    }
+                    else
+                    {
+
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Command Waypoint Invalid, Patrol Reference Not Changed", BehaviorDebugEnum.Action);
+
+                    }
+
+                }
+
+                lastAction = "UseWaypointAsPatrolReference";
+                if (actions.UseWaypointAsPatrolReference && _behavior.RemoteControl != null)
+                {
+
+                    var waypoint = EncounterWaypoint.CalculateWaypoint(_behavior, IdsReplacer.ReplaceId(_behavior?.CurrentGrid?.Npc ?? null, actions.PatrolReferenceWaypoint));
+
+                    if (waypoint != null && waypoint.Valid)
+                    {
+
+                        var coords = waypoint.GetCoords();
+                        _behavior.BehaviorSettings.PatrolOverrideLocation = coords;
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Patrol Reference Set From Waypoint Profile: " + coords.ToString(), BehaviorDebugEnum.Action);
+
+                    }
+                    else
+                    {
+
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + ": Could Not Calculate Patrol Reference Waypoint: " + actions.PatrolReferenceWaypoint, BehaviorDebugEnum.Action);
+
+                    }
 
                 }
 
@@ -2778,11 +3019,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                     var npcdata = _behavior?.CurrentGrid?.Npc;
                     if (actions.TeleportPlayerCoordsVariable != "")
                     {
-                        foreach (var vector in npcdata.CustomVector3Ds)
+                        Vector3D output;
+                        if (MyAPIGateway.Utilities.GetVariable(actions.TeleportPlayerCoordsVariable, out output))
                         {
-                            if (actions.TeleportPlayerCoordsVariable == "{" + vector.Key + "}")
+                            teleportPlayerCoords = output;
+                        }
+                        else
+                        {
+                            foreach (var vector in npcdata.CustomVector3Ds)
                             {
-                                teleportPlayerCoords = vector.Value;
+                                if (actions.TeleportPlayerCoordsVariable == "{" + vector.Key + "}")
+                                {
+                                    teleportPlayerCoords = vector.Value;
+                                }
                             }
                         }
                     }
@@ -2843,8 +3092,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                 if (actions.GPSColors.Count > i && actions.GPSColors[i] != Vector3D.Zero)
                                 {
                                     color.R = (byte)actions.GPSColors[i].X;
-                                    color.B = (byte)actions.GPSColors[i].Y;
-                                    color.G = (byte)actions.GPSColors[i].Z;
+                                    color.G = (byte)actions.GPSColors[i].Y;
+                                    color.B = (byte)actions.GPSColors[i].Z;
                                 }
 
                                 else
@@ -2856,8 +3105,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                         if (MyAPIGateway.Utilities.GetVariable(tempVar, out tempVector))
                                         {
                                             color.R = (byte)tempVector.X;
-                                            color.B = (byte)tempVector.Y;
-                                            color.G = (byte)tempVector.Z;
+                                            color.G = (byte)tempVector.Y;
+                                            color.B = (byte)tempVector.Z;
                                         }
 
                                         else if (npcData != null)
@@ -2867,8 +3116,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                                 if (actions.GPSColorVariables[i] == "{" + vector.Key + "}")
                                                 {
                                                     color.R = (byte)vector.Value.X;
-                                                    color.B = (byte)vector.Value.Y;
-                                                    color.G = (byte)vector.Value.Z;
+                                                    color.G = (byte)vector.Value.Y;
+                                                    color.B = (byte)vector.Value.Z;
                                                     break;
                                                 }
                                             }
@@ -3071,7 +3320,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                     var message = IdsReplacer.ReplaceId(_behavior?.CurrentGrid?.Npc ?? null, actions.DebugMessage);
 
-                    if (_behavior?.CurrentGrid?.Npc?.CustomCountersVariables != null) {
+                    if (_behavior?.CurrentGrid?.Npc?.CustomCountersVariables != null)
+                    {
                         foreach (var customVar in _behavior?.CurrentGrid?.Npc?.CustomCountersVariables)
                         {
                             if (message.Contains("{" + customVar.Key + "}"))

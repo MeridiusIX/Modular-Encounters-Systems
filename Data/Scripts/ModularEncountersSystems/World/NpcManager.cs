@@ -10,6 +10,7 @@ using Sandbox.Game;
 using Sandbox.ModAPI;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using VRage.Game.ModAPI;
 using VRageMath;
@@ -34,13 +35,13 @@ namespace ModularEncountersSystems.World {
 			SetupUniqueEncounters();
 			SetupStaticEncounters();
 			MES_SessionCore.UnloadActions += Unload;
-		
+
 		}
 
 		public static void SetupExistingNpcGrids() {
 
-			
-		
+
+
 		}
 
 		public static void SetupUniqueEncounters() {
@@ -99,7 +100,7 @@ namespace ModularEncountersSystems.World {
 				var gotSpawnGroup = false;
 				var planetMissing = false;
 
-				
+
 
 				foreach (var spawnGroup in SpawnGroupManager.SpawnGroups) {
 
@@ -117,7 +118,7 @@ namespace ModularEncountersSystems.World {
 								planetMissing = true;
 
 							}
-						
+
 						}
 
 						if (condition.StaticEncounter || condition.BossEncounterAny || condition.BossEncounterAtmo || condition.BossEncounterSpace) {
@@ -366,14 +367,28 @@ namespace ModularEncountersSystems.World {
 
 			var sb = new StringBuilder();
 			sb.Append("::: Active NPC Data :::").AppendLine().AppendLine();
-			sb.Append("Total Npc Grids: ").Append(ActiveNpcs.Count).AppendLine().AppendLine();
+
+            var uniqueNpcs = ActiveNpcs.Where(x => !string.IsNullOrWhiteSpace(x.Npc.UniqueSpawnIdentifier));
+			sb.Append("Total Npc Grids: ").Append(uniqueNpcs.Count()).AppendLine().AppendLine();
 
 			foreach (var grid in ActiveNpcs) {
 
 				if (!grid.ActiveEntity())
 					continue;
 
+				if (string.IsNullOrWhiteSpace(grid.Npc.UniqueSpawnIdentifier))
+					continue;
+
 				sb.Append("Name:                   ").Append(grid.CubeGrid.CustomName).AppendLine();
+
+                var linkedGrids = new List<string>();
+                foreach (var lg in grid.LinkedGrids)
+                    if (lg != grid)
+                        linkedGrids.Add(lg.GridName);
+                if (linkedGrids.Count == 0)
+                    linkedGrids.Add("None");
+				sb.Append("LinkedGrids:            ").Append(string.Join(", ", linkedGrids)).AppendLine();
+
 				sb.Append("Type:                   ").Append(grid.Npc.SpawnType).AppendLine();
 				sb.Append("Start Coords:           ").Append(grid.Npc.StartCoords).AppendLine();
 				sb.Append("End Coords:             ").Append(grid.Npc.EndCoords).AppendLine();
@@ -409,21 +424,43 @@ namespace ModularEncountersSystems.World {
 			}
 
 			return sb.ToString();
-		
+
 		}
+
+        public static string GetStaticEncounters()
+        {
+            var sb = new StringBuilder();
+            var allStaticEncounters = NpcManager.StaticEncounters;
+
+            sb.Append("::: All Stored Static Encounters :::").AppendLine();
+            sb.Append("- Total Stored Static Encounter Count: ").Append(allStaticEncounters.Count).AppendLine();
+            sb.AppendLine();
+
+            foreach (var enc in allStaticEncounters)
+            {
+                enc.GetStaticEncounterInfo(sb);
+                sb.AppendLine();
+            }
+
+            return sb.ToString();
+        }
 
 		public static int GetGlobalNpcCount() {
 
 			int totalNPCs = 0;
+			var countedSpawns = new HashSet<string>();
 
 			foreach (var npc in ActiveNpcs) {
 
 				if (!npc.ActiveEntity())
 					continue;
 
+				if (!string.IsNullOrWhiteSpace(npc.Npc.UniqueSpawnIdentifier) && !countedSpawns.Add(npc.Npc.UniqueSpawnIdentifier))
+					continue;
+
 				if (npc.Ownership == GridOwnershipEnum.NpcMajority)
 					totalNPCs++;
-			
+
 			}
 
 			return totalNPCs;
@@ -433,6 +470,7 @@ namespace ModularEncountersSystems.World {
 		public static int GetAreaNpcCount(SpawningType type, Vector3D coords, double radius) {
 
 			int totalNPCs = 0;
+			var countedSpawns = new HashSet<string>();
 
 			foreach (var npc in ActiveNpcs) {
 
@@ -448,12 +486,43 @@ namespace ModularEncountersSystems.World {
 				if (npc.Distance(coords) > radius)
 					continue;
 
+				if (!string.IsNullOrWhiteSpace(npc.Npc.UniqueSpawnIdentifier) && !countedSpawns.Add(npc.Npc.UniqueSpawnIdentifier))
+					continue;
+
 				totalNPCs++;
 
 			}
 
 			return totalNPCs;
 
+		}
+
+		public static List<GridEntity> GetAreaNpcs(SpawningType type, Vector3D coords, double radius)
+        {
+			var localNpcs = new List<GridEntity>();
+			var countedSpawns = new HashSet<string>();
+
+			foreach (var npc in ActiveNpcs)
+            {
+				if (!npc.ActiveEntity())
+					continue;
+
+				if (SpawnRequest.GetPrimarySpawningType(npc.Npc.SpawnType) != type)
+					continue;
+
+				if (npc.Ownership.HasFlag(GridOwnershipEnum.PlayerMajority) || npc.Ownership.HasFlag(GridOwnershipEnum.PlayerMinority))
+					continue;
+
+				if (npc.Distance(coords) > radius)
+					continue;
+
+				if (!string.IsNullOrWhiteSpace(npc.Npc.UniqueSpawnIdentifier) && !countedSpawns.Add(npc.Npc.UniqueSpawnIdentifier))
+					continue;
+
+				localNpcs.Add(npc);
+			}
+
+			return localNpcs;
 		}
 
 		public static GridEntity GetNpcFromGrid(IMyCubeGrid grid) {
@@ -467,7 +536,7 @@ namespace ModularEncountersSystems.World {
 				return gridEnt;
 
 			return null;
-		
+
 		}
 
 		public static void OwnershipMajorityChange(GridEntity grid) {
@@ -486,7 +555,7 @@ namespace ModularEncountersSystems.World {
 				grid.OwnershipMajorityChange -= OwnershipMajorityChange;
 
 			}
-		
+
 		}
 
 		public static bool RegisterDespawnWatcher(IMyCubeGrid cubeGrid, Action<IMyCubeGrid, string> action) {
@@ -498,10 +567,10 @@ namespace ModularEncountersSystems.World {
 					if (!npc.ActiveEntity() || npc.CubeGrid != cubeGrid)
 						continue;
 
-					if (npc.Npc.DespawnActions == null)
-						npc.Npc.DespawnActions = new List<Action<IMyCubeGrid, string>>();
+					if (npc.DespawnActions == null)
+						npc.DespawnActions = new List<Action<IMyCubeGrid, string>>();
 
-					npc.Npc.DespawnActions.Add(action);
+					npc.DespawnActions.Add(action);
 					return true;
 
 				}

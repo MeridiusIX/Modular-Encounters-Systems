@@ -1322,9 +1322,12 @@ namespace ModularEncountersSystems.Logging {
 
 			//Environment
 			var environment = new EnvironmentEvaluation(msg.PlayerPosition);
-			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition);
+			environment.PlayerIdentityId = msg.PlayerId;
+			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
 			var pcuLevel = SpawnConditions.GetPCULevel(5000, msg.PlayerPosition);
 			SpawnGroupCollection collection = null;
+
+            var player = PlayerSpawnWatcher.GetWatchedPlayer(msg.PlayerId);
 
 			sb.Append("::: Spawn Data Near Player :::").AppendLine();
 			sb.Append(" - Threat Score: ").Append(threatLevel.ToString()).AppendLine();
@@ -1362,54 +1365,205 @@ namespace ModularEncountersSystems.Logging {
 			sb.Append(" - Inside Nebula:                   ").Append(environment.InsideNebula).AppendLine();
 			sb.Append(" - Nebula Density:                  ").Append(environment.NebulaDensity).AppendLine();
 			sb.Append(" - Nebula Material:                 ").Append(environment.NebulaMaterial).AppendLine();
-			sb.Append(" - Nebula Weather:                  ").Append(environment.NebulaWeather).AppendLine().AppendLine();
-
-			sb.Append(" - Space Cargo Ship Eligible:       ").Append(environment.SpaceCargoShipsEligible).AppendLine();
-			sb.Append(" - Lunar Cargo Ship Eligible:       ").Append(environment.LunarCargoShipsEligible).AppendLine();
-			sb.Append(" - Planetary Cargo Ship Eligible:   ").Append(environment.PlanetaryCargoShipsEligible).AppendLine();
-			sb.Append(" - Gravity Cargo Ship Eligible:     ").Append(environment.GravityCargoShipsEligible).AppendLine();
-			sb.Append(" - Random Encounter Eligible:       ").Append(environment.RandomEncountersEligible).AppendLine();
-			sb.Append(" - Planetary Installation Eligible: ").Append(environment.PlanetaryInstallationEligible).AppendLine();
-			sb.Append(" - Water Installation Eligible:     ").Append(environment.WaterInstallationEligible).AppendLine();
+			sb.Append(" - Nebula Weather:                  ").Append(environment.NebulaWeather).AppendLine();
 
 			sb.AppendLine();
 
 			SpawnLogger.SpawnGroup.Clear();
 
+			//Spawners Active
+			sb.Append("::: Spawner Status :::").AppendLine();
+
+            SpawningType spawningType;
+            var pos = msg.PlayerPosition;
+            double radius;
+
+
+            //Space / Lunar Cargo Ships
+			sb.Append("Space Cargo Ships Spawner").AppendLine();
+
+			sb.Append(" - Area Eligible (Space):           ").Append(environment.SpaceCargoShipsEligible).AppendLine();
+            spawningType = SpawningType.SpaceCargoShip;
+            radius = Settings.GetSpawnAreaRadius(spawningType);
+            var spaceCargoShipCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+			sb.Append(" - Area Eligible (Lunar):           ").Append(environment.LunarCargoShipsEligible).AppendLine();
+            spawningType = SpawningType.LunarCargoShip;
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+			sb.Append(" - Area Current / Max:              ").Append($"{spaceCargoShipCount} / {Settings.GetMaxAreaSpawns(SpawningType.SpaceCargoShip)}").AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"{radius}m").AppendLine();
+            sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.SpaceCargoShipTimer}s").AppendLine();
+			sb.AppendLine();
+
+
+            //Random Encounters Spawner
+			sb.Append("Random Encounters Spawner").AppendLine();
+            spawningType = SpawningType.RandomEncounter;
+            radius = Settings.GetSpawnAreaRadius(spawningType);
+
+			sb.Append(" - Area Eligible:                   ").Append(environment.RandomEncountersEligible).AppendLine();
+			sb.Append(" - Area Current / Max:              ").Append($"{NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius)} / {Settings.GetMaxAreaSpawns(spawningType)}").AppendLine();
+            sb.Append(" - Area Active NPCs:                 ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"{radius}m").AppendLine();
+            if (player.RandomEncounterCoolDownTimer > 0)
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.RandomEncounterCoolDownTimer}s").AppendLine();
+            else
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.RandomEncounterCheckTimer}s").AppendLine();
+			sb.AppendLine();
+
+
+            // Planetary / Gravity Cargo Ships
+			sb.Append("Planetary / Gravity Cargo Ships Spawner").AppendLine();
+
+			sb.Append(" - Area Eligible (Planetary):       ").Append(environment.PlanetaryCargoShipsEligible).AppendLine();
+            spawningType = SpawningType.PlanetaryCargoShip;
+            radius = Settings.GetSpawnAreaRadius(spawningType);
+            var planetaryCargoShipCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+			sb.Append(" - Area Eligible (Gravity):         ").Append(environment.GravityCargoShipsEligible).AppendLine();
+            spawningType = SpawningType.GravityCargoShip;
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+			sb.Append(" - Area Current / Max:              ").Append($"{planetaryCargoShipCount} / {Settings.GetMaxAreaSpawns(SpawningType.PlanetaryCargoShip)}").AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"{radius}m").AppendLine();
+            sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.AtmoCargoShipTimer}s").AppendLine();
+			sb.AppendLine();
+
+
+            //Planetary / Water Installations
+			sb.Append("Planetary / Water Installations Spawner").AppendLine();
+
+			sb.Append(" - Area Eligible (Planetary):       ").Append(environment.PlanetaryInstallationEligible).AppendLine();
+            spawningType = SpawningType.PlanetaryInstallation;
+            radius = Settings.GetSpawnAreaRadius(spawningType);
+            var piCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+            spawningType = SpawningType.DryLandInstallation;
+            var dlCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+			sb.Append(" - Area Eligible (DryLand):         ").Append(environment.PlanetaryInstallationEligible).AppendLine();
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+            spawningType = SpawningType.WaterSurfaceStation;
+            var wCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+			sb.Append(" - Area Eligible (Water):           ").Append(environment.WaterInstallationEligible).AppendLine();
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+            spawningType = SpawningType.UnderWaterStation;
+            var uwCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+			sb.Append(" - Area Eligible (Underwater):      ").Append(environment.WaterInstallationEligible).AppendLine();
+            sb.Append("    - Area Active NPCs:             ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+
+			sb.Append(" - Area Current / Max:              ").Append($"{piCount + dlCount + wCount + uwCount} / {Settings.GetMaxAreaSpawns(SpawningType.PlanetaryInstallation)}").AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"{radius}m").AppendLine();
+            if (player.PlanetaryInstallationCooldownTimer > 0)
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.PlanetaryInstallationCooldownTimer}s").AppendLine();
+            else
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.PlanetaryInstallationCheckTimer}s").AppendLine();
+			sb.AppendLine();
+
+
+            //Boss Encounters
+			sb.Append("Boss Encounters Spawner").AppendLine();
+            spawningType = SpawningType.BossEncounter;
+            radius = Settings.GetSpawnAreaRadius(spawningType);
+            var bossEncounterCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+
+			sb.Append(" - Area Eligible:                   ").Append("True").AppendLine();
+			sb.Append(" - Area Current / Max:              ").Append($"{bossEncounterCount} / {Settings.GetMaxAreaSpawns(spawningType)}").AppendLine();
+            sb.Append(" - Area Active NPCs:                ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"{radius}m").AppendLine();
+            if (player.BossEncounterCooldownTimer > 0)
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.BossEncounterCooldownTimer}s").AppendLine();
+            else
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.BossEncounterCheckTimer}s").AppendLine();
+			sb.AppendLine();
+
+            // Drone Encounters
+			sb.Append("Drone Encounters Spawner Spawner").AppendLine();
+            spawningType = SpawningType.DroneEncounter;
+            radius = Settings.GetSpawnAreaRadius(spawningType);
+            var droneEncounterCount = NpcManager.GetAreaNpcCount(spawningType, msg.PlayerPosition, radius);
+
+			sb.Append(" - Area Eligible:                   ").Append("True").AppendLine();
+			sb.Append(" - Area Current / Max:              ").Append($"{droneEncounterCount} / Unlimited").AppendLine();
+            sb.Append(" - Area Active NPCs:                ").Append(string.Join(", ", NpcManager.GetAreaNpcs(spawningType, msg.PlayerPosition, radius).Select(x => x.GridName))).AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"Not Used").AppendLine();
+            if (player.DroneEncounterTimerCooldownTimer > 0)
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.DroneEncounterTimerCooldownTimer}s").AppendLine();
+            else
+                sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.DroneEncounterTimer}s").AppendLine();
+			sb.AppendLine();
+
+            //Creatures
+			sb.Append("Creatures Spawner").AppendLine();
+			sb.Append(" - Area Eligible:                   ").Append("True").AppendLine();
+			sb.Append(" - Area Current / Max:              ").Append($"{NpcManager.GetAreaNpcCount(SpawningType.Creature, msg.PlayerPosition, Settings.GetSpawnAreaRadius(SpawningType.Creature))} / Unlimited").AppendLine();
+			sb.Append(" - Area Radius from Position:       ").Append($"Not Used").AppendLine();
+            sb.Append(" - Time To Next Spawn Check:        ").Append($"{player.CreatureCheckTimer}s").AppendLine();
+			sb.AppendLine();
+
 			//Space Cargo
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.SpaceCargoShip, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Space / Lunar Cargo Ship Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Random Encounter
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.RandomEncounter, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Random Encounter Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Planetary Cargo
@@ -1430,14 +1584,27 @@ namespace ModularEncountersSystems.Logging {
 
 				}
 
-				if (collection.SpawnGroups.Count > 0) {
+				if (collection.SpawnGroups.Count > 0)
+                {
+                    Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+                    foreach (var sgroup in collection.SpawnGroups.Distinct())
+                    {
+                        var modName = sgroup.SpawnGroup.Context?.ModName;
+                        if (modName == null)
+                            modName = "Space Engineers";
 
-					foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                        if (!sorted.ContainsKey(modName))
+                            sorted[modName] = new List<string>();
 
-						sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
+                        sorted[modName].Add(sgroup.SpawnGroupName);
+                    }
 
-					}
-
+                    foreach (var entry in sorted)
+                    {
+                        sb.Append(" - ").Append(entry.Key).AppendLine();
+                        foreach (var e in entry.Value)
+                            sb.Append("    - ").Append(e).AppendLine();
+                    }
 				}
 
 				sb.AppendLine();
@@ -1448,72 +1615,120 @@ namespace ModularEncountersSystems.Logging {
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.PlanetaryInstallation, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Planetary Installation Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Boss
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.BossEncounter, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
+			if (collection.SpawnGroups.Count > 0)
+            {
+                sb.Append("::: Boss Encounter Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				sb.Append("::: Boss Encounter Eligible Spawns :::").AppendLine();
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
-
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Creature
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.Creature, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Creature / Bot Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//Drone Encounters
 			collection = new SpawnGroupCollection();
 			SpawnGroupManager.GetSpawnGroups(SpawningType.DroneEncounter, "Debug", environment, "", collection);
 
-			if (collection.SpawnGroups.Count > 0) {
-
+			if (collection.SpawnGroups.Count > 0)
+            {
 				sb.Append("::: Drone Encounter Eligible Spawns :::").AppendLine();
+                Dictionary<string, List<string>> sorted = new Dictionary<string, List<string>>();
+				foreach (var sgroup in collection.SpawnGroups.Distinct())
+                {
+                    var modName = sgroup.SpawnGroup.Context?.ModName;
+                    if (modName == null)
+                        modName = "Space Engineers";
 
-				foreach (var sgroup in collection.SpawnGroups.Distinct()) {
+                    if (!sorted.ContainsKey(modName))
+                        sorted[modName] = new List<string>();
 
-					sb.Append(" - ").Append(sgroup.SpawnGroupName).AppendLine();
-
+					sorted[modName].Add(sgroup.SpawnGroupName);
 				}
 
-				sb.AppendLine();
+                foreach (var entry in sorted)
+                {
+                    sb.Append(" - ").Append(entry.Key).AppendLine();
+                    foreach (var e in entry.Value)
+                        sb.Append("    - ").Append(e).AppendLine();
+                }
 
+				sb.AppendLine();
 			}
 
 			//StaticEncounters
@@ -2036,7 +2251,7 @@ namespace ModularEncountersSystems.Logging {
 
 			}
 
-			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition);
+			var threatLevel = SpawnConditions.GetThreatLevel(defaultDist, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
 			MyVisualScriptLogicProvider.ShowNotification("Threat Score At Position With " + defaultDist + " Meters: " + threatLevel, 5000, "White", msg.PlayerId);
 
 		}

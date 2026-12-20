@@ -128,7 +128,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 				AllFunctionalBlocks.Add(block.FatBlock as IMyFunctionalBlock);
 
 			if ((block.FatBlock as IMyRadioAntenna) != null)
-				Antennas.Add(block.FatBlock as IMyRadioAntenna);
+				lock (Antennas)
+					Antennas.Add(block.FatBlock as IMyRadioAntenna);
 
 			if ((block.FatBlock as IMyCameraBlock) != null)
 				Cameras.Add(block.FatBlock as IMyCameraBlock);
@@ -140,7 +141,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 				Seats.Add(block.FatBlock as IMyCockpit);
 
 			if ((block.FatBlock as IMySensorBlock) != null)
-				Sensors.Add(block.FatBlock as IMySensorBlock);
+				lock (Sensors)
+					Sensors.Add(block.FatBlock as IMySensorBlock);
 
 			if ((block.FatBlock as IMyTimerBlock) != null)
 				Timers.Add(block.FatBlock as IMyTimerBlock);
@@ -297,23 +299,27 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 
 			double highestRange = 0;
 
-			foreach (var antenna in Antennas) {
+			lock (Antennas) {
 
-				if (antenna == null || antenna.MarkedForClose || antenna.Closed)
-					continue;
+				foreach (var antenna in Antennas) {
 
-				if (antenna.Radius > highestRange)
-					highestRange = antenna.Radius;
+					if (antenna == null || antenna.MarkedForClose || antenna.Closed)
+						continue;
 
-			}
+					if (antenna.Radius > highestRange)
+						highestRange = antenna.Radius;
 
-			foreach (var antenna in Antennas) {
+				}
 
-				if (antenna == null || antenna.MarkedForClose || antenna.Closed)
-					continue;
+				foreach (var antenna in Antennas) {
 
-				if (antenna.Radius == highestRange)
-					antenna.Enabled = enabled;
+					if (antenna == null || antenna.MarkedForClose || antenna.Closed)
+						continue;
+
+					if (antenna.Radius == highestRange)
+						antenna.Enabled = enabled;
+
+				}
 
 			}
 
@@ -374,8 +380,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 
 			}
 
-			ConnectedGrids.Clear();
-            MyAPIGateway.GridGroups.GetGroup(this.RemoteControl.SlimBlock.CubeGrid, GridLinkTypeEnum.Physical, ConnectedGrids);
+			var grids = new List<IMyCubeGrid>();
+			MyAPIGateway.GridGroups.GetGroup(this.RemoteControl.SlimBlock.CubeGrid, GridLinkTypeEnum.Physical, grids);
+			ConnectedGrids = grids;
 			LastConnectedGridCheck = MyAPIGateway.Session.GameDateTime;
 
 		}
@@ -573,24 +580,28 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 			IMyRadioAntenna resultAntenna = null;
 			float range = 0;
 
-			for (int i = Antennas.Count - 1; i >= 0; i--) {
+			lock (Antennas) {
 
-				var antenna = Antennas[i];
+				for (int i = Antennas.Count - 1; i >= 0; i--) {
 
-				if (!CheckBlockValid(antenna)) {
+					var antenna = Antennas[i];
 
-					Antennas.RemoveAt(i);
-					continue;
+					if (!CheckBlockValid(antenna)) {
+
+						Antennas.RemoveAt(i);
+						continue;
+
+					}
+
+					if (antenna.IsWorking == false || antenna.IsFunctional == false) {
+
+						continue;
+
+					}
+
+					return antenna;
 
 				}
-
-				if (antenna.IsWorking == false || antenna.IsFunctional == false) {
-
-					continue;
-
-				}
-
-				return antenna;
 
 			}
 
@@ -603,30 +614,34 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 			IMyRadioAntenna resultAntenna = null;
 			float range = 0;
 
-			for (int i = Antennas.Count - 1; i >= 0; i--) {
+			lock (Antennas) {
 
-				var antenna = Antennas[i];
+				for (int i = Antennas.Count - 1; i >= 0; i--) {
 
-				if (!CheckBlockValid(antenna)) {
+					var antenna = Antennas[i];
 
-					Antennas.RemoveAt(i);
-					continue;
+					if (!CheckBlockValid(antenna)) {
 
-				}
+						Antennas.RemoveAt(i);
+						continue;
 
-				if (antenna.IsWorking == false || antenna.IsFunctional == false || antenna.IsBroadcasting == false) {
+					}
 
-					continue;
+					if (antenna.IsWorking == false || antenna.IsFunctional == false || antenna.IsBroadcasting == false) {
 
-				}
+						continue;
 
-				if (!string.IsNullOrWhiteSpace(antennaName) && antennaName != antenna.CustomName)
-					continue;
+					}
 
-				if (antenna.Radius > range) {
+					if (!string.IsNullOrWhiteSpace(antennaName) && antennaName != antenna.CustomName)
+						continue;
 
-					resultAntenna = antenna;
-					range = antenna.Radius;
+					if (antenna.Radius > range) {
+
+						resultAntenna = antenna;
+						range = antenna.Radius;
+
+					}
 
 				}
 
@@ -827,7 +842,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 
 				if (!CheckBlockValid(block)) {
 
-					AllTerminalBlocks.RemoveAt(j);
+					AllBlocks.RemoveAt(j);
 					continue;
 
 				}
@@ -840,13 +855,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 					if (i >= newColors.Count && i >= newSkins.Count)
 						break;
 
-					if (Math.Round(oldColors[i].X, 3) != Math.Round(block.ColorMaskHSV.X, 3))
-						continue;
-
-					if (Math.Round(oldColors[i].Y, 3) != Math.Round(block.ColorMaskHSV.Y, 3))
-						continue;
-
-					if (Math.Round(oldColors[i].Z, 3) != Math.Round(block.ColorMaskHSV.Z, 3))
+					if (!block.ColorMaskHSV.Equals((Vector3)oldColors[i], 0.001f))
 						continue;
 
 					if (i < newColors.Count) {
@@ -974,27 +983,31 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 			bool result = false;
 			var entities = new List<Sandbox.ModAPI.Ingame.MyDetectedEntityInfo>();
 
-			for (int i = Sensors.Count - 1; i >= 0; i--) {
+			lock (Sensors) {
 
-				var sensor = Sensors[i];
+				for (int i = Sensors.Count - 1; i >= 0; i--) {
 
-				if (!CheckBlockValid(sensor)) {
+					var sensor = Sensors[i];
 
-					Sensors.RemoveAt(i);
-					continue;
+					if (!CheckBlockValid(sensor)) {
 
-				}
+						Sensors.RemoveAt(i);
+						continue;
 
-				if (sensor.CustomName != sensorName)
-					continue;
+					}
 
-				entities.Clear();
-				sensor.DetectedEntities(entities);
+					if (sensor.CustomName != sensorName)
+						continue;
 
-				if ((entities.Count > 0) == triggeredState) {
+					entities.Clear();
+					sensor.DetectedEntities(entities);
 
-					result = true;
-					break;
+					if ((entities.Count > 0) == triggeredState) {
+
+						result = true;
+						break;
+
+					}
 
 				}
 
@@ -1008,35 +1021,39 @@ namespace ModularEncountersSystems.Behavior.Subsystems {
 
 			bool checkNames = names.Count > 0 ? true : false;
 
-			for (int i = Antennas.Count - 1; i >= 0; i--) {
+			lock (Antennas) {
 
-				var antenna = Antennas[i];
+				for (int i = Antennas.Count - 1; i >= 0; i--) {
 
-				if (!CheckBlockValid(antenna)) {
+					var antenna = Antennas[i];
 
-					Antennas.RemoveAt(i);
-					continue;
+					if (!CheckBlockValid(antenna)) {
 
-				}
+						Antennas.RemoveAt(i);
+						continue;
 
-				if (operation == "Set") {
+					}
 
-					antenna.Radius = amount;
-					continue;
+					if (operation == "Set") {
 
-				}
+						antenna.Radius = amount;
+						continue;
 
-				if (operation == "Increase") {
+					}
 
-					antenna.Radius += amount;
-					continue;
+					if (operation == "Increase") {
 
-				}
+						antenna.Radius += amount;
+						continue;
 
-				if (operation == "Decrease") {
+					}
 
-					antenna.Radius -= amount;
-					continue;
+					if (operation == "Decrease") {
+
+						antenna.Radius -= amount;
+						continue;
+
+					}
 
 				}
 

@@ -51,34 +51,32 @@ namespace ModularEncountersSystems.Spawning {
 
 		}
 
-		public static bool ProcessSpawning(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context) {
-
-			if (!path.SpawnType.HasFlag(SpawningType.Creature)) {
-
+		public static bool ProcessSpawning(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context)
+        {
+			if (!path.SpawnType.HasFlag(SpawningType.Creature))
+            {
 				//Do Voxels First
-				SpawnVoxels(spawnCollection, path);
+				var voxelmaps = SpawnVoxels(spawnCollection, path);
 
 				//Then Do Prefabs
-				SpawnPrefab(spawnCollection, path, environment, context);
-
-			} else {
-
+				SpawnPrefab(spawnCollection, path, environment, context, voxelmaps);
+			}
+            else
+            {
 				//Determine if Creatures are Keen or jTurp
-
 			}
 
-
-
 			return true;
-
 		}
 
-		public static void SpawnVoxels(SpawnGroupCollection spawnCollection, PathDetails path) {
+		public static List<long> SpawnVoxels(SpawnGroupCollection spawnCollection, PathDetails path)
+        {
+            List<long> voxelmaps = new List<long>();
 
-			if (spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count > 0) {
-
-				for (int i = 0; i < spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count; i++) {
-
+			if (spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count > 0)
+            {
+				for (int i = 0; i < spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count; i++)
+                {
 					var voxel = spawnCollection.SpawnGroup.SpawnGroup.Voxels[i];
 					Vector3D coords = path.SpawnMatrix.Translation + voxel.Offset; //Was Transform
 					MatrixD matrixVoxel = MatrixD.CreateWorld(coords);
@@ -88,46 +86,45 @@ namespace ModularEncountersSystems.Spawning {
 					if (spawnCollection.Conditions.CustomVoxelMaterial.Count > i)
 						material = spawnCollection.Conditions.CustomVoxelMaterial[i];
 
-					try {
-
-						if (!voxel.CenterOffset) {
-							//MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Red");
+					try
+                    {
+						if (!voxel.CenterOffset)
+                        {
+                            //MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Red");
 							voxelSpawn = MyAPIGateway.Session.VoxelMaps.CreateVoxelMapFromStorageName(voxel.StorageName, voxel.StorageName, coords);
-
-						} else {
-							//MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Green");
+						}
+                        else
+                        {
+                            //MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Green");
 							voxelSpawn = MyAPIGateway.Session.VoxelMaps.CreatePredefinedVoxelMap(voxel.StorageName, material, matrixVoxel, false);
-
 						}
 
-						if (voxelSpawn != null) {
-
-							if (spawnCollection.Conditions.AlignVoxelsToSpawnMatrix) {
-
+						if (voxelSpawn != null)
+                        {
+                            voxelmaps.Add(voxelSpawn.EntityId);
+							if (spawnCollection.Conditions.AlignVoxelsToSpawnMatrix)
+                            {
 								var newMatrix = MatrixD.CreateWorld(voxelSpawn.WorldMatrix.Translation, path.SpawnMatrix.Forward, path.SpawnMatrix.Up);
 								voxelSpawn.SetWorldMatrix(newMatrix);
-
 							}
-
                         }
                         else
                         {
 							//MyVisualScriptLogicProvider.ShowNotificationToAll("voxelSpawn is null", 12000, "Red");
 						}
 
-					} catch (Exception e) {
-
-						//TODO: Add Exception Message
-
 					}
-
+                    catch (Exception e)
+                    {
+						//TODO: Add Exception Message
+					}
 				}
-
 			}
 
+            return voxelmaps;
 		}
 
-		public static void SpawnPrefab(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context) {
+		public static void SpawnPrefab(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context, List<long> voxelmaps = null) {
 
 			string spawnGroupTimeStamp = DateTime.Now.ToString();
 			string faction = spawnCollection.SelectRandomFaction();
@@ -206,6 +203,7 @@ namespace ModularEncountersSystems.Spawning {
 				npcData.Forward = path.SpawnMatrix.Forward;
 				npcData.Up = path.SpawnMatrix.Up;
                 npcData.Context = context;
+                npcData.VoxelMapIds = voxelmaps;
 
                 npcData.ParentId = spawnCollection.ParentId;
 
@@ -292,7 +290,14 @@ namespace ModularEncountersSystems.Spawning {
                     PathPlacements.TryGetPlacementMatrix(environment.NearestPlanet.Planet, npcData.StartCoords, out spawnMatrix);
                 }
 
-				if (spawnCollection.PrefabIndexes[i] < spawnCollection.Conditions.RotateInstallations.Count) {
+				if (spawnCollection.PrefabIndexes[i] < spawnCollection.Conditions.RotateInstallationsDegrees.Count) {
+
+					spawnMatrix.Translation = npcData.StartCoords;
+					spawnMatrix = PathPlacements.CalculateDerelictSpawnMatrixDegrees(spawnMatrix, spawnCollection.Conditions.RotateInstallationsDegrees[spawnCollection.PrefabIndexes[i]]);
+
+				}
+
+				else if (spawnCollection.PrefabIndexes[i] < spawnCollection.Conditions.RotateInstallations.Count) {
 
 					spawnMatrix.Translation = npcData.StartCoords;
 					spawnMatrix = PathPlacements.CalculateDerelictSpawnMatrix(spawnMatrix, spawnCollection.Conditions.RotateInstallations[spawnCollection.PrefabIndexes[i]]);
@@ -303,9 +308,9 @@ namespace ModularEncountersSystems.Spawning {
 
 					spawnMatrix.Translation = npcData.StartCoords;
 
-                    double pitch = MathTools.RandomBetween(spawnCollection.Conditions.RotateInstallationsMin[i].X, spawnCollection.Conditions.RotateInstallationsMax[i].X);
-                    double yaw = MathTools.RandomBetween(spawnCollection.Conditions.RotateInstallationsMin[i].Y, spawnCollection.Conditions.RotateInstallationsMax[i].Y);
-                    double roll = MathTools.RandomBetween(spawnCollection.Conditions.RotateInstallationsMin[i].Z, spawnCollection.Conditions.RotateInstallationsMax[i].Z);
+                    double pitch = MathTools.RandomBetween(spawnCollection.Conditions.RotateInstallationsMin[spawnCollection.PrefabIndexes[i]].X, spawnCollection.Conditions.RotateInstallationsMax[spawnCollection.PrefabIndexes[i]].X);
+                    double yaw = MathTools.RandomBetween(spawnCollection.Conditions.RotateInstallationsMin[spawnCollection.PrefabIndexes[i]].Y, spawnCollection.Conditions.RotateInstallationsMax[spawnCollection.PrefabIndexes[i]].Y);
+                    double roll = MathTools.RandomBetween(spawnCollection.Conditions.RotateInstallationsMin[spawnCollection.PrefabIndexes[i]].Z, spawnCollection.Conditions.RotateInstallationsMax[spawnCollection.PrefabIndexes[i]].Z);
 
                     Vector3D rotation = new Vector3D(pitch, yaw, roll);
 					spawnMatrix = PathPlacements.CalculateDerelictSpawnMatrix(spawnMatrix, rotation);
@@ -324,7 +329,7 @@ namespace ModularEncountersSystems.Spawning {
 					gridListDummy.Clear();
 					NpcManager.SpawnedNpcData.Add(npcData);
                     var grids = new List<IMyCubeGrid>();
-					MyAPIGateway.PrefabManager.SpawnPrefab(grids, prefab.PrefabSubtypeId, npcData.StartCoords, (Vector3)spawnMatrix.Forward, (Vector3)spawnMatrix.Up, linearVelocity, angularVelocity, !string.IsNullOrWhiteSpace(sgPrefab.BeaconText) ? sgPrefab.BeaconText : null, options, factionOwner, false, () => GridsSpawned(grids, npcData, spawnCollection.SpawnGroup, prefab.SpawnGroupPrefab, factionOwner));
+					MyAPIGateway.PrefabManager.SpawnPrefab(grids, prefab.PrefabSubtypeId, npcData.StartCoords, (Vector3)spawnMatrix.Forward, (Vector3)spawnMatrix.Up, linearVelocity, angularVelocity, !string.IsNullOrWhiteSpace(sgPrefab.BeaconText) ? sgPrefab.BeaconText : null, options, factionOwner, false, () => MyAPIGateway.Utilities.InvokeOnGameThread(() => GridsSpawned(grids, npcData, spawnCollection.SpawnGroup, prefab.SpawnGroupPrefab, factionOwner)));
 					spawnCollection.SpawnedPrefabs++;
 
 				} catch (Exception exc) {
@@ -341,15 +346,33 @@ namespace ModularEncountersSystems.Spawning {
 
         static void GridsSpawned(List<IMyCubeGrid> grids, NpcData data, ImprovedSpawnGroup spawnGroup, MySpawnGroupDefinition.SpawnGroupPrefab prefab, long factionOwner)
         {
-            foreach(MyCubeGrid grid in grids)
+            // The running of this was delayed by 1 tick because otherwise gridgroups are not yet established for the newly spawned grids, and it is much more difficult to find the main grid.
+            //VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> PrefabSpawner Grids: " + string.Join(",", grids.Select(x => x.CustomName)));
+            foreach (MyCubeGrid grid in grids)
             {
-                var mainGrid = grid.GetBiggestGridInGroup();
-                if(mainGrid == null) throw new Exception("Main grid was null when trying to spawn prefab.");
+                var mainGrid = grid;
+                var connected = MyAPIGateway.GridGroups.GetGroup(grid, GridLinkTypeEnum.Mechanical);
 
-                if(mainGrid.Storage == null)
+                double num = 0.0;
+                foreach (MyCubeGrid g in connected)
+                {
+                    double volume = g.PositionComp.LocalAABB.Size.Volume;
+                    if (volume > num)
+                    {
+                        num = volume;
+                        mainGrid = g;
+                    }
+                }
+
+                //VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> PrefabSpawner Grid: " + grid.DisplayName + " mainGrid: " + mainGrid.DisplayName + " connected: " + string.Join(",", connected.Select(x => x.DisplayName)));
+
+                if (mainGrid == null)
+                    throw new Exception("Main grid was null when trying to spawn prefab.");
+
+                if (mainGrid.Storage == null)
                     mainGrid.Storage = new MyModStorageComponent();
 
-                if(!mainGrid.Storage.ContainsKey(StorageTools.NpcDataKey))
+                if (!mainGrid.Storage.ContainsKey(StorageTools.NpcDataKey))
                 {
                     mainGrid.Storage[StorageTools.NpcDataKey] = SerializationHelper.ConvertClassToString<NpcData>(data);
                 }
@@ -358,7 +381,6 @@ namespace ModularEncountersSystems.Spawning {
             // This should enable support for grid contracts and item-based contracts
             var grids2 = grids.Cast<MyCubeGrid>().ToList();
             MySpawnGroupDefinition.OnSpawnGroupGridsCreated?.Invoke(grids2, spawnGroup.SpawnGroup, prefab, factionOwner);
-
         }
 
 		//Tie in Spawn Costs

@@ -42,17 +42,17 @@ It's also important to note that all the tags below can also be used in the main
 
 Below are the tags you are able to use in your Autopilot Profiles. They are divided into several categories based on what they control.
 
-**[Behavior](#Behavior)**  
-**[Collision](#Collision)**  
-**[General](#General)**  
-**[Leading](#Leading)**  
-**[Offset](#Offset)**  
-**[Planet](#Planet)**  
-**[Rotation](#Rotation)**  
-**[Special](#Special)**  
-**[Speed](#Speed)**  
-**[Strafe](#Strafe)**  
-**[Thrust](#Thrust)**  
+**[Behavior](#behavior)**  
+**[Collision](#collision)**  
+**[General](#general)**  
+**[Leading](#leading)**  
+**[Offset](#offset)**  
+**[Planet](#planet)**  
+**[Rotation](#rotation)**  
+**[Special](#special)**  
+**[Speed](#speed)**  
+**[Strafe](#strafe)**  
+**[Thrust](#thrust)**  
 
 ***
 
@@ -175,7 +175,7 @@ This section contains tags used by NPCs running the `Escort` behavior while foll
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EscortSpeedMatchMaxDistance|
 |:----|:----|
 |Tag Format:|`[EscortSpeedMatchMaxDistance:Value]`|
-|Description:|This tag specifies the distance (in meters) from its escort waypoint at which the escort limits its speed to the parent's current speed (when the parent is slower than the escort's `IdealMaxSpeed`). Default is `150`.|
+|Description:|This tag specifies the distance (in meters) from its escort waypoint at which the escort starts slowing down toward the parent's current speed (when the parent is slower than the escort's `IdealMaxSpeed`). Default is `150`.|
 |Allowed Values:|Any Number Greater Than `0`|
 |Multiple Tag Allowed:|No|
 
@@ -183,7 +183,7 @@ This section contains tags used by NPCs running the `Escort` behavior while foll
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|EscortSpeedMatchMinDistance|
 |:----|:----|
 |Tag Format:|`[EscortSpeedMatchMinDistance:Value]`|
-|Description:|This tag is parsed but currently has no effect. Within `EscortSpeedMatchMaxDistance`, the escort's speed is always limited to the parent's current speed, regardless of this value. Default is `25`.|
+|Description:|This tag specifies the distance (in meters) from its escort waypoint at which the escort's speed is limited to the parent's current speed. Between this and `EscortSpeedMatchMaxDistance`, the speed limit scales from the parent's speed up to `IdealMaxSpeed`. Default is `25`.|
 |Allowed Values:|Any Number Equal or Greater Than `0`|
 |Multiple Tag Allowed:|No|
 
@@ -225,7 +225,7 @@ This section contains tags that control if NPC should lead a target with weapons
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|UseProjectileLeadPrediction|
 |:----|:----|
 |Tag Format:|`[UseProjectileLeadPrediction:Value]`|
-|Description:|This tag specifies if a ship should try to aim ahead of a moving target so projectiles have a better chance to hit.|
+|Description:|This tag specifies if a ship should try to aim ahead of a moving target so projectiles have a better chance to hit. Not used while the ship is escorting, so escorts stay in their slot.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
@@ -424,6 +424,14 @@ This section contains tags that control rotation of the NPC grid.
 |Tag Format:|`[MaxRotationMagnitude:Value]`|
 |Description:|This tag specifies the maximum magnitude (in radians) that each rotation axis is allowed to rotate at if `LimitRotationSpeed` is true.|
 |Allowed Values:|Any Number Greater Than `0`|
+|Multiple Tag Allowed:|No|
+
+<!--LimitPitchTurning-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|LimitPitchTurning|
+|:----|:----|
+|Tag Format:|`[LimitPitchTurning:Value]`|
+|Description:|This tag limits pitch (when the target/waypoint is behind the NPC) to prioritize turning with yaw instead of looping or flipping over. It works in gravity and in space, but has no effect when using the `FlyLevelWithGravity` or `LevelWithGravityWhenIdle` tags. Useful for rovers, hovercraft, aircraft and ships. Default value is `false`.|
+|Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
 
 <!--UseAircraftFlightModel-->

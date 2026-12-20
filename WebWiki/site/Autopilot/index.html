@@ -106,7 +106,7 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" >Manipulation</a>
     <ul>
-                <li class="toctree-l3"><a class="" href="../Block-Replacement">Block Replacement</a>
+                <li class="toctree-l3"><a class="" href="../Manipulation">Overview</a>
                 </li>
                 <li class="toctree-l3"><a class="" href="../Dereliction">Dereliction</a>
                 </li>
@@ -184,7 +184,15 @@
                 </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions (New)</a>
+                  <li class="toctree-l1"><a class="reference internal" >Missions & Contracts</a>
+    <ul>
+                <li class="toctree-l2"><a class="" href="../Mission-and-Contract">Overview</a>
+                </li>
+                <li class="toctree-l2"><a class="" href="../Mission-Profile">Mission Profile</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions</a>
                   </li>
                   <li class="toctree-l1"><a class="" href="../Zone-Profile">Zone</a>
                   </li>
@@ -277,17 +285,17 @@
 </code></pre>
 <p>It's also important to note that all the tags below can also be used in the main <code>Behavior</code> profile as well. However, you must be careful when doing so. If you add individual tags before defining an entire <code>AutopilotData</code> tag, all those changes will be overwritten by the Autopilot Profile provided. If provided after the <code>AutopilotData</code> tag, that should be safe - and can be an easy way to make minor adjustments without having to provide an entirely new autopilot profile!</p>
 <p>Below are the tags you are able to use in your Autopilot Profiles. They are divided into several categories based on what they control.</p>
-<p><strong><a href="#Behavior">Behavior</a></strong><br />
-<strong><a href="#Collision">Collision</a></strong><br />
-<strong><a href="#General">General</a></strong><br />
-<strong><a href="#Leading">Leading</a></strong><br />
-<strong><a href="#Offset">Offset</a></strong><br />
-<strong><a href="#Planet">Planet</a></strong><br />
-<strong><a href="#Rotation">Rotation</a></strong><br />
-<strong><a href="#Special">Special</a></strong><br />
-<strong><a href="#Speed">Speed</a></strong><br />
-<strong><a href="#Strafe">Strafe</a></strong><br />
-<strong><a href="#Thrust">Thrust</a></strong>  </p>
+<p><strong><a href="#behavior">Behavior</a></strong><br />
+<strong><a href="#collision">Collision</a></strong><br />
+<strong><a href="#general">General</a></strong><br />
+<strong><a href="#leading">Leading</a></strong><br />
+<strong><a href="#offset">Offset</a></strong><br />
+<strong><a href="#planet">Planet</a></strong><br />
+<strong><a href="#rotation">Rotation</a></strong><br />
+<strong><a href="#special">Special</a></strong><br />
+<strong><a href="#speed">Speed</a></strong><br />
+<strong><a href="#strafe">Strafe</a></strong><br />
+<strong><a href="#thrust">Thrust</a></strong>  </p>
 <hr />
 <h1 id="behavior">Behavior</h1>
 <p>This section contains tags that only work with specific behaviors.</p>
@@ -614,6 +622,89 @@
 </tr>
 </tbody>
 </table>
+<h1 id="escort">Escort</h1>
+<p>This section contains tags used by NPCs running the <code>Escort</code> behavior while following their parent.</p>
+<!--EscortUsesRelativeDampening-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">EscortUsesRelativeDampening</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[EscortUsesRelativeDampening:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag specifies if the escort should use its parent grid as its relative dampening target once it is within 250m of the parent. Default is <code>false</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>true</code><br><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--EscortSpeedMatchMaxDistance-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">EscortSpeedMatchMaxDistance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[EscortSpeedMatchMaxDistance:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag specifies the distance (in meters) from its escort waypoint at which the escort starts slowing down toward the parent's current speed (when the parent is slower than the escort's <code>IdealMaxSpeed</code>). Default is <code>150</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any Number Greater Than <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--EscortSpeedMatchMinDistance-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">EscortSpeedMatchMinDistance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[EscortSpeedMatchMinDistance:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag specifies the distance (in meters) from its escort waypoint at which the escort's speed is limited to the parent's current speed. Between this and <code>EscortSpeedMatchMaxDistance</code>, the speed limit scales from the parent's speed up to <code>IdealMaxSpeed</code>. Default is <code>25</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any Number Equal or Greater Than <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
 <h1 id="general">General</h1>
 <p>This section contains tags that don't quite fit in the other categories.  </p>
 <!--DisableInertiaDampeners-->
@@ -714,7 +805,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This tag specifies if a ship should try to aim ahead of a moving target so projectiles have a better chance to hit.</td>
+<td style="text-align: left;">This tag specifies if a ship should try to aim ahead of a moving target so projectiles have a better chance to hit. Not used while the ship is escorting, so escorts stay in their slot.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Values:</td>
@@ -1350,6 +1441,222 @@
 <tr>
 <td style="text-align: left;">Allowed Values:</td>
 <td style="text-align: left;">Any Number Greater Than <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--LimitPitchTurning-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">LimitPitchTurning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[LimitPitchTurning:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag limits pitch (when the target/waypoint is behind the NPC) to prioritize turning with yaw instead of looping or flipping over. It works in gravity and in space, but has no effect when using the <code>FlyLevelWithGravity</code> or <code>LevelWithGravityWhenIdle</code> tags. Useful for rovers, hovercraft, aircraft and ships. Default value is <code>false</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>true</code><br><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--UseAircraftFlightModel-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">UseAircraftFlightModel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[UseAircraftFlightModel:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag turns on a set of flight options intended for aircraft that steer with gyroscopes in gravity. When it is <code>true</code>, the tags <code>MaxAngleFromVelocity</code>, <code>RollIntoTurnsMultiplier</code>, <code>MaxBankAngle</code>, <code>ReturnToLevelMultiplier</code>, <code>ReturnToLevelSpeedCutOff</code> and <code>MaxRotationStep</code> are used. When it is <code>false</code>, those tags are ignored completely. Default value is <code>false</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>true</code><br><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--MaxAngleFromVelocity-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">MaxAngleFromVelocity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[MaxAngleFromVelocity:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag limits how far, in degrees, an NPC's nose can point away from its flight path, so it doesn't fly sideways. It is separate from <code>AngleAllowedForForwardThrust</code>, which only controls forward thrust. Try <code>25</code> for winged aircraft. Only used when <code>UseAircraftFlightModel</code> is <code>true</code>. Default value is <code>180</code> (no limit).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>0</code> to <code>180</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--MaxBankAngle-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">MaxBankAngle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[MaxBankAngle:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag sets the steepest bank angle, in degrees, that <code>RollIntoTurnsMultiplier</code> will ask for. Only used when <code>UseAircraftFlightModel</code> is <code>true</code>. Default value is <code>45</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>0</code> to <code>89</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--RollIntoTurnsMultiplier-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">RollIntoTurnsMultiplier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[RollIntoTurnsMultiplier:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag makes the NPC bank in turns like an airplane. This value is a multiplier that sets the amount of banking based on the degrees remaining in the turn, up to <code>MaxBankAngle</code>. The NPC levels out as it completes its turn. A negative value rolls the NPC the opposite direction. Has no effect outside gravity. Only used when <code>UseAircraftFlightModel</code> is <code>true</code>. Default value is <code>0</code> (off).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any Number</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--ReturnToLevelMultiplier-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">ReturnToLevelMultiplier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[ReturnToLevelMultiplier:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag makes the NPC roll back to level with gravity when the autopilot is not steering it toward a waypoint or target. This value is a multiplier on how fast it rolls back: higher values make the NPC level out faster, and <code>0</code> turns it off. An NPC banked 3 degrees or less is left alone and NPCs that are close to upside down are not rolled over. Only works when the NPC is moving at or above <code>ReturnToLevelSpeedCutOff</code>. Only used when <code>UseAircraftFlightModel</code> is <code>true</code>. Default value is <code>0</code> (off).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>0</code> to <code>1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--ReturnToLevelSpeedCutOff-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">ReturnToLevelSpeedCutOff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[ReturnToLevelSpeedCutOff:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag turns off <code>ReturnToLevelMultiplier</code> below the set speed (in meters per second) so parked or crashed NPCs don't try to rotate to level. Only used when <code>UseAircraftFlightModel</code> is <code>true</code>. Default value is <code>10</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any Number Greater or Equal to <code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--MaxRotationStep-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">MaxRotationStep</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[MaxRotationStep:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag makes NPCs turn more smoothly by changing their turn speed in small steps. Unlike <code>MaxRotationMagnitude</code>, which caps turn speed, this tag limits how fast the turn speed changes. Try <code>0.3</code>. Only used when <code>UseAircraftFlightModel</code> is <code>true</code>. Default value is <code>0</code> (off).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any Number Greater or Equal to <code>0</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Multiple Tag Allowed:</td>

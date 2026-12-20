@@ -106,7 +106,7 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" >Manipulation</a>
     <ul>
-                <li class="toctree-l3"><a class="" href="../Block-Replacement">Block Replacement</a>
+                <li class="toctree-l3"><a class="" href="../Manipulation">Overview</a>
                 </li>
                 <li class="toctree-l3"><a class="" href="../Dereliction">Dereliction</a>
                 </li>
@@ -184,7 +184,15 @@
                 </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions (New)</a>
+                  <li class="toctree-l1"><a class="reference internal" >Missions & Contracts</a>
+    <ul>
+                <li class="toctree-l2"><a class="" href="../Mission-and-Contract">Overview</a>
+                </li>
+                <li class="toctree-l2"><a class="" href="../Mission-Profile">Mission Profile</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions</a>
                   </li>
                   <li class="toctree-l1"><a class="" href="../Zone-Profile">Zone</a>
                   </li>
@@ -245,11 +253,11 @@
                 <h1 id="adminconfig_admindebugoptionsmd">AdminConfig_AdminDebugOptions.md</h1>
 <p>These commands can be used to force spawn random or specific spawn groups, enable debug mode, get data on loaded spawngroups / active players / active NPCs / etc, and much more. These are chat commands only, so there are no accompanying XML configs.</p>
 <p>Here is a list of command categories:</p>
-<p><a href="#BehaviorDebug"><strong>BehaviorDebug</strong></a><br />
-<a href="#Debug"><strong>Debug</strong></a><br />
-<a href="#Info"><strong>Info</strong></a><br />
-<a href="#Spawn"><strong>Spawn</strong></a><br />
-<a href="#SpawnDebug"><strong>SpawnDebug</strong></a>  </p>
+<p><a href="#behaviordebug"><strong>BehaviorDebug</strong></a><br />
+<a href="#debug"><strong>Debug</strong></a><br />
+<a href="#info"><strong>Info</strong></a><br />
+<a href="#spawn"><strong>Spawn</strong></a><br />
+<a href="#spawndebug"><strong>SpawnDebug</strong></a>  </p>
 <h1 id="behaviordebug">BehaviorDebug</h1>
 <table>
 <thead>
@@ -494,7 +502,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Value for <code>DurationValue</code>:</td>
-<td style="text-align: left;">Any Integer Greater Than 0</td>
+<td style="text-align: left;">Any Integer Greater Than 0 (minutes). Defaults to <code>30</code> if omitted.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Value for <code>MaxEncounterValue</code>:</td>
@@ -529,6 +537,50 @@
 <tr>
 <td style="text-align: left;">Allowed Value for <code>PlanetSize</code>:</td>
 <td style="text-align: left;">Any Number Greater Than 100</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Delete Grid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.DeleteGrid</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command removes the grid your camera is pointed at, up to 10km away.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Developer Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.DeveloperMode</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command turns Developer Mode on or off (this command toggles). While it is on, admins get a chat message whenever a behavior error is logged, and <code>/MES.IGLBD.Error</code> shows the error. It turns off again when the world is reloaded.</td>
 </tr>
 </tbody>
 </table>
@@ -602,6 +654,116 @@
 <thead>
 <tr>
 <th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Block Data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.GetBlockData</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command shows the SubtypeId and grid position of the block your camera is pointed at, up to 10km away.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Block Pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.GetBlockPairs</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command lists every block that has a small or large grid counterpart and saves the list to your clipboard as <code>[OldBlock:]</code> and <code>[NewBlock:]</code> pairs, ready to use in a Block Replacement profile.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Hide All Zones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command 1:</td>
+<td style="text-align: left;"><code>/MES.Debug.HideAllZones</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command hides all visible zones.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Hide Zone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command 1:</td>
+<td style="text-align: left;"><code>/MES.Debug.HideZone.Value</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command hides the specified zone. The zone can be specified by either the SubtypeID or the PublicName.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Linked Grids</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.LinkedGrids</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command lists the grids connected to the grid your camera is pointed at, for each type of connection (Electrical, Logical, Mechanical, NoContactDamage, Physical), and saves the list to your clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
 <th style="text-align: left;">Process Prefabs</th>
 </tr>
 </thead>
@@ -621,6 +783,36 @@
 <tr>
 <td style="text-align: left;">Allowed Value:</td>
 <td style="text-align: left;">Partial or Full string of a Mod's Name (eg: <code>Corruption</code>)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Reset Static Encounters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command 1:</td>
+<td style="text-align: left;"><code>/MES.Debug.ResetStaticEncounters</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command 2:</td>
+<td style="text-align: left;"><code>/MES.Debug.ResetStaticEncounters.Info</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command replaces every spawned Static Encounter with a fresh copy from the current SpawnGroup definitions, for example after a mod update changed its prefab, position or behavior. Command 1 removes the old grids of each encounter and spawns the new copy right away. Command 2 changes nothing: it lists which encounters would be reset or skipped (and why) and copies that report to the clipboard. When an old grid is removed using chat command 1, it is removed directly, so the Despawn settings and Despawn/Compromised triggers do not run. An encounter is skipped if any of its grids has player-owned blocks or a player seated in it, if a grid that is not part of the encounter is attached to it, or if another grid, a player or a player character is in its area or within 250m of its spawn point. Encounters that have not spawned yet are left alone. To reset a single encounter so it spawns again when a player comes in range, use <code>/MES.Debug.ResetThisStaticEncounters.SpawnGroupName</code>. Results are written to the SpawnRecord log.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value:</td>
+<td style="text-align: left;"><code>N/A</code></td>
 </tr>
 </tbody>
 </table>
@@ -676,6 +868,58 @@
 <thead>
 <tr>
 <th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Reset This Static Encounters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.ResetThisStaticEncounters.Value</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command lets a Static Encounter that has already spawned spawn again the next time a player comes in range. The grids it spawned before are not removed. To replace every spawned Static Encounter with a fresh copy, use <code>/MES.Debug.ResetStaticEncounters</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value:</td>
+<td style="text-align: left;">SpawnGroup SubtypeId of a Static Encounter</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Reset This Unique Spawn Group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.ResetThisUniqueSpawnGroup.Value</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command lets a single Unique Encounter that has already spawned spawn again. To reset all of them, use <code>/MES.Debug.ClearUniqueEncounters</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value:</td>
+<td style="text-align: left;">SpawnGroup SubtypeId of a Unique Encounter</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
 <th style="text-align: left;">Reset Zones</th>
 </tr>
 </thead>
@@ -698,6 +942,76 @@
 <thead>
 <tr>
 <th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Set Grid Ownership</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.SetGridOwnership.Value</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command gives the grid your camera is pointed at (up to 2km away), and the grids connected to it, to the specified faction, shared with the faction.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value:</td>
+<td style="text-align: left;">Any Faction Tag</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Show All Zones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Debug.ShowAllZones</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command makes all active zones visible. Zone visiblity is colored thus: Allowed Zone = Green, Restricted Zone = Red, Mixed (Allowed and Restricted) = Yellow, Neither = Blue.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Show Zone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command 1:</td>
+<td style="text-align: left;"><code>/MES.Debug.ShowZone.Value</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command shows the specified zone. The zone can be specified by either the SubtypeID or the PublicName. Zone visiblity is colored thus: Allowed Zone = Green, Restricted Zone = Red, Mixed (Allowed and Restricted) = Yellow, Neither = Blue.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
 <th style="text-align: left;">Unlock Admin Blocks</th>
 </tr>
 </thead>
@@ -708,7 +1022,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Chat Command:</td>
-<td style="text-align: left;"><code>/MES.Debug.UnlockAdminBlocks</code></td>
+<td style="text-align: left;"><code>/MES.Debug.UnlockAdminBlocks</code><br /><code>/MES.Debug.UnlockNpcBlocks</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
@@ -875,6 +1189,28 @@
 <thead>
 <tr>
 <th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Info.GetEvents</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command will get a list of events and save it to your clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
 <th style="text-align: left;">Get Grid Behavior</th>
 </tr>
 </thead>
@@ -963,6 +1299,50 @@
 <thead>
 <tr>
 <th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Item Prices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Info.GetItemPrices</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command lists the base value MES uses for each item when pricing store items, with the mod it comes from and whether it can be crafted in an assembler, and saves the list to your clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Location Matrix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Info.GetLocationMatrix</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command saves your current position to your clipboard as Zone profile tags: <code>[Coordinates:]</code> for a world position and, near a planet, <code>[PlanetaryZone:]</code>, <code>[PlanetName:]</code>, <code>[Direction:]</code> and <code>[HeightOffset:]</code> for a position relative to the planet.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
 <th style="text-align: left;">Get Logging</th>
 </tr>
 </thead>
@@ -1034,6 +1414,50 @@
 <tr>
 <td style="text-align: left;">Description:</td>
 <td style="text-align: left;">This chat command will get the current Threat Score near your position and save it to your clipboard. By default, a range of <code>5000</code> meters is checked. You can provide a custom distance by replacing the <code>Value</code> text in Chat Command 2</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Version</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Info.GetVersion</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command shows the version of MES that is running.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Get Zones</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Info.GetZones</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command will get a list of the current zones and save it to your clipboard.</td>
 </tr>
 </tbody>
 </table>
@@ -1113,6 +1537,28 @@
 <tr>
 <td style="text-align: left;">Description:</td>
 <td style="text-align: left;">This chat command allows you to spawn a Boss Encounter near your player character. This spawn will obey the rules you have set for encounters to appear in that area. Chat Command 1 will spawn a random group from whatever groups are available. Chat Command 2 allows you to specify the Spawn Group you want to spawn, just replace <code>Value</code> with the SubtypeId of the Spawn Group you want to spawn.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Spawn Static Encounter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Spawn.StaticEncounter.Value</code><br /><code>/MES.SSE.Value</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command spawns a Static Encounter at the location defined in its SpawnGroup, without waiting for a player to come within its trigger radius. Otherwise it goes through the same checks as a normal Static Encounter spawn. Replace <code>Value</code> with the SubtypeId of the Spawn Group. It only works for a Static Encounter that hasn't spawned yet.</td>
 </tr>
 </tbody>
 </table>

@@ -4,11 +4,12 @@ These commands can be used to force spawn random or specific spawn groups, enabl
 
 Here is a list of command categories:
 
-[**BehaviorDebug**](#BehaviorDebug)  
-[**Debug**](#Debug)  
-[**Info**](#Info)  
-[**Spawn**](#Spawn)  
-[**SpawnDebug**](#SpawnDebug)  
+[**BehaviorDebug**](#behaviordebug)  
+[**Create**](#create)  
+[**Debug**](#debug)  
+[**Info**](#info)  
+[**Spawn**](#spawn)  
+[**SpawnDebug**](#spawndebug)  
 
 # BehaviorDebug
 
@@ -19,6 +20,24 @@ Here is a list of command categories:
 |Description:|This chat command allows you to enable various forms of logging for Behavior Related events. This can help you troubleshoot issues.|
 |Allowed Value1:|`Action`<br />`AutoPilot`<br />`BehaviorMode`<br />`BehaviorSetup`<br />`BehaviorSpecific`<br />`Chat`<br />`Command`<br />`Condition`<br />`Collision`<br />`Dev`<br />`Error`<br />`GameLog` (enable this to write enabled events to game log)<br />`General`<br />`Owner`<br />`Settings`<br />`Spawn`<br />`Startup`<br />`TargetAcquisition`<br />`TargetEvaluation`<br />`Thrust`<br />`Trigger`<br />`Weapon`<br />`Target`|
 |Allowed Value2:|`true`<br />`false`|
+
+# Create
+
+|Setting:|Create Event Area|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Create.Event.Area.Name#Radius`|
+|Description:|This chat command saves a set of profiles for an Event around your current position to your clipboard, as a starting point to edit: Player Condition, Event Condition, Event, Event Action and Chat profiles, all named after `Name`. The Player Condition checks for players within `Radius` meters of your position. It also adds a GPS at your position for all players, named after the area and its radius.|
+|Allowed Value for `Name`:|Any Name Without `.` or `#`|
+|Allowed Value for `Radius`:|Any Integer Greater Than 0|
+
+|Setting:|Create Zone|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Create.Zone.Name#Radius`|
+|Description:|This chat command saves a Zone profile for your current position to your clipboard. The zone is named `Zone` followed by `Name`, with `Radius` in meters. Near a planet it also gets `[PlanetaryZone:]`, `[PlanetName:]`, `[Direction:]` and `[HeightOffset:]` so the zone stays at that spot on the planet. It also adds a GPS at your position for all players, named after the zone and its radius.|
+|Allowed Value for `Name`:|Any Name Without `.` or `#`|
+|Allowed Value for `Radius`:|Any Integer Greater Than 0|
 
 # Debug
 
@@ -89,6 +108,18 @@ Here is a list of command categories:
 |Allowed Value for `PlanetName`:|Any Planet Name|
 |Allowed Value for `PlanetSize`:|Any Number Greater Than 100|
 
+|Setting:|Delete Grid|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.DeleteGrid`|
+|Description:|This chat command removes the grid your camera is pointed at, up to 10km away.|
+
+|Setting:|Developer Mode|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.DeveloperMode`|
+|Description:|This chat command turns Developer Mode on or off (this command toggles). While it is on, admins get a chat message whenever a behavior error is logged, and `/MES.IGLBD.Error` shows the error. It turns off again when the world is reloaded.|
+
 |Setting:|Draw Paths|
 |:----|:----|
 |XML:|`N/A`|
@@ -107,6 +138,18 @@ Here is a list of command categories:
 |Chat Command 1:|`/MES.Debug.ForcePeacePhase`|
 |Description:|This chat command allows you to immediately enable Peace Phase in the current world (stops the current Combat Phase).|
 
+|Setting:|Get Block Data|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.GetBlockData`|
+|Description:|This chat command shows the SubtypeId and grid position of the block your camera is pointed at, up to 10km away.|
+
+|Setting:|Get Block Pairs|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.GetBlockPairs`|
+|Description:|This chat command lists every block that has a small or large grid counterpart and saves the list to your clipboard as `[OldBlock:]` and `[NewBlock:]` pairs, ready to use in a Block Replacement profile.|
+
 |Setting:|Hide All Zones|
 |:----|:----|
 |XML:|`N/A`|
@@ -118,6 +161,12 @@ Here is a list of command categories:
 |XML:|`N/A`|
 |Chat Command 1:|`/MES.Debug.HideZone.Value`|
 |Description:|This chat command hides the specified zone. The zone can be specified by either the SubtypeID or the PublicName.|
+
+|Setting:|Linked Grids|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.LinkedGrids`|
+|Description:|This chat command lists the grids connected to the grid your camera is pointed at, for each type of connection (Electrical, Logical, Mechanical, NoContactDamage, Physical), and saves the list to your clipboard.|
 
 |Setting:|Process Prefabs|
 |:----|:----|
@@ -147,11 +196,32 @@ Here is a list of command categories:
 |Description:|This chat command allows you to reset all players reputation with a specified faction.|
 |Allowed Value:|Any NPC Faction Tag|
 
+|Setting:|Reset This Static Encounters|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.ResetThisStaticEncounters.Value`|
+|Description:|This chat command lets a Static Encounter that has already spawned spawn again the next time a player comes in range. The grids it spawned before are not removed. To replace every spawned Static Encounter with a fresh copy, use `/MES.Debug.ResetStaticEncounters`.|
+|Allowed Value:|SpawnGroup SubtypeId of a Static Encounter|
+
+|Setting:|Reset This Unique Spawn Group|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.ResetThisUniqueSpawnGroup.Value`|
+|Description:|This chat command lets a single Unique Encounter that has already spawned spawn again. To reset all of them, use `/MES.Debug.ClearUniqueEncounters`.|
+|Allowed Value:|SpawnGroup SubtypeId of a Unique Encounter|
+
 |Setting:|Reset Zones|
 |:----|:----|
 |XML:|`N/A`|
 |Chat Command:|`/MES.Debug.ResetZones`|
 |Description:|This chat command allows you to reset all zones currently loaded in the game world and reload them using the profiles currently present in the mod loadout.|
+
+|Setting:|Set Grid Ownership|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Debug.SetGridOwnership.Value`|
+|Description:|This chat command gives the grid your camera is pointed at (up to 2km away), and the grids connected to it, to the specified faction, shared with the faction.|
+|Allowed Value:|Any Faction Tag|
 
 |Setting:|Show All Zones|
 |:----|:----|
@@ -168,7 +238,7 @@ Here is a list of command categories:
 |Setting:|Unlock Admin Blocks|
 |:----|:----|
 |XML:|`N/A`|
-|Chat Command:|`/MES.Debug.UnlockAdminBlocks`|
+|Chat Command:|`/MES.Debug.UnlockAdminBlocks`<br />`/MES.Debug.UnlockNpcBlocks`|
 |Description:|This chat command allows you to unlock all MES Special Blocks (eg: AI Control Module, Inhibitors, etc). This only allows the player that entered the command to use the blocks, and only for the duration of the session.|
 
 # Info
@@ -245,6 +315,18 @@ Here is a list of command categories:
 |Chat Command:|`/MES.Info.GetItemMassData`|
 |Description:|This chat command will gather a list of all Items in the game and how much they weigh.|
 
+|Setting:|Get Item Prices|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Info.GetItemPrices`|
+|Description:|This chat command lists the base value MES uses for each item when pricing store items, with the mod it comes from and whether it can be crafted in an assembler, and saves the list to your clipboard.|
+
+|Setting:|Get Location Matrix|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Info.GetLocationMatrix`|
+|Description:|This chat command saves your current position to your clipboard as Zone profile tags: `[Coordinates:]` for a world position and, near a planet, `[PlanetaryZone:]`, `[PlanetName:]`, `[Direction:]` and `[HeightOffset:]` for a position relative to the planet.|
+
 |Setting:|Get Logging|
 |:----|:----|
 |XML:|`N/A`|
@@ -265,6 +347,12 @@ Here is a list of command categories:
 |Chat Command 1:|`/MES.Info.GetThreatScore`<br />`/MES.GTS`|
 |Chat Command 2:|`/MES.Info.GetThreatScore.Value`<br />`/MES.GTS.Value`|
 |Description:|This chat command will get the current Threat Score near your position and save it to your clipboard. By default, a range of `5000` meters is checked. You can provide a custom distance by replacing the `Value` text in Chat Command 2|
+
+|Setting:|Get Version|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Info.GetVersion`|
+|Description:|This chat command shows the version of MES that is running.|
 
 |Setting:|Get Zones|
 |:----|:----|
@@ -294,6 +382,12 @@ Here is a list of command categories:
 |Chat Command 1:|`/MES.Spawn.BossEncounter`<br />`/MES.SBE`|
 |Chat Command 2:|`/MES.Spawn.BossEncounter.Value`<br />`/MES.SBE.Value`|
 |Description:|This chat command allows you to spawn a Boss Encounter near your player character. This spawn will obey the rules you have set for encounters to appear in that area. Chat Command 1 will spawn a random group from whatever groups are available. Chat Command 2 allows you to specify the Spawn Group you want to spawn, just replace `Value` with the SubtypeId of the Spawn Group you want to spawn.|
+
+|Setting:|Spawn Static Encounter|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Spawn.StaticEncounter.Value`<br />`/MES.SSE.Value`|
+|Description:|This chat command spawns a Static Encounter at the location defined in its SpawnGroup, without waiting for a player to come within its trigger radius. Otherwise it goes through the same checks as a normal Static Encounter spawn. Replace `Value` with the SubtypeId of the Spawn Group. It only works for a Static Encounter that hasn't spawned yet.|
 
 |Setting:|Spawn Planetary Cargo Ship|
 |:----|:----|

@@ -666,6 +666,13 @@ namespace ModularEncountersSystems.Spawning {
 
 					}
 
+					if (environment.NearestPlanet.AltitudeAtPosition(startPath) < Settings.PlanetaryCargoShips.MinPathAltitude || environment.NearestPlanet.AltitudeAtPosition(endPath) < Settings.PlanetaryCargoShips.MinPathAltitude) {
+
+						obstructed = true;
+						break;
+
+					}
+
 
 				}
 
@@ -945,7 +952,7 @@ namespace ModularEncountersSystems.Spawning {
 					var prefabOffset = collection.SelectPrefabOffet(prefab.Position, j);
 					var startPath = Vector3D.Transform(prefabOffset, path.SpawnMatrix);
 
-					obstructed = IsGridWithinMinDistance(path.StartCoords, Settings.DroneEncounters.MinDistanceFromOtherEntities, collection.SkipGridSpawnChecks) && IsVoxelIntersecting(voxelList, path.StartCoords + new Vector3D(-300, -300, -300), path.StartCoords + new Vector3D(300, 300, 300), -1, collection.SkipVoxelSpawnChecks);
+					obstructed = IsGridWithinMinDistance(path.StartCoords, Settings.DroneEncounters.MinDistanceFromOtherEntities, collection.SkipGridSpawnChecks) || IsVoxelIntersecting(voxelList, path.StartCoords, path.StartCoords, -1, collection.SkipVoxelSpawnChecks || environment.IsOnPlanet);
 
 					if (obstructed)
 						break;
@@ -1640,6 +1647,39 @@ namespace ModularEncountersSystems.Spawning {
 				var rollForward = resultMatrix.Forward;
 				var rollUp = Vector3D.Normalize(resultMatrix.Right * rotationValues.Z + upPos);
 				resultMatrix = MatrixD.CreateWorld(translation, rollForward, rollUp);
+
+			}
+
+			return resultMatrix;
+
+		}
+
+		public static MatrixD CalculateDerelictSpawnMatrixDegrees(MatrixD existingMatrix, Vector3D rotationDegrees) {
+
+			var resultMatrix = existingMatrix;
+
+			if (rotationDegrees.X != 0) {
+
+				var angle = MathHelper.ToRadians(rotationDegrees.X);
+				var pitchForward = resultMatrix.Forward * Math.Cos(angle) + resultMatrix.Up * Math.Sin(angle);
+				var pitchUp = resultMatrix.Up * Math.Cos(angle) + resultMatrix.Backward * Math.Sin(angle);
+				resultMatrix = MatrixD.CreateWorld(resultMatrix.Translation, pitchForward, pitchUp);
+
+			}
+
+			if (rotationDegrees.Y != 0) {
+
+				var angle = MathHelper.ToRadians(rotationDegrees.Y);
+				var yawForward = resultMatrix.Forward * Math.Cos(angle) + resultMatrix.Right * Math.Sin(angle);
+				resultMatrix = MatrixD.CreateWorld(resultMatrix.Translation, yawForward, resultMatrix.Up);
+
+			}
+
+			if (rotationDegrees.Z != 0) {
+
+				var angle = MathHelper.ToRadians(rotationDegrees.Z);
+				var rollUp = resultMatrix.Up * Math.Cos(angle) + resultMatrix.Right * Math.Sin(angle);
+				resultMatrix = MatrixD.CreateWorld(resultMatrix.Translation, resultMatrix.Forward, rollUp);
 
 			}
 

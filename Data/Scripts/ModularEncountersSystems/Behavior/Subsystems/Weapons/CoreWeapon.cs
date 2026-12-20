@@ -104,6 +104,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 
 							}
 
+							if (threatType == TargetingDef.Threat.Characters && _behavior.AutoPilot.Targeting.Target.GetEntityType() == EntityType.Bot)
+                            {
+								BehaviorLogger.Write(" - Homing Threat Is Matched To Bot", BehaviorDebugEnum.Weapon);
+								threatMatch = true;
+								break;
+							}
+
 							if (threatType == TargetingDef.Threat.Grids && _behavior.AutoPilot.Targeting.Target.GetEntityType() == EntityType.Grid) {
 
 								BehaviorLogger.Write(" - Homing Threat Is Matched To Grid", BehaviorDebugEnum.Weapon);
@@ -292,7 +299,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 					_requiresPhysicalAmmo = _currentAmmoMagazine.SubtypeName != "Energy";
 					_beamAmmo = ammoDef.Beams.Enable;
 					_homingAmmo = ammoDef.Trajectory.Guidance == AmmoDef.TrajectoryDef.GuidanceType.Smart || ammoDef.Trajectory.Guidance == AmmoDef.TrajectoryDef.GuidanceType.TravelTo;
-					_flareAmmo = ammoDef.AreaEffect.AreaEffect == AmmoDef.AreaDamageDef.AreaEffectType.AntiSmart;
+					_flareAmmo = ammoDef.Ewar.Enable && (ammoDef.Ewar.Type == AmmoDef.EwarDef.EwarType.AntiSmart || ammoDef.Ewar.Type == AmmoDef.EwarDef.EwarType.AntiSmartv2);
 					_ammoMaxTrajectory = ammoDef.Trajectory.MaxTrajectory;
 					_ammoMaxVelocity = _beamAmmo ? -1 : ammoDef.Trajectory.DesiredSpeed;
 					_ammoInitialVelocity = _beamAmmo ? -1 : ammoDef.Trajectory.DesiredSpeed;

@@ -18,8 +18,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using VRage;
 using VRage.Game.Entity;
 using VRage.Game.ModAPI;
+using VRage.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.World {
@@ -47,6 +49,7 @@ namespace ModularEncountersSystems.World {
 		CustomThrustDataUsed = 1 << 16,
 		SetMatrixPostSpawn = 1 << 17,
 		WeaponRandomizationAggression = 1 << 18,
+        ReplenishTanks = 1 << 19,
 
 	}
 
@@ -85,11 +88,13 @@ namespace ModularEncountersSystems.World {
 		[ProtoMember(30)] public bool UseEnergyDisable;
 		[ProtoMember(31)] public bool OwnershipValidation;
 		[ProtoMember(32)] public bool NoRC;
+		[ProtoMember(33)] public bool ReplenishTanks;
 
 		public NewNpcAttributes() {
 
 			DigAirTightVoxels = false;
 			ReplenishSystems = false;
+            ReplenishTanks = false;
 			IgnoreCleanup = false;
 			ForceStatic = false;
 			IsCargoShip = false;
@@ -132,6 +137,9 @@ namespace ModularEncountersSystems.World {
 
 			if (ReplenishSystems)
 				sb.Append("ReplenishSystems").Append(", ");
+
+			if (ReplenishTanks)
+				sb.Append("ReplenishTanks").Append(", ");
 
 			if (IgnoreCleanup)
 				sb.Append("IgnoreCleanup").Append(", ");
@@ -228,6 +236,9 @@ namespace ModularEncountersSystems.World {
 
 			if (flags.HasFlag(NpcAttributes.ReplenishSystems))
 				ReplenishSystems = true;
+
+			if (flags.HasFlag(NpcAttributes.ReplenishTanks))
+				ReplenishTanks = true;
 
 			if (flags.HasFlag(NpcAttributes.IgnoreCleanup))
 				IgnoreCleanup = true;
@@ -336,8 +347,9 @@ namespace ModularEncountersSystems.World {
 		[ProtoMember(17)]
 		public bool ThirdAttributesCheck;
 
-		[ProtoMember(18)]
-		public int DespawnAttempts;
+		//No longer used, despawn attempts are now tracked per grid in GridEntity
+		//[ProtoMember(18)]
+		//public int DespawnAttempts;
 
 		[ProtoMember(19)]
 		public double PrefabSpeed;
@@ -429,9 +441,19 @@ namespace ModularEncountersSystems.World {
 
 		[ProtoMember(48)]
         private List<KeyValuePair<string, Vector3D>> CustomVector3DsSerializeable;
-		public Dictionary<string, Vector3D> CustomVector3Ds;
+
+		[ProtoMember(49)]
+		public long ParentId;
+
+		[ProtoMember(50)]
+        public List<BotEntity> Bots;
+
+		[ProtoMember(51)]
+        public List<long> VoxelMapIds;
 
         //Non-Serialized Data
+        [ProtoIgnore]
+		public Dictionary<string, Vector3D> CustomVector3Ds;
 
         [ProtoIgnore]
 		public ImprovedSpawnGroup SpawnGroup {
@@ -512,9 +534,6 @@ namespace ModularEncountersSystems.World {
 		public GridEntity Grid;
 
 		[ProtoIgnore]
-		public List<Action<IMyCubeGrid, string>> DespawnActions;
-
-		[ProtoIgnore]
 		public bool CargoShipDriftCheck;
 
 		[ProtoIgnore]
@@ -525,9 +544,6 @@ namespace ModularEncountersSystems.World {
 
 		[ProtoIgnore]
 		public IMyRemoteControl PrimaryRemoteControl;
-
-		[ProtoMember(49)]
-		public long ParentId;
 
 		public NpcData() {
 
@@ -594,7 +610,6 @@ namespace ModularEncountersSystems.World {
 			FirstAttributesCheck = false;
 			SecondAttributesCheck = false;
 			ThirdAttributesCheck = false;
-			DespawnAttempts = 0;
 			PrimaryRemoteControlId = 0;
 			Forward = Vector3D.Forward;
 			Up = Vector3D.Up;
@@ -611,6 +626,8 @@ namespace ModularEncountersSystems.World {
 			CustomVariablesName = "";
 			CustomStrings = new Dictionary<string, string>();
 			CustomCountersVariables = new Dictionary<string, int>();
+			Bots = new List<BotEntity>();
+			VoxelMapIds = new List<long>();
 			CustomVector3Ds = new Dictionary<string, Vector3D>();
 			CustomVector3DsSerializeable = new List<KeyValuePair<string, Vector3D>>();
 
@@ -637,6 +654,9 @@ namespace ModularEncountersSystems.World {
 
 			if (spawnGroup.ReplenishSystems)
 				Attributes.ReplenishSystems = true;
+
+			if (spawnGroup.ReplenishTanks)
+				Attributes.ReplenishTanks = true;
 
 			if (spawnGroup.IgnoreCleanupRules)
 				Attributes.IgnoreCleanup = true;
@@ -761,6 +781,13 @@ namespace ModularEncountersSystems.World {
 
 				InventoryHelper.ReplenishGridSystems(Grid.CubeGrid, SpawnGroup);
 				AppliedAttributes.ReplenishSystems = true;
+
+			}
+
+			//ReplenishTanks
+			if (AttributeCheck(Attributes.ReplenishTanks, AppliedAttributes.ReplenishTanks)) {
+
+				AppliedAttributes.ReplenishTanks = true;
 
 			}
 
@@ -1153,17 +1180,16 @@ namespace ModularEncountersSystems.World {
 
 		}
 
-		public void Update() {
-
-			if (Grid != null && MyAPIGateway.Session != null && Grid.ActiveEntity() && Grid.Npc == this) {
-
+		public void Update()
+        {
+			if (Grid != null && MyAPIGateway.Session != null && Grid.ActiveEntity() && Grid.Npc == this)
+            {
                 CustomVector3DsSerializeable = CustomVector3Ds.ToList();
 
 				LastChangeToData = MyAPIGateway.Session.GameDateTime;
+                //VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> NpcData Serialization Bot Count '" +  Grid?.Npc?.Grid?.GridName + "': " + Bots.Count);
 				SerializationHelper.SaveDataToEntity<NpcData>(Grid?.CubeGrid, this, StorageTools.NpcDataKey);
-
 			}
-
 		}
 
         public void Deserialized()
@@ -1173,12 +1199,69 @@ namespace ModularEncountersSystems.World {
             {
                 CustomVector3Ds[entry.Key] = entry.Value;
             }
+
+            //VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> NpcData Deserialization Bot Count '" +  Grid?.Npc?.Grid?.GridName + "': " + Bots.Count);
+            foreach (var bot in Bots)
+                MyAPIGateway.Utilities.InvokeOnGameThread(() => bot.RefreshBotEntity(this));
         }
 
         public string GetGPS(string name, Vector3D vector)
         {
             var gps = "GPS:" + name + ":" + vector.X + ":" + vector.Y + ":" + vector.Z + ":#FF82F175:";
             return gps;
+        }
+
+        public void RemoveBots(List<string> tags = null)
+        {
+            for (int i = Bots.Count - 1; i >= 0; i--)
+            {
+                if (tags != null && tags.Count > 0)
+                {
+                    foreach (var tag in tags)
+                    {
+                        if (Bots[i].Tags.Contains(tag))
+                        {
+                            Bots[i].EjectFromSeat();
+                            Bots[i].Bot.Close();
+                            Bots.RemoveAtFast(i);
+                            break;
+                        }
+                    }
+                }
+                else
+                {
+                    Bots[i].EjectFromSeat();
+                    Bots[i].Bot.Close();
+                    Bots.RemoveAtFast(i);
+                }
+            }
+
+            BotManager.RefreshAllBots();
+        }
+
+        public void EjectBots(List<string> tags = null)
+        {
+            foreach (var bot in Bots)
+            {
+                if (tags != null && tags.Count > 0)
+                {
+                    foreach (var tag in tags)
+                    {
+                        if (bot.Tags.Contains(tag) && !bot.IsBotStandingCharacter())
+                        {
+                            bot.EjectFromSeat();
+                            continue;
+                        }
+                    }
+                }
+                else
+                {
+                    if (!bot.IsBotStandingCharacter())
+                    {
+                        bot.EjectFromSeat();
+                    }
+                }
+            }
         }
 
 		public override string ToString() {
@@ -1212,7 +1295,7 @@ namespace ModularEncountersSystems.World {
 			sb.Append(" - SpawnTime:           ").Append(SpawnTime != null ? SpawnTime.ToString() : "N/A").AppendLine();
 			sb.Append(" - LastChangeToData:    ").Append(LastChangeToData != null ? LastChangeToData.ToString() : "N/A").AppendLine();
 			sb.Append(" - InitialFaction:      ").Append(!string.IsNullOrWhiteSpace(InitialFaction) ? InitialFaction : "N/A").AppendLine();
-			sb.Append(" - DespawnAttempts:     ").Append(DespawnAttempts.ToString()).AppendLine();
+			foreach (var grid in Grid.LinkedGrids) sb.Append(" - DespawnAttempts:     ").Append(grid.CubeGrid?.CustomName + " (").Append(grid.DespawnAttempts + ")").AppendLine();
 			sb.Append(" - PrefabSpeed:         ").Append(PrefabSpeed.ToString()).AppendLine();
 			sb.Append(" - DespawnSource:       ").Append(!string.IsNullOrWhiteSpace(DespawnSource) ? DespawnSource : "N/A").AppendLine();
 			sb.Append(" - SpawnedByMES:        ").Append(SpawnedByMES.ToString()).AppendLine();
@@ -1221,14 +1304,36 @@ namespace ModularEncountersSystems.World {
 			sb.Append(" - OriginalName:        ").Append(FriendlyName).AppendLine();
 			sb.Append(" - Score (WIP):         ").Append(Score).AppendLine();
 			sb.Append(" - EventInstanceId:     ").Append(EventInstanceId).AppendLine();
-            sb.Append(" - CustomVariablesName: ").Append(CustomVariablesName).AppendLine();
 
-            foreach (var item in CustomStrings) sb.Append(" - CustomString: " + item.Key + " (").Append(item.Value + ")").AppendLine();
-            foreach (var item in CustomCountersVariables) sb.Append(" - CustomCountersVariable: " + item.Key + " (").Append(item.Value + ")").AppendLine();
-            foreach (var item in CustomVector3Ds) sb.Append(" - CustomVector3Ds: " + item.Key + " (").Append(item.Value + ")").AppendLine();
+            List<string> voxelMaps = new List<string>();
+            if (VoxelMapIds != null)
+                foreach (var id in VoxelMapIds)
+                {
+                    IMyEntity vm = null;
+                    if (MyAPIGateway.Entities.TryGetEntityById(id, out vm) && vm as IMyVoxelMap != null)
+                        voxelMaps.Add((vm as IMyVoxelMap).StorageName);
+                }
+			sb.Append(" - VoxelMaps:           ").Append(string.Join(", ", voxelMaps)).AppendLine();
+
+            sb.AppendLine();
+            sb.Append(" - Bots:                ").Append(Bots.Count).AppendLine();
+            foreach (var bot in Bots) bot.GetBotInfo(sb);
+
+            sb.AppendLine();
+            sb.Append(" - CustomVariables").AppendLine();
+
+            sb.Append("    - CustomVariablesName: ").Append(CustomVariablesName).AppendLine();
+
+            sb.Append("    - CustomStrings: ").Append(CustomStrings.Count).AppendLine();
+            foreach (var item in CustomStrings) sb.Append($"       - {item.Key}: {item.Value}").AppendLine();
+
+            sb.Append("    - CustomCountersVariables: ").Append(CustomCountersVariables.Count).AppendLine();
+            foreach (var item in CustomCountersVariables) sb.Append($"       - {item.Key}: {item.Value}").AppendLine();
+
+            sb.Append("    - CustomVector3Ds: ").Append(CustomVector3Ds.Count).AppendLine();
+            foreach (var item in CustomVector3Ds) sb.Append($"       - {item.Key}: {item.Value}").AppendLine();
 
 			return sb.ToString();
-
 		}
 
 	}

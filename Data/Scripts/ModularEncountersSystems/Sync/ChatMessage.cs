@@ -24,6 +24,7 @@ using VRage.Game.ModAPI;
 using VRage.ModAPI;
 using VRage.ObjectBuilders;
 using VRageMath;
+using ModularEncountersSystems.Missions;
 
 namespace ModularEncountersSystems.Sync {
 
@@ -357,6 +358,46 @@ namespace ModularEncountersSystems.Sync {
 			if (array[2] == "PrefabStation") {
 
 				PrefabSpawner.PrefabStationSpawnDebug(this);
+				return true;
+
+			}
+
+			if (array[2] == "StaticEncounter") {
+
+				if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3])) {
+
+					SpawnLogger.Write("Missing Static Encounter SpawnGroup Name", SpawnerDebugEnum.Settings);
+					ReturnMessage = "Missing Static Encounter SpawnGroup Name";
+					return false;
+
+				}
+
+				StaticEncounter pending = null;
+
+				foreach (var encounter in NpcManager.StaticEncounters) {
+
+					if (encounter != null && encounter.IsValid && encounter.SpawnType == SpawningType.StaticEncounter && encounter.SpawnGroupName == array[3]) {
+
+						pending = encounter;
+						break;
+
+					}
+
+				}
+
+				if (pending == null) {
+
+					SpawnLogger.Write("Static Encounter Not Found Or Already Spawned: " + array[3], SpawnerDebugEnum.Settings);
+					ReturnMessage = "Static Encounter Not Found Or Already Spawned: " + array[3];
+					return false;
+
+				}
+
+				bool update = false;
+				pending.ProcessEncounter(ref update, true, pending.TriggerCoords);
+				NpcManager.UpdateStaticEncounters();
+				SpawnLogger.Write("Chat Command Spawn Request Sent", SpawnerDebugEnum.Settings);
+				ReturnMessage = "Chat Command Spawn Request Sent";
 				return true;
 
 			}
@@ -1231,7 +1272,7 @@ namespace ModularEncountersSystems.Sync {
 
 				MyVisualScriptLogicProvider.ShowNotification("Offset Position To Reference Block Saved To Clipboard", 5000, "White", chatData.PlayerId);
 				VRage.Utils.MyClipboardHelper.SetClipboard(offsetString);
-			
+
 			}
 			*/
 
@@ -1379,7 +1420,6 @@ namespace ModularEncountersSystems.Sync {
 
 			}
 
-
 			//GetEvents
 			if (array[2] == "GetEvents")
 			{
@@ -1389,10 +1429,35 @@ namespace ModularEncountersSystems.Sync {
 
 			}
 
+			//GetActiveBots
+			if (array[2] == "GetActiveBots")
+            {
+                BotManager.RefreshAllBots();
+				ClipboardPayload = BotManager.GetActiveBots();
+				Mode = ChatMsgMode.ReturnMessage;
+				ReturnMessage = "Active Bot Data Sent To Clipboard.";
+				return true;
+			}
 
+			//GetActiveBots
+			if (array[2] == "GetActiveContracts")
+            {
+				ClipboardPayload = InGameContractManager.GetActiveContracts();
+				Mode = ChatMsgMode.ReturnMessage;
+				ReturnMessage = "Active Contract Data Sent To Clipboard.";
+				return true;
+			}
+
+			//GetStaticEncounters
+			if (array[2] == "GetStaticEncounters")
+            {
+				ClipboardPayload = NpcManager.GetStaticEncounters();
+				Mode = ChatMsgMode.ReturnMessage;
+				ReturnMessage = "Static Encounter Data Sent To Clipboard.";
+				return true;
+			}
 
 			return false;
-
 		}
 
 		public bool ProcessCommand() {
@@ -1461,7 +1526,7 @@ namespace ModularEncountersSystems.Sync {
 			//GetEligibleSpawnsAtPosition
 			if (array[2] == "Zone")
 			{
-				if (array.Length < 3)
+				if (array.Length < 4)
 				{
 					ReturnMessage = "Missing Type";
 					return false;
@@ -1469,7 +1534,7 @@ namespace ModularEncountersSystems.Sync {
 				}
 
 				Mode = ChatMsgMode.ReturnMessage;
-				ReturnMessage = "Eligible Spawns Sent To Clipboard.";
+				ReturnMessage = "Zone Template Sent To Clipboard.";
 				ClipboardPayload = CreateMaker.CreateZone(this, array[3]);
 				return true;
 			}
@@ -1479,7 +1544,7 @@ namespace ModularEncountersSystems.Sync {
 			//GetEligibleSpawnsAtPosition
 			if (array[2] == "Event")
 			{
-				if (array.Length < 4)
+				if (array.Length < 5)
 				{
 					ReturnMessage = "Missing Type";
 					return false;
@@ -1490,7 +1555,7 @@ namespace ModularEncountersSystems.Sync {
 				{
 
 					Mode = ChatMsgMode.ReturnMessage;
-					ReturnMessage = "Eligible Spawns Sent To Clipboard.";
+					ReturnMessage = "Event Template Sent To Clipboard.";
 					ClipboardPayload = CreateMaker.CreateEventArea(this,array[4]);
 					return true;
 

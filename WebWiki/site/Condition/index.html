@@ -106,7 +106,7 @@
                 </li>
                 <li class="toctree-l2"><a class="reference internal" >Manipulation</a>
     <ul>
-                <li class="toctree-l3"><a class="" href="../Block-Replacement">Block Replacement</a>
+                <li class="toctree-l3"><a class="" href="../Manipulation">Overview</a>
                 </li>
                 <li class="toctree-l3"><a class="" href="../Dereliction">Dereliction</a>
                 </li>
@@ -184,7 +184,15 @@
                 </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions (New)</a>
+                  <li class="toctree-l1"><a class="reference internal" >Missions & Contracts</a>
+    <ul>
+                <li class="toctree-l2"><a class="" href="../Mission-and-Contract">Overview</a>
+                </li>
+                <li class="toctree-l2"><a class="" href="../Mission-Profile">Mission Profile</a>
+                </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions</a>
                   </li>
                   <li class="toctree-l1"><a class="" href="../Zone-Profile">Zone</a>
                   </li>
@@ -1615,6 +1623,87 @@
 <tr>
 <td style="text-align: left;">Multiple Tag Allowed:</td>
 <td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--MatchTerrainType-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">MatchTerrainType</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[MatchTerrainType:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Specifies if the terrain type under the NPC should be checked against <code>TerrainTypeWhitelistNames</code> and <code>TerrainTypeBlacklistNames</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;"><code>true</code><br /><code>false</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--TerrainTypeWhitelistNames-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">TerrainTypeWhitelistNames</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[TerrainTypeWhitelistNames:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">The terrain type must be one of these if <code>MatchTerrainType</code> is <code>true</code>. Ignored when there is no terrain (eg: in space).</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any voxel material type name (eg: <code>Snow</code>, <code>Grass</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+</tbody>
+</table>
+<!--TerrainTypeBlacklistNames-->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">TerrainTypeBlacklistNames</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[TerrainTypeBlacklistNames:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">The terrain type must not be one of these if <code>MatchTerrainType</code> is <code>true</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any voxel material type name (eg: <code>Snow</code>, <code>Grass</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">Yes</td>
 </tr>
 </tbody>
 </table>

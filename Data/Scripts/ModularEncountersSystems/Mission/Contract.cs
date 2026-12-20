@@ -14,6 +14,7 @@ using Sandbox.ModAPI.Contracts;
 using VRage.Game;
 using ModularEncountersSystems.Entities;
 using ProtoBuf;
+using System.Linq;
 
 namespace ModularEncountersSystems.Missions
 {
@@ -42,8 +43,17 @@ namespace ModularEncountersSystems.Missions
         [ProtoMember(8)]
         public string MissionProfileSubtypeId;
 
+        [ProtoMember(9)]
+        public long PlayerId;
 
-        public ActiveContract(long ContractId, long BlockId, int Reward, int ReputationReward, int FailReputationPrice, string FactionTag, string ActivateBooleanNameOnSucces, string profileSubtypeId)
+
+        // Seems to be needed for existing contracts.
+        public ActiveContract()
+        {
+
+        }
+
+        public ActiveContract(long ContractId, long BlockId, int Reward, int ReputationReward, int FailReputationPrice, string FactionTag, string ActivateBooleanNameOnSucces, string profileSubtypeId, long playerId)
         {
             this.ContractId = ContractId;
             this.BlockId = BlockId;
@@ -54,6 +64,7 @@ namespace ModularEncountersSystems.Missions
             this.FactionTag = FactionTag;
             this.ActivateBooleanNameOnSucces = ActivateBooleanNameOnSucces;
             this.MissionProfileSubtypeId = profileSubtypeId;
+            this.PlayerId = playerId;
         }
     }
 
@@ -71,8 +82,6 @@ namespace ModularEncountersSystems.Missions
                 return false;
             }
 
-            Vector3D position = SourceBlock.GetPosition();
-
             var Players = new List<PlayerEntity>();
 
             var LeadPlayer = PlayerManager.GetPlayerWithIdentityId(playerIdentityId);
@@ -82,15 +91,20 @@ namespace ModularEncountersSystems.Missions
 
             if (!MissionReference.Profile.SoloMission && acceptingPlayerFaction != null)
             {
+                Vector3D position;
+                position = LeadPlayer.GetCharacterPosition();
 
-                List<long> localPlayerIdList;
-                PlayerManager.PlayersNearby(position, 400, out localPlayerIdList);
+                List<PlayerEntity> localPlayerList;
+                if (MissionReference.Profile.SharedMissionPlayerRange != -1)
+                    PlayerManager.GetPlayersWithinDistance(position, MissionReference.Profile.SharedMissionPlayerRange, out localPlayerList);
+                else
+                    localPlayerList = PlayerManager.Players.ToList();
 
+                List<long> localPlayerIdList = localPlayerList.Select(x => x.Player.IdentityId).ToList();
                 foreach (var playerId in localPlayerIdList)
                 {
                     if (playerId == playerIdentityId)
                         continue;
-
 
                     var localFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(playerId);
 
@@ -103,7 +117,6 @@ namespace ModularEncountersSystems.Missions
 
                         if (!MissionReference.RunPlayerCondition(playerId, false))
                         {
-
                             MyVisualScriptLogicProvider.SendChatMessageColored($"{player?.Name() ?? "Someone in your faction"} does not meet the requirements for this contract", Color.Olive, "Contracts", playerIdentityId);
                             return false;
                         }
@@ -113,28 +126,31 @@ namespace ModularEncountersSystems.Missions
                 }
             }
 
-
             LeadPlayer.ProgressionData.Tags.Add($"LeadPlayer@{ContractId}");
 
             foreach (var player in Players)
             {
                 player.ProgressionData.Tags.Add($"@{ContractId}");
+                if (player != LeadPlayer)
+                    MyVisualScriptLogicProvider.ShowNotification($"You have joined {LeadPlayer.Player.DisplayName}'s contract '{MissionReference.Title}'.", 20000, "White", player.Player.IdentityId);
             }
 
             // Remove all other contracts with this type contract blocks
             if (this.MissionReference.Profile.Exclusive)
-            {
                 InGameContractManager.PurgeContractsWithMissionSubtypeId(MissionReference.ProfileSubtypeId, ContractId);
-            }
 
             var FactionTag = MissionReference.Faction.Tag;
 
-
-            var _activeContract = new ActiveContract(ContractId,
-                SourceBlock.Entity.EntityId, MissionReference.Reward,
-                MissionReference.ReputationReward, MissionReference.FailReputationPrice,
-                FactionTag, MissionReference.Profile.ActivateBooleanNameOnSucces,
-                MissionReference.ProfileSubtypeId);
+            var _activeContract = new ActiveContract(
+                ContractId,
+                SourceBlock?.Entity?.EntityId ?? 0,
+                MissionReference.Reward,
+                MissionReference.ReputationReward,
+                MissionReference.FailReputationPrice,
+                FactionTag,
+                MissionReference.Profile.ActivateBooleanNameOnSucces,
+                MissionReference.ProfileSubtypeId,
+                playerIdentityId);
 
             InGameContractManager.ActiveContracts.Add(_activeContract);
             MissionReference.Start();

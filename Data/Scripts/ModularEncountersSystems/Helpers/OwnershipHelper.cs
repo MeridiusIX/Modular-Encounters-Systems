@@ -236,7 +236,10 @@ namespace ModularEncountersSystems.Helpers {
 
 				}
 
-				var repScore = MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(identity, myFaction.FactionId);
+				var theirFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(identity);
+				var repScore = (FactionHelper.IsIdentityNPC(myIdentity) && FactionHelper.IsIdentityNPC(identity) && theirFaction != null)
+					? MyAPIGateway.Session.Factions.GetReputationBetweenFactions(myFaction.FactionId, theirFaction.FactionId)
+					: MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(identity, myFaction.FactionId);
 
 				if(repScore < -500 && result.HasFlag(TargetRelationEnum.Enemy) == false) {
 
@@ -245,14 +248,14 @@ namespace ModularEncountersSystems.Helpers {
 
 				}
 
-				if(repScore >= -500 && repScore <= 500 && result.HasFlag(TargetRelationEnum.Neutral) == false) {
+				if(repScore >= -500 && repScore < 500 && result.HasFlag(TargetRelationEnum.Neutral) == false) {
 
 					result |= TargetRelationEnum.Neutral;
 					continue;
 
 				}
 
-				if(repScore > 500 && result.HasFlag(TargetRelationEnum.Friend) == false) {
+				if(repScore >= 500 && result.HasFlag(TargetRelationEnum.Friend) == false) {
 
 					result |= TargetRelationEnum.Friend;
 					continue;

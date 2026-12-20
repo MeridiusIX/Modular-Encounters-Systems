@@ -84,7 +84,7 @@ namespace ModularEncountersSystems.Entities {
 			}
 
 			return -1000000;
-		
+
 		}
 
 		public static List<GridEntity> GetAttachedGrids(IMyCubeGrid cubeGrid) {
@@ -150,7 +150,7 @@ namespace ModularEncountersSystems.Entities {
 
 			}
 
-			if (parent.LinkedGrids.Count == 0)
+			if (!parent.LinkedGrids.Contains(parent))
 				parent.LinkedGrids.Add(parent);
 
 			//SpawnLogger.Write("Second Loop", SpawnerDebugEnum.Dev, true);
@@ -162,7 +162,7 @@ namespace ModularEncountersSystems.Entities {
 				if (grid == null || grid == parent)
 					continue;
 
-				grid.LinkedGrids = parent.LinkedGrids;
+				grid.LinkedGrids = new List<GridEntity>(parent.LinkedGrids);
 				grid.RefreshLinkedGrids = false;
 
 			}
@@ -218,7 +218,7 @@ namespace ModularEncountersSystems.Entities {
 
 			for (int i = gridList.Count - 1; i >= 0; i--) {
 
-				var grid = GridManager.GetSafeGridFromIndex(i);
+				var grid = GridManager.GetSafeGridFromIndex(i, gridList);
 
 				if(grid != null)
 					result |= GetGridOwnerships(grid, overrideCheck);
@@ -248,7 +248,7 @@ namespace ModularEncountersSystems.Entities {
 					result |= GridOwnershipEnum.PlayerMajority;
 				else
 					result |= GridOwnershipEnum.NpcMajority;
-			
+
 			}
 
 			foreach (var owner in grid.CubeGrid.SmallOwners) {
@@ -295,20 +295,26 @@ namespace ModularEncountersSystems.Entities {
 
 		public static RelationTypeEnum GetRelationBetweenIdentities(long ownerA, long ownerB) {
 
+			if (ownerA == 0 || ownerB == 0)
+				return RelationTypeEnum.None;
+
 			var factionA = MyAPIGateway.Session.Factions.TryGetPlayerFaction(ownerA);
 			var factionB = MyAPIGateway.Session.Factions.TryGetPlayerFaction(ownerB);
 
 			if (factionA != null && factionA == factionB)
 				return RelationTypeEnum.Faction;
 
-			if (FactionHelper.IsIdentityNPC(ownerA)) {
+			var isNpcA = FactionHelper.IsIdentityNPC(ownerA);
+			var isNpcB = FactionHelper.IsIdentityNPC(ownerB);
+
+			if (isNpcA && !isNpcB) {
 
 				if (factionA != null)
 					return GetRelationFromReputation(MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(ownerB, factionA.FactionId));
 
 			}
 
-			if (FactionHelper.IsIdentityNPC(ownerB)) {
+			if (isNpcB && !isNpcA) {
 
 				if (factionB != null)
 					return GetRelationFromReputation(MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(ownerA, factionB.FactionId));
@@ -330,11 +336,11 @@ namespace ModularEncountersSystems.Entities {
 			if (reputation < -500)
 				return RelationTypeEnum.Enemy;
 
-			if (reputation > 500)
+			if (reputation >= 500)
 				return RelationTypeEnum.Friends;
 
 			return RelationTypeEnum.Neutral;
-		
+
 		}
 
 		public static double GravityAtPosition(Vector3D coords) {
@@ -364,7 +370,7 @@ namespace ModularEncountersSystems.Entities {
 				return null;
 
 			}
-				
+
 
 			var grid = entity.SlimBlock.CubeGrid;
 
@@ -380,9 +386,9 @@ namespace ModularEncountersSystems.Entities {
 
 					if (entity.EntityId == block.Block.EntityId)
 						return block;
-				
+
 				}
-			
+
 			}
 
 			//Logger.Write(" - IMyCubeBlock Entity Not Found In Existing Grids", BehaviorDebugEnum.TargetAcquisition);
@@ -390,36 +396,51 @@ namespace ModularEncountersSystems.Entities {
 
 		}
 
-		public static ITarget GetTargetFromEntity(IMyEntity entity) {
-
+		public static ITarget GetTargetFromEntity(IMyEntity entity)
+        {
 			//Try Player
 			var character = entity as IMyCharacter;
 			var block = entity as IMyCubeBlock;
 
-			if (character != null) {
+			if (character != null)
+            {
+                IMyPlayer player = MyAPIGateway.Players.TryGetIdentityId(character.ControllerInfo.ControllingIdentityId);
 
-				return GetTargetFromPlayerEntity(character);
-
-			} else if(block == null) {
-
+                if (FactionHelper.IsIdentityPlayer(player.IdentityId))
+				    return GetTargetFromPlayerEntity(character);
+                else
+                    return GetTargetFromBotEntity(character);
+			}
+            else if(block == null)
+            {
 				var toolBase = entity as IMyEngineerToolBase;
 				var gunBase = entity as IMyGunBaseUser;
 
-				if (gunBase != null) {
+				if (gunBase != null)
+                {
+                    character = gunBase.Owner as IMyCharacter;
+                    IMyPlayer player = MyAPIGateway.Players.TryGetIdentityId(character.ControllerInfo.ControllingIdentityId);
 
-					return GetTargetFromPlayerEntity(gunBase.Owner as IMyCharacter);
-
+                    if (FactionHelper.IsIdentityPlayer(player.IdentityId))
+                        return GetTargetFromPlayerEntity(character);
+                    else
+                        return GetTargetFromBotEntity(character);
 				}
 
-				if (toolBase != null) {
-
+				if (toolBase != null)
+                {
 					IMyEntity charEntity = null;
+                    if (MyAPIGateway.Entities.TryGetEntityById(toolBase.OwnerId, out charEntity))
+                    {
+                        character = charEntity as IMyCharacter;
+                        IMyPlayer player = MyAPIGateway.Players.TryGetIdentityId(character.ControllerInfo.ControllingIdentityId);
 
-					if (MyAPIGateway.Entities.TryGetEntityById(toolBase.OwnerId, out charEntity))
-						return GetTargetFromPlayerEntity(charEntity as IMyCharacter);
-
+                        if (FactionHelper.IsIdentityPlayer(player.IdentityId))
+                            return GetTargetFromPlayerEntity(character);
+                        else
+                            return GetTargetFromBotEntity(character);
+                    }
 				}
-
 			}
 
 			//Try Block/Grid
@@ -471,6 +492,22 @@ namespace ModularEncountersSystems.Entities {
 
 		}
 
+		public static ITarget GetTargetFromBotEntity(IMyCharacter entity)
+        {
+			if (entity == null)
+				return null;
+
+			foreach (var botEntity in BotManager.Bots)
+            {
+				if (!botEntity.ActiveEntity() || entity.EntityId != botEntity.ParentEntity.EntityId)
+					continue;
+
+				return botEntity;
+			}
+
+			return null;
+		}
+
 		public static double GravityAtPosition(Vector3D coords, PlanetEntity planet) {
 
 			return planet.Gravity.GetGravityMultiplier(coords);
@@ -517,7 +554,7 @@ namespace ModularEncountersSystems.Entities {
 
 					if (faction?.Tag != matchFaction)
 						continue;
-				
+
 				}
 
 				if (matchName != null && matchName != antennaBlock.CustomName)
@@ -597,7 +634,7 @@ namespace ModularEncountersSystems.Entities {
 
 
 			}
-			
+
 			return result;
 
 		}
@@ -634,7 +671,7 @@ namespace ModularEncountersSystems.Entities {
 
 				if (GridShielded(grid))
 					return true;
-			
+
 			}
 
 			return false;
@@ -655,7 +692,7 @@ namespace ModularEncountersSystems.Entities {
 					continue;
 
 				return true;
-			
+
 			}
 
 			return false;
@@ -687,31 +724,32 @@ namespace ModularEncountersSystems.Entities {
 			if (grid.IsClosed() || grid.AllBlocks.Count <= 1)
 				return result;
 
-			result += GetTargetValueFromBlockList(grid.Antennas, 4, 2);
-			result += GetTargetValueFromBlockList(grid.Beacons, 3, 2);
-			result += GetTargetValueFromBlockList(grid.Containers, 0.5f, 2, true);
-			result += GetTargetValueFromBlockList(grid.Controllers, 0.5f, 2);
-			result += GetTargetValueFromBlockList(grid.Gravity, 2, 4, true);
-			result += GetTargetValueFromBlockList(grid.Guns, 5, 4, true);
-			result += GetTargetValueFromBlockList(grid.JumpDrives, 10, 2);
-			result += GetTargetValueFromBlockList(grid.Mechanical, 1, 2);
-			result += GetTargetValueFromBlockList(grid.Medical, 10, 2);
-			result += GetTargetValueFromBlockList(grid.NanoBots, 15, 2);
-			result += GetTargetValueFromBlockList(grid.Production, 2, 2, true);
-			result += GetTargetValueFromBlockList(grid.Power, 0.5f, 2, true);
-			result += GetTargetValueFromBlockList(grid.Shields, 15, 2);
-			result += GetTargetValueFromBlockList(grid.Thrusters, 1, 2);
-			result += GetTargetValueFromBlockList(grid.Tools, 2, 2, true);
-			result += GetTargetValueFromBlockList(grid.Turrets, 7.5f, 4, true);
+			result += GetTargetValueFromBlockList(grid.Antennas, 4);
+			result += GetTargetValueFromBlockList(grid.Beacons, 3);
+			result += GetTargetValueFromBlockList(grid.Containers, 0.5f, true);
+			result += GetTargetValueFromBlockList(grid.Controllers, 0.5f);
+			result += GetTargetValueFromBlockList(grid.Gravity, 2, true);
+			result += GetTargetValueFromBlockList(grid.Guns, 5, true);
+			result += GetTargetValueFromBlockList(grid.JumpDrives, 10);
+			result += GetTargetValueFromBlockList(grid.Mechanical, 1);
+			result += GetTargetValueFromBlockList(grid.Medical, 10);
+			result += GetTargetValueFromBlockList(grid.NanoBots, 15);
+			result += GetTargetValueFromBlockList(grid.Production, 2, true);
+			result += GetTargetValueFromBlockList(grid.Power, 0.5f, true);
+			result += GetTargetValueFromBlockList(grid.Shields, 15);
+			result += GetTargetValueFromBlockList(grid.Thrusters, 1);
+			result += GetTargetValueFromBlockList(grid.Tools, 2, true);
+			result += GetTargetValueFromBlockList(grid.Turrets, 7.5f, true);
 
 			//Factor Power
-			result += (grid.PowerOutput().Y > 0) ? (grid.PowerOutput().Y / 10) : 0;
+			var maxPower = grid.ActiveEntity() ? GridPowerOutput(grid).Y : 0;
+			result += (maxPower > 0) ? (maxPower / 10) : 0;
 
 			//Factor Total Block Count
 			result += grid.AllBlocks.Count / 100;
 
 			//Factor Grid Box Size
-			result += (float)Vector3D.Distance(grid.CubeGrid.WorldAABB.Min, grid.CubeGrid.WorldAABB.Max) / 4;
+			result += grid.CubeGrid.LocalAABB.Size.Length() / 4;
 
 			//Factor Static/Dynamic
 			if (grid.CubeGrid.IsStatic)
@@ -727,7 +765,7 @@ namespace ModularEncountersSystems.Entities {
 			grid.LastThreatCalculationTime = MyAPIGateway.Session.GameDateTime;
 
 			return grid.ThreatScore;
-		
+
 		}
 
 		public static int GridPcuValue(List<GridEntity> gridList) {
@@ -774,7 +812,7 @@ namespace ModularEncountersSystems.Entities {
 
 		}
 
-		public static float GetTargetValueFromBlockList(List<BlockEntity> blockList, float threatValue, float modMultiplier = 2, bool scanInventory = false) {
+		public static float GetTargetValueFromBlockList(List<BlockEntity> blockList, float threatValue, bool scanInventory = false) {
 
 			float result = 0;
 
@@ -783,7 +821,7 @@ namespace ModularEncountersSystems.Entities {
 				if (block.IsClosed() || !block.Functional)
 					continue;
 
-				var value = threatValue * (block.Modded ? modMultiplier : 1);
+				var value = threatValue;
 
 				if (scanInventory) {
 
@@ -846,7 +884,7 @@ namespace ModularEncountersSystems.Entities {
 			}
 
 			return result;
-		
+
 		}
 
 		public static int GridWeaponCount(GridEntity grid) {
@@ -859,7 +897,7 @@ namespace ModularEncountersSystems.Entities {
 					continue;
 
 				result++;
-			
+
 			}
 
 			foreach (var turret in grid.Turrets) {
@@ -889,37 +927,43 @@ namespace ModularEncountersSystems.Entities {
 
 				if (shipController.CanControlShip && shipController.IsUnderControl)
 					return true;
-			
+
 			}
 
 			return false;
-			
+
 		}
 
-		public static bool IsPositionNearEntity(Vector3D coords, double distance) {
-
-			foreach (var grid in GridManager.Grids) {
-
+		public static bool IsPositionNearEntity(Vector3D coords, double distance)
+        {
+			foreach (var grid in GridManager.Grids)
+            {
 				if (!grid.ActiveEntity())
 					continue;
-				
-				if (grid.Distance(coords) < distance) 
-					return true;
 
+				if (grid.Distance(coords) < distance)
+					return true;
 			}
 
-			foreach (var player in PlayerManager.Players) {
-
+			foreach (var player in PlayerManager.Players)
+            {
 				if (!player.ActiveEntity())
 					continue;
 
 				if (player.Distance(coords) < distance)
 					return true;
+			}
 
+			foreach (var bot in BotManager.Bots)
+            {
+				if (!bot.ActiveEntity())
+					continue;
+
+				if (bot.Distance(coords) < distance)
+					return true;
 			}
 
 			return false;
-
 		}
 
 		public static Vector3D EntityAcceleration(IMyEntity entity) {
@@ -943,7 +987,7 @@ namespace ModularEncountersSystems.Entities {
 			if (APIs.Shields.ProtectedByShield(entity))
 				return true;
 			//End Defense Shield API Check
-			
+
 			return false;
 
 		}
@@ -975,7 +1019,7 @@ namespace ModularEncountersSystems.Entities {
 				return -1;
 
 			return entity.Physics.LinearVelocity.Length();
-			
+
 		}
 
 		public static Vector3D EntityVelocity(IMyEntity entity) {

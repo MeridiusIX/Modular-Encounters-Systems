@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using ModularEncountersSystems.Behavior;
 using ModularEncountersSystems.Behavior.Subsystems.Trigger;
+using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
@@ -55,14 +56,12 @@ namespace ModularEncountersSystems.Spawning {
 
 		}
 
-		private static void SpawningParallelChecks() {
-
+		private static void SpawningParallelChecks()
+        {
             if (_currentSpawn.SpawningType != SpawnTypeEnum.CustomSpawn)
             {
-
                 _spawnMatrix = _currentSpawn.CurrentPositionMatrix;
                 return;
-
             }
 
             if (_currentSpawn.UseRelativeSpawnPosition)
@@ -80,62 +79,36 @@ namespace ModularEncountersSystems.Spawning {
             }
             else
             {
-
                 var upDir = VectorHelper.GetPlanetUpDirection(_currentSpawn.CurrentPositionMatrix.Translation);
-                var playerList = new List<IMyPlayer>();
-                MyAPIGateway.Players.GetPlayers(playerList);
 
                 for (int i = 0; i < 15; i++)
                 {
-
                     if (upDir == Vector3D.Zero)
                     {
-
                         var spawnCoords = VectorHelper.RandomDirection() * VectorHelper.RandomDistance(_currentSpawn.MinDistance, _currentSpawn.MaxDistance) + _currentSpawn.CurrentPositionMatrix.Translation;
                         var forwardDir = Vector3D.Normalize(spawnCoords - _currentSpawn.CurrentPositionMatrix.Translation);
                         var upPerpDir = Vector3D.CalculatePerpendicularVector(forwardDir);
                         _spawnMatrix = MatrixD.CreateWorld(spawnCoords, forwardDir, upPerpDir);
-
                     }
                     else
                     {
-
                         _spawnMatrix = VectorHelper.GetPlanetRandomSpawnMatrix(_currentSpawn.CurrentPositionMatrix.Translation, _currentSpawn.MinDistance, _currentSpawn.MaxDistance, _currentSpawn.MinAltitude, _currentSpawn.MaxAltitude, _currentSpawn.InheritNpcAltitude);
-
                     }
 
-                    foreach (var player in playerList)
+                    foreach (var player in PlayerManager.Players)
                     {
-
-                        if (FactionHelper.IsIdentityNPC(player.IdentityId) || player.Controller?.ControlledEntity?.Entity == null)
-                        {
-
-                            continue;
-
-                        }
-
                         if (Vector3D.Distance(_spawnMatrix.Translation, player.GetPosition()) < 100)
                         {
-
                             SpawnLogger.Write(_currentSpawn.ProfileSubtypeId + ": Player Too Close To Possible Spawn Coords. Attempt " + (i + 1).ToString(), SpawnerDebugEnum.Spawning);
                             _spawnMatrix = MatrixD.Identity;
                             break;
-
                         }
-
                     }
 
                     if (_spawnMatrix != MatrixD.Identity)
-                    {
-
                         break;
-
-                    }
-
                 }
-
             }
-
 		}
 
 		private static void CompleteSpawning() {

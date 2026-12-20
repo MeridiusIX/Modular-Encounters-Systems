@@ -50,7 +50,7 @@ All Trigger Profiles require the `Type` tag. This is what determines what sort o
 |`Compromised`|A trigger that is activated when the Remote Control block stops working.|
 |`Damage`|A damage watcher that executes actions when damage to the NPC is detected.|
 |`Despawn`|A trigger that is activated when the NPC is despawned by RivalAI.|
-|`DespawnMES`|A trigger that is activated when the NPC is despawned by the Modular Encounters Spawner.|
+|`DespawnMES`|A trigger that is activated when the NPC is despawned by the Modular Encounters Spawner for one of the types specified in `DespawnTypeFromSpawner`.|
 |`HasTarget`|A trigger that will activate while NPC has a valid target.|
 |`HealthPercentage`|A trigger that will activate if the NPC health is above a certain percentage.|
 |`InsideZone`|A trigger that will activate while NPC is inside a specified zone.|
@@ -98,6 +98,15 @@ Below are the tags you are able to use in your Trigger Profiles. Please note tha
 |Compatible Types:|`All`|
 |Multiple Tag Allowed:|No|
 
+<!--Tags  -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|Tags|
+|:----|:----|
+|Tag Format:|`[Tags:Value]`|
+|Description:|This tag specifies a Trigger Tag for this Trigger. Actions such as `EnableTriggerTags` or `ManuallyActivatedTriggerTags` affect every Trigger on the same NPC with a matching Trigger Tag. Trigger Tags and Event Tags are separate.|
+|Allowed Values:|Any text/string excluding `:`, `[`, `]`|
+|Compatible Types:|`All`|
+|Multiple Tag Allowed:|Yes|
+
 <!--TargetDistance  -->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|TargetDistance|
 |:----|:----|
@@ -111,7 +120,7 @@ Below are the tags you are able to use in your Trigger Profiles. Please note tha
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AllowTargetFarWithoutTarget|
 |:----|:----|
 |Tag Format:|`[AllowTargetFarWithoutTarget:Value]`|
-|Description:|Determines if the Trigger type `TargetFar` can activate if the behavior does not currently have a target.|
+|Description:|Determines if a `TargetFar` trigger can also activate when the grid has no target (for example, when a target is lost or destroyed).|
 |Allowed Values:|`true`<br>`false`|
 |Compatible Types:|`TargetFar`|
 |Multiple Tag Allowed:|No|
@@ -311,8 +320,8 @@ Below are the tags you are able to use in your Trigger Profiles. Please note tha
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|DespawnTypeFromSpawner|
 |:----|:----|
 |Tag Format:|`[DespawnTypeFromSpawner:Value]`|
-|Description:|Specifies the type of Despawn Request from the Modular Encounters Spawner required to activate the trigger.|
-|Allowed Values:|`Any`<br />`PathEnd`<br />`CleanUp`|
+|Description:|Specifies the type of Despawn Request from the Modular Encounters Spawner required to activate the trigger. `Any` matches every despawn. `CleanUp` matches any spawner cleanup (block count, distance or timer). `PathEnd` matches a cargo ship reaching the end of its path. The other values each match one specific despawn: `Despawn-Behavior` is a despawn by the NPC's own behavior or a `ForceDespawn` action, and `Despawn-Debug` is the `/MES.Debug.DeleteGrid` chat command.|
+|Allowed Values:|`Any`<br />`PathEnd`<br />`CleanUp`<br />`CleanUp-BlockCount`<br />`CleanUp-Distance`<br />`CleanUp-Timer`<br />`Despawn-Behavior`<br />`Despawn-Debug`|
 |Compatible Types:|`DespawnMES`|
 |Multiple Tag Allowed:|No|
 <!--  -->

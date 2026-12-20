@@ -1160,24 +1160,28 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastCondition = "MatchTerrainType";
                 if (ConditionReference.MatchTerrainType)
                 {
-                    if (_behavior.AutoPilot.CurrentPlanet == null)
-                    {
-                        satisfiedConditions++;
-                    }
+                    usedConditions++;
 
-                    //var coords = _behavior.RemoteControl.GetPosition();
-                    //var checkSurfaceCoords = _behavior.AutoPilot.CurrentPlanet.SurfaceCoordsAtPosition(coords);
-                    //var checkMaterial = _behavior.AutoPilot.CurrentPlanet.Planet.GetMaterialAt(ref checkSurfaceCoords);
+                    var terrainTypeName = "";
+                    var coords = _behavior.RemoteControl.GetPosition();
+                    var planet = PlanetManager.GetNearestPlanet(coords);
+
+                    if (planet != null && planet.IsPositionInGravity(coords))
+                    {
+                        var checkSurfaceCoords = planet.SurfaceCoordsAtPosition(coords, true);
+                        var checkMaterial = planet.Planet.GetMaterialAt(ref checkSurfaceCoords);
+                        terrainTypeName = checkMaterial?.MaterialTypeName ?? "";
+                    }
 
                     bool fail = false;
 
-                    if (ConditionReference.TerrainTypeWhitelistNames.Count > 0 && !ConditionReference.TerrainTypeWhitelistNames.Contains(_behavior?.CurrentGrid?.Npc?.TerrainTypeName))
+                    if (!string.IsNullOrWhiteSpace(terrainTypeName) && ConditionReference.TerrainTypeWhitelistNames.Count > 0 && !ConditionReference.TerrainTypeWhitelistNames.Contains(terrainTypeName))
                     {
                         BehaviorLogger.Write("TerrainTypeWhitelist failed", BehaviorDebugEnum.Condition);
                         fail = true;
                     }
 
-                    if (ConditionReference.TerrainTypeBlacklistNames.Count > 0 && ConditionReference.TerrainTypeBlacklistNames.Contains(_behavior?.CurrentGrid?.Npc?.TerrainTypeName))
+                    if (ConditionReference.TerrainTypeBlacklistNames.Count > 0 && ConditionReference.TerrainTypeBlacklistNames.Contains(terrainTypeName))
                     {
                         BehaviorLogger.Write("TerrainTypeBlacklist failed", BehaviorDebugEnum.Condition);
                         fail = true;
@@ -1350,61 +1354,39 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastCondition = "CheckPlayerReputation";
                 if (ConditionReference.CheckPlayerReputation)
                 {
-
                     usedConditions++;
 
-                    List<IMyPlayer> ListOfPlayersinRange = null;
+                    List<PlayerEntity> ListOfPlayersInRange = null;
                     List<long> ListOfPlayerIds = new List<long>();
 
                     int amountofplayersmatch = 0;
 
                     if (command != null)
                     {
-
                         //If trigger is buttonpress for example, then use only that player to check wether the condition is satisfied
                         if (command.PlayerIdentity != 0)
-                        {
-
                             ListOfPlayerIds.Add(command.PlayerIdentity);
-
-                        }
-
 
                         //If trigger is buttonpress for example, then use only that player to check wether the condition is satisfied
                         if (command != null && command.PlayerIdentity != 0)
                         {
 
-
-
                         }
                         else
                         {
-
                             var gridcoords = _behavior.RemoteControl.GetPosition();
-                            ListOfPlayersinRange = TargetHelper.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck);
-                            foreach (IMyPlayer Player in ListOfPlayersinRange)
-                            {
-
-                                ListOfPlayerIds.Add(Player.IdentityId);
-
-                            }
-
+                            PlayerManager.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck, out ListOfPlayersInRange);
+                            foreach (var player in ListOfPlayersInRange)
+                                ListOfPlayerIds.Add(player.Player.IdentityId);
                         }
-
                     }
                     else
                     {
-
                         //If not, then check for all the players in range
                         var gridcoords = _behavior.RemoteControl.GetPosition();
-                        ListOfPlayersinRange = TargetHelper.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck);
-                        foreach (IMyPlayer Player in ListOfPlayersinRange)
-                        {
-
-                            ListOfPlayerIds.Add(Player.IdentityId);
-
-                        }
-
+                        PlayerManager.GetPlayersWithinDistance(gridcoords, ConditionReference.MaxPlayerReputationDistanceCheck, out ListOfPlayersInRange);
+                        foreach (var player in ListOfPlayersInRange)
+                            ListOfPlayerIds.Add(player.Player.IdentityId);
                     }
 
                     int amountofplayers = ListOfPlayerIds.Count;
@@ -1495,13 +1477,28 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                 }
 
+                lastCondition = "IsTargetBot";
+                if (ConditionReference.IsTargetBot)
+                {
+                    usedConditions++;
+
+                    if (_behavior.AutoPilot.Targeting.HasTarget() && _behavior.AutoPilot.Targeting.Target.GetEntityType() == EntityType.Bot)
+                    {
+                        satisfiedConditions++;
+                    }
+                }
+
                 lastCondition = "IsTargetGrid";
                 if (ConditionReference.IsTargetGrid)
                 {
 
                     usedConditions++;
 
-                    if (_behavior.AutoPilot.Targeting.HasTarget() && _behavior.AutoPilot.Targeting.Target.GetEntityType() != EntityType.Player)
+                    if (_behavior.AutoPilot.Targeting.HasTarget() &&
+                        (_behavior.AutoPilot.Targeting.Target.GetEntityType() == EntityType.Generic ||
+                        _behavior.AutoPilot.Targeting.Target.GetEntityType() == EntityType.Grid ||
+                        _behavior.AutoPilot.Targeting.Target.GetEntityType() == EntityType.Block
+                        ))
                     {
 
                         satisfiedConditions++;
@@ -1563,9 +1560,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                     usedConditions++;
 
-                    var rep = MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(DamageHelper.GetAttackOwnerId(_behavior.BehaviorSettings.LastDamagerEntity), MyAPIGateway.Session.Factions.TryGetPlayerFaction(_remoteControl.OwnerId)?.FactionId ?? 0);
-
-                    if (rep <= -501)
+                    if (EntityEvaluator.GetRelationBetweenIdentities(DamageHelper.GetAttackOwnerId(_behavior.BehaviorSettings.LastDamagerEntity), _remoteControl.OwnerId) == RelationTypeEnum.Enemy)
                         satisfiedConditions++;
 
                 }
@@ -1576,9 +1571,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
                     usedConditions++;
 
-                    var rep = MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(DamageHelper.GetAttackOwnerId(_behavior.BehaviorSettings.LastDamagerEntity), MyAPIGateway.Session.Factions.TryGetPlayerFaction(_remoteControl.OwnerId)?.FactionId ?? 0);
-
-                    if (rep >= -500 && rep <= 500)
+                    if (EntityEvaluator.GetRelationBetweenIdentities(DamageHelper.GetAttackOwnerId(_behavior.BehaviorSettings.LastDamagerEntity), _remoteControl.OwnerId) == RelationTypeEnum.Neutral)
                         satisfiedConditions++;
 
                 }
@@ -1587,11 +1580,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 if (ConditionReference.IsAttackerFriendly)
                 {
 
-                    usedConditions++;//
+                    usedConditions++;
 
-                    var rep = MyAPIGateway.Session.Factions.GetReputationBetweenPlayerAndFaction(DamageHelper.GetAttackOwnerId(_behavior.BehaviorSettings.LastDamagerEntity), MyAPIGateway.Session.Factions.TryGetPlayerFaction(_remoteControl.OwnerId)?.FactionId ?? 0);
-
-                    if (rep >= 501)
+                    if (EntityEvaluator.GetRelationBetweenIdentities(DamageHelper.GetAttackOwnerId(_behavior.BehaviorSettings.LastDamagerEntity), _remoteControl.OwnerId) == RelationTypeEnum.Friends)
                         satisfiedConditions++;
 
                 }
@@ -2089,6 +2080,76 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 
 
                 }
+
+
+                lastCondition = "CheckBotsRemaining";
+                if (ConditionReference.CheckBotsRemaining)
+                {
+                    usedConditions++;
+
+                    if (_behavior?.CurrentGrid?.Npc != null)
+                    {
+                        var count = 0;
+                        foreach (var b in _behavior.CurrentGrid.Npc.Bots)
+                        {
+                            if (b.Closed)
+                                continue;
+
+                            if (ConditionReference.CheckBotTags.Count <= 0)
+                            {
+                                count++;
+                            }
+                            else
+                            {
+                                foreach (var t in ConditionReference.CheckBotTags)
+                                {
+                                    if (b.Tags.Contains(t))
+                                    {
+                                        count++;
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (ConditionReference.MaxRemainingBots > -1 && ConditionReference.MaxRemainingBots >= count ||
+                            ConditionReference.MinRemainingBots > -1 && ConditionReference.MinRemainingBots <= count)
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckMainCockpitOccupied";
+                if (ConditionReference.CheckMainCockpitOccupied)
+                {
+                    usedConditions++;
+
+                    if (_behavior.CurrentGrid != null && _behavior.CurrentGrid.ActiveEntity())
+                    {
+                        foreach (var block in _behavior.CurrentGrid.Controllers)
+                        {
+                            IMyCockpit cockpit = block?.Block as IMyCockpit;
+                            if (cockpit != null && cockpit.IsMainCockpit)
+                            {
+                                if (ConditionReference.MainCockpitOccupied && cockpit.IsOccupied)
+                                {
+                                    satisfiedConditions++;
+                                    break;
+                                }
+                                else if (!ConditionReference.MainCockpitOccupied && !cockpit.IsOccupied)
+                                {
+                                    satisfiedConditions++;
+                                    break;
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+
 
                 lastCondition = "MatchAnyCondition";
                 if (ConditionReference.MatchAnyCondition == false)

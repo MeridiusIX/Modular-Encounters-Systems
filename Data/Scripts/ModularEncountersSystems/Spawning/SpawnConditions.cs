@@ -174,7 +174,7 @@ namespace ModularEncountersSystems.Spawning {
 			if (type.HasFlag(SpawningType.OtherNPC) && (conditions.RivalAiAnySpawn || conditions.RivalAiAtmosphericSpawn || conditions.RivalAiSpaceSpawn || conditions.RivalAiSpawn))
 				return true;
 
-			if (type.HasFlag(SpawningType.StaticEncounterSpace) || type.HasFlag(SpawningType.StaticEncounterPlanet) && conditions.StaticEncounter)
+			if ((type.HasFlag(SpawningType.StaticEncounterSpace) || type.HasFlag(SpawningType.StaticEncounterPlanet)) && conditions.StaticEncounter)
 				return true;
 
 			if (type.HasFlag(SpawningType.DroneEncounter) && conditions.DroneEncounter)
@@ -482,18 +482,14 @@ namespace ModularEncountersSystems.Spawning {
 
                 }
 
-                if (environment.WaterInSurroundingAreaRatio > (float)conditions.MaxWaterCoverage && (float)conditions.MaxWaterCoverage > 0)
-                {
-
-                    failReason = "   - Maximum WaterInSurroundingAreaRatio Check Failed";
-                    return false;
-
-                }
-
-
-
-
             }
+
+			if (environment.WaterInSurroundingAreaRatio > (float)conditions.MaxWaterCoverage && (float)conditions.MaxWaterCoverage > 0) {
+
+				failReason = "   - Maximum WaterInSurroundingAreaRatio Check Failed";
+				return false;
+
+			}
 
 			return true;
 
@@ -1191,7 +1187,7 @@ namespace ModularEncountersSystems.Spawning {
 
 			if (conditions.UseThreatLevelCheck == true) {
 
-				var threatLevel = GetThreatLevel(conditions.ThreatLevelCheckRange, conditions.ThreatIncludeOtherNpcOwners, environment.Position, conditions.ThreatScoreGridConfiguration);
+				var threatLevel = GetThreatLevel(conditions.ThreatLevelCheckRange, conditions.ThreatIncludeOtherNpcOwners, environment.Position, conditions.ThreatScoreGridConfiguration, playerIdentityId: environment.PlayerIdentityId);
 				var gravityHandicap = environment.IsOnPlanet ? conditions.ThreatScorePlanetaryHandicap : 0;
 
 				if (threatLevel < (float)conditions.ThreatScoreMinimum + gravityHandicap && (float)conditions.ThreatScoreMinimum > 0) {
@@ -1837,7 +1833,7 @@ namespace ModularEncountersSystems.Spawning {
 
 		}
 
-		public static float GetThreatLevel(double checkRange, bool includeNpcs, Vector3D coords, GridConfigurationEnum gridconfigurationenum = GridConfigurationEnum.All, string factionTag = "") {
+		public static float GetThreatLevel(double checkRange, bool includeNpcs, Vector3D coords, GridConfigurationEnum gridconfigurationenum = GridConfigurationEnum.All, string factionTag = "", long playerIdentityId = 0) {
 
 			IMyFaction Faction = null;
 			bool checkFaction = false;
@@ -1862,7 +1858,7 @@ namespace ModularEncountersSystems.Spawning {
 
 				var ownership = EntityEvaluator.GetGridOwnerships(grid);
 
-				if (ownership.HasFlag(GridOwnershipEnum.PlayerMajority))
+				if (ownership.HasFlag(GridOwnershipEnum.PlayerMajority) && (playerIdentityId == 0 || IsGridOwnedOrFriendly(grid, playerIdentityId)))
 					validOwner = true;
 
 				if(includeNpcs && ownership.HasFlag(GridOwnershipEnum.NpcMajority))
@@ -1887,6 +1883,46 @@ namespace ModularEncountersSystems.Spawning {
 			}
 
 			return totalThreatLevel - Settings.General.ThreatReductionHandicap;
+
+		}
+
+		private static bool IsGridOwnedOrFriendly(GridEntity grid, long playerIdentityId) {
+
+			IMyFaction playerFaction = null;
+			bool checkedFaction = false;
+
+			foreach (var owner in grid.CubeGrid.BigOwners) {
+
+				if (owner == 0 || !FactionHelper.IsIdentityPlayer(owner))
+					continue;
+
+				if (owner == playerIdentityId)
+					return true;
+
+				if (!checkedFaction) {
+
+					playerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(playerIdentityId);
+					checkedFaction = true;
+
+				}
+
+				if (playerFaction == null)
+					continue;
+
+				var ownerFaction = MyAPIGateway.Session.Factions.TryGetPlayerFaction(owner);
+
+				if (ownerFaction == null)
+					continue;
+
+				if (ownerFaction.FactionId == playerFaction.FactionId)
+					return true;
+
+				if (MyAPIGateway.Session.Factions.GetRelationBetweenFactions(playerFaction.FactionId, ownerFaction.FactionId) == MyRelationsBetweenFactions.Friends)
+					return true;
+
+			}
+
+			return false;
 
 		}
 

@@ -14,6 +14,7 @@ using ModularEncountersSystems.Behavior.Subsystems.Trigger;
 using ModularEncountersSystems.Spawning;
 using VRageMath;
 using ModularEncountersSystems.Entities;
+using System.Linq;
 
 namespace ModularEncountersSystems.Events.Condition
 {
@@ -25,7 +26,8 @@ namespace ModularEncountersSystems.Events.Condition
     }
 
     //Noting to safe? This is techniqually all "references"
-    public class EventCondition {
+    public class EventCondition
+    {
 
         public string ProfileSubtypeId;
         public bool UseFailCondition;
@@ -54,9 +56,12 @@ namespace ModularEncountersSystems.Events.Condition
 
 
         public bool CheckPlayerNear;
-        public Vector3D PlayerNearVector3;
-        public int PlayerNearDistanceFromVector3;
-        public int PlayerNearMinDistanceFromVector3;
+        public Vector3D PlayerNearCoords;
+        public string PlayerNearCoordsVariable;
+        public int PlayerNearDistanceFromCoords;
+        public int PlayerNearMinDistanceFromCoords;
+        public string PlayerNearDistanceFromCoordsCounter;
+        public string PlayerNearMinDistanceFromCoordsCounter;
 
         public bool CheckPlayerCondition;
         public List<string> PlayerConditionIds;
@@ -77,6 +82,9 @@ namespace ModularEncountersSystems.Events.Condition
 
         public bool CheckOnSession;
         public bool OnSessionActivated;
+
+        public bool CheckNpcGridInWorld;
+        public string CheckNpcGridInWorldByName;
 
         public Dictionary<string, Action<string, object>> EditorReference;
 
@@ -109,9 +117,12 @@ namespace ModularEncountersSystems.Events.Condition
 
 
             CheckPlayerNear = false;
-            PlayerNearDistanceFromVector3 = 1000;
-            PlayerNearMinDistanceFromVector3 = 0;
-            PlayerNearVector3 = new Vector3D();
+            PlayerNearDistanceFromCoords = 1000;
+            PlayerNearMinDistanceFromCoords = 0;
+            PlayerNearCoords = new Vector3D();
+            PlayerNearCoordsVariable = "";
+            PlayerNearDistanceFromCoordsCounter = "";
+            PlayerNearMinDistanceFromCoordsCounter = "";
 
 
             CheckPlayerCondition = false;
@@ -120,13 +131,16 @@ namespace ModularEncountersSystems.Events.Condition
             CheckThreatScore = false;
             ThreatScoreAmount = 1000;
             ThreatScoreDistance = 5000;
-            ThreatScoreVector3 = new Vector3D(0,0,0);
+            ThreatScoreVector3 = new Vector3D(0, 0, 0);
             ThreatScoreDistanceFromVector3 = 50000;
             ThreatScoreType = ThreatScoreTypeEnum.Player;
             ThreatScoreGridConfiguration = GridConfigurationEnum.All;
 
             CheckOnSession = false;
             OnSessionActivated = false;
+
+            CheckNpcGridInWorld = false;
+            CheckNpcGridInWorldByName = "";
 
 
             EditorReference = new Dictionary<string, Action<string, object>>
@@ -151,9 +165,12 @@ namespace ModularEncountersSystems.Events.Condition
                 {"AddIncludedPlayerTags", (s, o) => TagParse.TagStringListCheck(s, ref AddIncludedPlayerTags) },
                 {"AddExcludedPlayerTag", (s, o) => TagParse.TagStringListCheck(s, ref AddExcludedPlayerTag) },
                 {"CheckPlayerNear", (s, o) => TagParse.TagBoolCheck(s, ref CheckPlayerNear) },
-                {"PlayerNearCoords", (s, o) => TagParse.TagVector3DCheck(s, ref PlayerNearVector3) },
-                {"PlayerNearDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearDistanceFromVector3) },
-                {"PlayerNearMinDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearMinDistanceFromVector3) },
+                {"PlayerNearCoords", (s, o) => TagParse.TagVector3DCheck(s, ref PlayerNearCoords) },
+                {"PlayerNearCoordsVariable", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearCoordsVariable) },
+                {"PlayerNearDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearDistanceFromCoords) },
+                {"PlayerNearMinDistanceFromCoords", (s, o) => TagParse.TagIntCheck(s, ref PlayerNearMinDistanceFromCoords) },
+                {"PlayerNearDistanceFromCoordsCounter", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearDistanceFromCoordsCounter) },
+                {"PlayerNearMinDistanceFromCoordsCounter", (s, o) => TagParse.TagStringCheck(s, ref PlayerNearMinDistanceFromCoordsCounter) },
                 {"CheckPlayerCondition", (s, o) => TagParse.TagBoolCheck(s, ref CheckPlayerCondition) },
                 {"PlayerConditionIds", (s, o) => TagParse.TagStringListCheck(s, ref PlayerConditionIds) },
                 {"CheckThreatScore", (s, o) => TagParse.TagBoolCheck(s, ref CheckThreatScore) },
@@ -164,6 +181,8 @@ namespace ModularEncountersSystems.Events.Condition
                 {"ThreatScoreType", (s, o) => TagParse.TagThreatScoreTypeEnumCheck(s, ref ThreatScoreType) },
                 {"ThreatScoreGridConfiguration", (s, o) => TagParse.TagGridConfigurationCheck(s, ref ThreatScoreGridConfiguration) },
                 {"CheckOnSession", (s, o) => TagParse.TagBoolCheck(s, ref CheckOnSession) },
+                {"CheckNpcGridInWorld", (s, o) => TagParse.TagBoolCheck(s, ref CheckNpcGridInWorld) },
+                {"CheckNpcGridInWorldByName", (s, o) => TagParse.TagStringCheck(s, ref CheckNpcGridInWorldByName) },
 
 
             };
@@ -268,7 +287,7 @@ namespace ModularEncountersSystems.Events.Condition
 
 
             //Bool
-            if(Profile.CheckTrueBooleans == true)
+            if (Profile.CheckTrueBooleans == true)
             {
                 usedConditions++;
                 bool failedCheck = false;
@@ -411,7 +430,7 @@ namespace ModularEncountersSystems.Events.Condition
                             if (!result || !counterResult)
                             {
                                 //BehaviorLogger.Write(ProfileSubtypeId + ":  Counter Amount Condition Not Satisfied: " + ConditionReference.CustomCounters[i], BehaviorDebugEnum.Condition);
-                                Satisfied =  false;
+                                Satisfied = false;
 
                             }
                         }
@@ -441,52 +460,51 @@ namespace ModularEncountersSystems.Events.Condition
             {
                 usedConditions++;
 
-                List<IMyPlayer> ListOfPlayersinRange = null;
+                List<PlayerEntity> ListOfPlayersInRange = null;
                 List<long> ListOfPlayerIds = new List<long>();
 
-                //int amountofplayersmatch = 0;
+                var playerNearCoords = Profile.PlayerNearCoords;
+                Vector3D outputPlayerNearCoords;
+                if (MyAPIGateway.Utilities.GetVariable(Profile.PlayerNearCoordsVariable.Replace("{", "").Replace("}", ""), out outputPlayerNearCoords))
+                    playerNearCoords = outputPlayerNearCoords;
 
-                ListOfPlayersinRange = TargetHelper.GetPlayersWithinRange(Profile.PlayerNearVector3, Profile.PlayerNearMinDistanceFromVector3,Profile.PlayerNearDistanceFromVector3);
-                //int amountofPlayers = ListOfPlayersinRange.Count;
-
-
-
-                if (ListOfPlayersinRange.Count >0)
+                var playerNearDistance = Profile.PlayerNearDistanceFromCoords;
+                int outputPlayerNear;
+                if (Profile.PlayerNearDistanceFromCoordsCounter.Contains("{") && Profile.PlayerNearDistanceFromCoordsCounter.Contains("}"))
                 {
+                    if (MyAPIGateway.Utilities.GetVariable(Profile.PlayerNearDistanceFromCoordsCounter.Replace("{", "").Replace("}", ""), out outputPlayerNear))
+                        playerNearDistance = outputPlayerNear;
+                }
+                else
+                {
+                    // If the value has already been replaced by ReplaceKeys/ReplaceValues
+                    if (int.TryParse(Profile.PlayerNearDistanceFromCoordsCounter, out outputPlayerNear))
+                        playerNearDistance = outputPlayerNear;
+                }
+
+                var playerNearMinDistance = Profile.PlayerNearMinDistanceFromCoords;
+                int outputPlayerNearMin;
+                if (Profile.PlayerNearMinDistanceFromCoordsCounter.Contains("{") && Profile.PlayerNearMinDistanceFromCoordsCounter.Contains("}"))
+                {
+                    if (MyAPIGateway.Utilities.GetVariable(Profile.PlayerNearMinDistanceFromCoordsCounter.Replace("{", "").Replace("}", ""), out outputPlayerNearMin))
+                        playerNearMinDistance = outputPlayerNearMin;
+                }
+                else
+                {
+                    // If the value has already been replaced by ReplaceKeys/ReplaceValues
+                    if (int.TryParse(Profile.PlayerNearMinDistanceFromCoordsCounter, out outputPlayerNearMin))
+                        playerNearMinDistance = outputPlayerNearMin;
+                }
+
+                ListOfPlayersInRange = TargetHelper.GetPlayersWithinRange(playerNearCoords, playerNearMinDistance, playerNearDistance);
+
+                if (ListOfPlayersInRange.Count > 0)
                     satisfiedConditions++;
-                }
-
-                /*
-
-                foreach (IMyPlayer Player in ListOfPlayersinRange)
-                {
-                    ListOfPlayerIds.Add(Player.IdentityId);
-                }
-
-                foreach (var id in ListOfPlayerIds)
-                {
-                    if(Profile.PlayerConditionIds.Count < 1)
-                    {
-                        satisfiedConditions++;
-                    }
-                    else
-                    {
-                        if (PlayerCondition.ArePlayerConditionsMet(Profile.PlayerConditionIds, id))
-                            satisfiedConditions++;
-                    }
-
-                }
-                */
             }
 
             if (Profile.CheckPlayerCondition)
             {
                 usedConditions++;
-
-
-                var playerList = new List<IMyPlayer>();
-                MyAPIGateway.Players.GetPlayers(playerList);
-
                 foreach (var player in PlayerManager.Players)
                 {
                     if (PlayerCondition.ArePlayerConditionsMet(Profile.PlayerConditionIds, player.Player.IdentityId, Profile.OverridePlayerConditionPosition, Profile.OverridePosition, Profile.AddPlayerConditionPlayerTags, Profile.AddIncludedPlayerTags, Profile.AddExcludedPlayerTag))
@@ -494,10 +512,7 @@ namespace ModularEncountersSystems.Events.Condition
                         satisfiedConditions++;
                         break;
                     }
-
-
                 }
-
             }
 
 
@@ -508,7 +523,7 @@ namespace ModularEncountersSystems.Events.Condition
                 usedConditions++;
 
                 var comparetype = Profile.ThreatScoreType;
-                if(comparetype == ThreatScoreTypeEnum.Location)
+                if (comparetype == ThreatScoreTypeEnum.Location)
                 {
                     if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, Profile.ThreatScoreVector3, Profile.ThreatScoreGridConfiguration) >= Profile.ThreatScoreAmount)
                     {
@@ -517,19 +532,17 @@ namespace ModularEncountersSystems.Events.Condition
                 }
                 else
                 {
-                    var playerList = new List<IMyPlayer>();
-                    if (comparetype == ThreatScoreTypeEnum.Player)
-                    {
-                        MyAPIGateway.Players.GetPlayers(playerList);
-                    }
-                    if (comparetype == ThreatScoreTypeEnum.PlayerLocation)
-                    {
-                        playerList = TargetHelper.GetPlayersWithinDistance(Profile.ThreatScoreVector3, Profile.ThreatScoreDistanceFromVector3);
-                    }
+                    var playerList = new List<PlayerEntity>();
 
-                    foreach (IMyPlayer Player in playerList)
+                    if (comparetype == ThreatScoreTypeEnum.Player)
+                        playerList = PlayerManager.Players.ToList();
+
+                    else if (comparetype == ThreatScoreTypeEnum.PlayerLocation)
+                        PlayerManager.GetPlayersWithinDistance(Profile.ThreatScoreVector3, Profile.ThreatScoreDistanceFromVector3, out playerList);
+
+                    foreach (var player in playerList)
                     {
-                        if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, Player.GetPosition(), Profile.ThreatScoreGridConfiguration) >= Profile.ThreatScoreAmount)
+                        if (SpawnConditions.GetThreatLevel(Profile.ThreatScoreDistance, false, player.Player.GetPosition(), Profile.ThreatScoreGridConfiguration, playerIdentityId: player.Player.IdentityId) >= Profile.ThreatScoreAmount)
                         {
                             satisfiedConditions++;
                             break;
@@ -546,6 +559,20 @@ namespace ModularEncountersSystems.Events.Condition
                 {
                     Profile.OnSessionActivated = true;
                     satisfiedConditions++;
+                }
+            }
+
+            if (Profile.CheckNpcGridInWorld)
+            {
+                usedConditions++;
+
+                foreach (var grid in GridManager.Grids)
+                {
+                    if (grid.Npc != null && grid.GridName == Profile.CheckNpcGridInWorldByName)
+                    {
+                        satisfiedConditions++;
+                        break;
+                    }
                 }
             }
 
@@ -584,7 +611,7 @@ namespace ModularEncountersSystems.Events.Condition
 
             if (Profile.UseFailCondition)
             {
-                if(usedConditions != satisfiedConditions)
+                if (usedConditions != satisfiedConditions)
                     return true;
                 return false;
             }

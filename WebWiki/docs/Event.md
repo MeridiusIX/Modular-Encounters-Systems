@@ -50,7 +50,7 @@ Here is an example of how an Event Profile definition is setup:
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|Tags|
 |:----|:----|
 |Tag Format:|`[Tags:Value]`|
-|Description:|nan|
+|Description:|This tag specifies an Event Tag for this Event. Actions such as `ToggleEventTags`, `ResetEventCooldownTags` or `ActivateEventTags` affect every Event with a matching Event Tag. Trigger Tags and Event Tags are separate.|
 |Allowed Values:|Any name string excluding `:`, `[`, `]`|
 |Multiple Tag Allowed:|yes|
 <!--MinCooldownMs  -->

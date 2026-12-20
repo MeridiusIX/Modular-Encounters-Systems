@@ -49,13 +49,13 @@ namespace ModularEncountersSystems.Helpers {
 
 					result = dir;
 					angle = thisAngle;
-				
+
 				}
-			
+
 			}
 
 			return result;
-		
+
 		}
 
 		public static int GetClosestDirectionIndexFromList(Vector3D originalDirection, List<Vector3D> directions, double targetAngle = 0) {
@@ -133,6 +133,12 @@ namespace ModularEncountersSystems.Helpers {
             return Vector3D.Normalize(direction);
         }
 
+
+        public static string GetGPS(string name, Vector3D vector)
+        {
+            var gps = "GPS:" + name + ":" + vector.X + ":" + vector.Y + ":" + vector.Z + ":#FF82F175:";
+            return gps;
+        }
 
 
 
@@ -281,7 +287,7 @@ namespace ModularEncountersSystems.Helpers {
 			}
 
 			return result;
-		
+
 		}
 
 		//Only Works For Forward, Right, Backward, Left. Up or Down will return original result.
@@ -300,7 +306,7 @@ namespace ModularEncountersSystems.Helpers {
 				return matrix.Forward;
 
 			return direction;
-		
+
 		}
 
 		public static double GetDistanceToTargetAtMyAltitude(Vector3D myCoords, Vector3D targetCoords, PlanetEntity planet) {
@@ -321,7 +327,7 @@ namespace ModularEncountersSystems.Helpers {
 			var result = new LineD(start, end);
 			box.Intersect(ref line, out result);
 			return result;
-		
+
 		}
 
 		public static void GetPathSteps(Vector3D startCoords, Vector3D directionToTarget, double distanceToTarget, double stepDistance, List<Vector3D> result) {
@@ -584,7 +590,7 @@ namespace ModularEncountersSystems.Helpers {
 			if (NearestPlanet == null)
 				return result;
 
-			
+
 
 			var upDir = NearestPlanet.UpAtPosition(coords);
 
@@ -613,20 +619,20 @@ namespace ModularEncountersSystems.Helpers {
 		/*
 		The intent of this method is to calculate whether or not the approach to a target
 		on a planet is safe, and to return coordinates that properly avoid terrain obstacles.
-		
-		The calculation starts by checking a path of waypoints in 50m steps toward the 
+
+		The calculation starts by checking a path of waypoints in 50m steps toward the
 		target, upto maxDistanceToCheck value or the target if it is closer than that
 		value.
-		
+
 		At each 50m step on the calculated path, the distance from the surface at that step
 		to the planet core is measured. If at any point a path core distance is a higher
 		value than the NPC distance to the core, it means there is a terrain obstacle detected.
-		
+
 		If a terrain obstacle is detected, a waypoint is created between the NPC and the first-order
 		set of path coordinates that was considered higher terrain than the NPC. From that waypoint,
 		a new waypoint is returned in the sky at the altitude of the highest terrain + minAltitude value
-		
-		
+
+
 		*/
 
 		public static Vector3D GetPlanetWaypointPathing(Vector3D myCoords, Vector3D targetCoords, double minAltitude = 200, double maxDistanceToCheck = 1000, bool returnOriginalTarget = false) {
@@ -1170,21 +1176,21 @@ namespace ModularEncountersSystems.Helpers {
 
 		Copyright (c) 2008 Daniel Brauer
 
-		Permission is hereby granted, free of charge, to any person obtaining a copy 
-		of this software and associated documentation files (the "Software"), to deal 
-		in the Software without restriction, including without limitation the rights 
-		to use, copy, modify, merge, publish, distribute, sublicense, and/or sell 
-		copies of the Software, and to permit persons to whom the Software is furnished 
+		Permission is hereby granted, free of charge, to any person obtaining a copy
+		of this software and associated documentation files (the "Software"), to deal
+		in the Software without restriction, including without limitation the rights
+		to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+		copies of the Software, and to permit persons to whom the Software is furnished
 		to do so, subject to the following conditions:
 
-		The above copyright notice and this permission notice shall be included in all 
+		The above copyright notice and this permission notice shall be included in all
 		copies or substantial portions of the Software.
 
-		THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
-		IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
-		FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE 
-		AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, 
-		WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN 
+		THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+		IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+		FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+		AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+		WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 		CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. */
 
 		public static Vector3 FirstOrderIntercept(Vector3 shooterPosition, Vector3 shooterVelocity, float shotSpeed, Vector3 targetPosition, Vector3 targetVelocity) {

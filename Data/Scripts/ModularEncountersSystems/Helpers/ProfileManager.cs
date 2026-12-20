@@ -73,6 +73,7 @@ namespace ModularEncountersSystems.Helpers {
 		public static Dictionary<string, StoreItemsContainer> StoreItemContainers = new Dictionary<string, StoreItemsContainer>();
 		public static Dictionary<string, TextTemplate> TextTemplates = new Dictionary<string, TextTemplate>();
 		public static Dictionary<string, DialogueBank> DialogueBanks = new Dictionary<string, DialogueBank>();
+		public static Dictionary<string, TextComponentCollection> TextComponentCollections = new Dictionary<string, TextComponentCollection>();
 		public static Dictionary<string, Route> Routes = new Dictionary<string, Route>();
 
 		public static List<string> ErrorProfiles = new List<string>();
@@ -80,7 +81,7 @@ namespace ModularEncountersSystems.Helpers {
 		public static AutoPilotProfile DefaultAutoPilotSettings = new AutoPilotProfile();
 
 		public static Dictionary<string, PlayerCondition> PlayerConditions = new Dictionary<string, PlayerCondition>();
-		//Events 
+		//Events
 
 		public static Dictionary<string, byte[]> EventActionObjectTemplates = new Dictionary<string, byte[]>();
 
@@ -459,7 +460,7 @@ namespace ModularEncountersSystems.Helpers {
 
 
 
-				
+
 			}
 
 			//Third Phase
@@ -530,7 +531,7 @@ namespace ModularEncountersSystems.Helpers {
 				}
 
 
-				
+
 
 			}
 
@@ -735,7 +736,7 @@ namespace ModularEncountersSystems.Helpers {
 
 
 			MES_SessionCore.UnloadActions += Unload;
-		
+
 		}
 
 		public static AutoPilotProfile GetAutopilotProfile(string profileSubtypeId, string defaultBehavior = "") {
@@ -784,7 +785,7 @@ namespace ModularEncountersSystems.Helpers {
 				if (!MyAPIGateway.Utilities.FileExistsInModLocation(path, mod)) {
 
 					continue;
-				
+
 				}
 
 				//MyVisualScriptLogicProvider.ShowNotificationToAll("File Exists", 4000);
@@ -891,7 +892,7 @@ namespace ModularEncountersSystems.Helpers {
 
 			DialogueBank dialogueBank = null;
 
-			
+
 
 			if (DialogueBanks.TryGetValue(name, out dialogueBank))
 				return dialogueBank;
@@ -948,6 +949,54 @@ namespace ModularEncountersSystems.Helpers {
 
 			return dialogueBank;
 
+		}
+
+		public static TextComponentCollection GetTextComponentCollection(string name)
+		{
+			TextComponentCollection textCompCol = null;
+
+			if (TextComponentCollections.TryGetValue(name, out textCompCol))
+				return textCompCol;
+
+			string path = $"Data\\TextComponentCollections\\{name}.xml";
+
+			foreach (var mod in MyAPIGateway.Session.Mods)
+			{
+				if (!MyAPIGateway.Utilities.FileExistsInModLocation(path, mod))
+					continue;
+
+				try
+				{
+					var reader = MyAPIGateway.Utilities.ReadFileInModLocation(path, mod);
+					string configContents = reader.ReadToEnd();
+					textCompCol = MyAPIGateway.Utilities.SerializeFromXML<TextComponentCollection>(configContents);
+				}
+				catch (Exception exc)
+				{
+					SpawnLogger.Write($"Could not deserialize XML for Text Component Collection '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error);
+					SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+					continue;
+				}
+
+				if (textCompCol != null)
+					break;
+			}
+
+			if (textCompCol == null)
+				return null;
+
+			if (textCompCol.TextComponents == null)
+				textCompCol.TextComponents = new List<TextComponent>();
+
+			textCompCol.name = name;
+
+			lock (TextComponentCollections)
+			{
+				if (!TextComponentCollections.ContainsKey(name))
+					TextComponentCollections.Add(name, textCompCol);
+			}
+
+			return textCompCol;
 		}
 
 
@@ -1021,20 +1070,21 @@ namespace ModularEncountersSystems.Helpers {
 
 		public static void ReportProfileError(string profileId, string reason) {
 
-			if (ErrorProfiles.Contains(profileId))
+			var profileIdSafe = !string.IsNullOrWhiteSpace(profileId) ? profileId : "(null)";
+			var errorMsg = reason + ": [" + profileIdSafe + "]";
+
+			if (ErrorProfiles.Contains(errorMsg))
 				return;
 
-			var profileIdSafe = !string.IsNullOrWhiteSpace(profileId) ? profileId : "(null)";
-
-			SpawnLogger.Write(reason + ": [" + profileIdSafe + "]", SpawnerDebugEnum.Error, true);
-			ErrorProfiles.Add(reason + ": [" + profileIdSafe + "]");
+			SpawnLogger.Write(errorMsg, SpawnerDebugEnum.Error, true);
+			ErrorProfiles.Add(errorMsg);
 
 		}
 
 		public static void Unload() {
-		
-			
-		
+
+
+
 		}
 
 	}

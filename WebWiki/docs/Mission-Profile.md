@@ -23,7 +23,7 @@ The mission profile defines all the custom styling and logic hooks for MES logic
         [Exclusive:true]
         [PreventAbandon:true]
 
-        [PersistantEventConditionIds:GFA_ANS_MainPlot_1_EventCondition_StartRequirements]
+        [PersistentEventConditionIds:GFA_ANS_MainPlot_1_EventCondition_StartRequirements]
 
         [InstanceEventGroupId:GFA_MissionLibrary_GoTo_TemplateGroup]
 

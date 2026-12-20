@@ -174,7 +174,7 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 
 			}
 
-			if (profile.ManipulationMinBlockCount > -1 && environment.ThreatScore < profile.ManipulationMinBlockCount) {
+			if (profile.ManipulationMinBlockCount > -1 && prefab.BlockCount < profile.ManipulationMinBlockCount) {
 
 				SpawnLogger.Write("Minimum Block Count Not Met For Profile: " + profile.ProfileSubtypeId, SpawnerDebugEnum.Manipulation);
 				return false;
@@ -182,7 +182,7 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 			}
 
 
-			if (profile.ManipulationMaxBlockCount > -1 && environment.ThreatScore > profile.ManipulationMaxBlockCount) {
+			if (profile.ManipulationMaxBlockCount > -1 && prefab.BlockCount > profile.ManipulationMaxBlockCount) {
 
 				SpawnLogger.Write("Maximum Block Count Not Met For Profile: " + profile.ProfileSubtypeId, SpawnerDebugEnum.Manipulation);
 				return false;

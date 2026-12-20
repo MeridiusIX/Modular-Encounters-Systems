@@ -384,10 +384,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public List<string> BotTags;
 		public List<string> BotSpawnProfileNames;
 		public List<string> BotSpawnBlockOverrides;
+		public List<string> BotSpawnBlockNameOverrides;
         public List<Vector3D> BotSpawnPointOverrides;
 		public bool OnlySpawnBotsInPressurizedRooms;
 		public bool RemoveBotsFromGrid;
 		public bool EjectBotsFromSeats;
+        public bool ChangeBotInteractionActiveCueId;
+        public string BotInteractionActiveCueId;
 
 		public bool SetWeaponsToMinRange;
 		public bool SetWeaponsToMaxRange;
@@ -931,10 +934,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 			BotTags = new List<string>();
 			BotSpawnProfileNames = new List<string>();
 			BotSpawnBlockOverrides = new List<string>();
+			BotSpawnBlockNameOverrides = new List<string>();
             BotSpawnPointOverrides = new List<Vector3D>();
 			OnlySpawnBotsInPressurizedRooms = false;
 			RemoveBotsFromGrid = false;
             EjectBotsFromSeats = false;
+            ChangeBotInteractionActiveCueId = false;
+            BotInteractionActiveCueId = "";
 
 			ChangeBehaviorSubclass = false;
 			NewBehaviorSubclass = BehaviorSubclass.None;
@@ -1381,9 +1387,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"BotTags", (s, o) => TagParse.TagStringListCheck(s, ref BotTags) },
                 {"BotSpawnProfileNames", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnProfileNames) },
                 {"BotSpawnBlockOverrides", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnBlockOverrides) },
+                {"BotSpawnBlockNameOverrides", (s, o) => TagParse.TagStringListCheck(s, ref BotSpawnBlockNameOverrides) },
                 {"BotSpawnPointOverrides", (s, o) => TagParse.TagVector3DListCheck(s, ref BotSpawnPointOverrides) },
                 {"RemoveBotsFromGrid", (s, o) => TagParse.TagBoolCheck(s, ref RemoveBotsFromGrid) },
                 {"EjectBotsFromSeats", (s, o) => TagParse.TagBoolCheck(s, ref EjectBotsFromSeats) },
+                {"ChangeBotInteractionActiveCueId", (s, o) => TagParse.TagBoolCheck(s, ref ChangeBotInteractionActiveCueId) },
+                {"BotInteractionActiveCueId", (s, o) => TagParse.TagStringCheck(s, ref BotInteractionActiveCueId) },
                 {"OnlySpawnBotsInPressurizedRooms", (s, o) => TagParse.TagBoolCheck(s, ref OnlySpawnBotsInPressurizedRooms) },
                 {"ChangeBehaviorSubclass", (s, o) => TagParse.TagBoolCheck(s, ref ChangeBehaviorSubclass) },
                 {"NewBehaviorSubclass", (s, o) => TagParse.TagBehaviorSubclassEnumCheck(s, ref NewBehaviorSubclass) },

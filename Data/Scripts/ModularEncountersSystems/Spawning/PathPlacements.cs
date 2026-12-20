@@ -666,6 +666,13 @@ namespace ModularEncountersSystems.Spawning {
 
 					}
 
+					if (environment.NearestPlanet.AltitudeAtPosition(startPath) < Settings.PlanetaryCargoShips.MinPathAltitude || environment.NearestPlanet.AltitudeAtPosition(endPath) < Settings.PlanetaryCargoShips.MinPathAltitude) {
+
+						obstructed = true;
+						break;
+
+					}
+
 
 				}
 
@@ -945,7 +952,7 @@ namespace ModularEncountersSystems.Spawning {
 					var prefabOffset = collection.SelectPrefabOffet(prefab.Position, j);
 					var startPath = Vector3D.Transform(prefabOffset, path.SpawnMatrix);
 
-					obstructed = IsGridWithinMinDistance(path.StartCoords, Settings.DroneEncounters.MinDistanceFromOtherEntities, collection.SkipGridSpawnChecks) && IsVoxelIntersecting(voxelList, path.StartCoords + new Vector3D(-300, -300, -300), path.StartCoords + new Vector3D(300, 300, 300), -1, collection.SkipVoxelSpawnChecks);
+					obstructed = IsGridWithinMinDistance(path.StartCoords, Settings.DroneEncounters.MinDistanceFromOtherEntities, collection.SkipGridSpawnChecks) || IsVoxelIntersecting(voxelList, path.StartCoords, path.StartCoords, -1, collection.SkipVoxelSpawnChecks || environment.IsOnPlanet);
 
 					if (obstructed)
 						break;

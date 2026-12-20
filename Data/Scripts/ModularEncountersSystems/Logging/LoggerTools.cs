@@ -1329,7 +1329,8 @@ namespace ModularEncountersSystems.Logging {
 
 			//Environment
 			var environment = new EnvironmentEvaluation(msg.PlayerPosition);
-			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition);
+			environment.PlayerIdentityId = msg.PlayerId;
+			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
 			var pcuLevel = SpawnConditions.GetPCULevel(5000, msg.PlayerPosition);
 			SpawnGroupCollection collection = null;
 
@@ -2260,7 +2261,7 @@ namespace ModularEncountersSystems.Logging {
 
 			}
 
-			var threatLevel = SpawnConditions.GetThreatLevel(5000, false, msg.PlayerPosition);
+			var threatLevel = SpawnConditions.GetThreatLevel(defaultDist, false, msg.PlayerPosition, playerIdentityId: msg.PlayerId);
 			MyVisualScriptLogicProvider.ShowNotification("Threat Score At Position With " + defaultDist + " Meters: " + threatLevel, 5000, "White", msg.PlayerId);
 
 		}

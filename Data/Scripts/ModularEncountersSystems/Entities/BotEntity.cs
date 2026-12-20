@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using ModularEncountersSystems.Behavior.Subsystems.Trigger;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using ModularEncountersSystems.Spawning.Profiles;
@@ -19,7 +20,6 @@ using VRageMath;
 
 namespace ModularEncountersSystems.Entities
 {
-
     [ProtoContract]
     public class BotEntity : EntityBase, ITarget
     {
@@ -32,6 +32,14 @@ namespace ModularEncountersSystems.Entities
         [ProtoMember(4)] public List<string> Tags;
 
         [ProtoMember(5)] public bool SpawnedByMES;
+
+        [ProtoMember(6)] public BotBlockInteraction BlockInteraction;
+
+        [ProtoMember(7)] public BotCommandInteraction CommandInteraction;
+
+        [ProtoMember(8)] public BotCustomFunctionInteraction CustomFunctionInteraction;
+
+        [ProtoMember(9)] public BotDialogueInteraction DialogueInteraction;
 
         [ProtoIgnore] public IMyCharacter Bot;
 
@@ -48,6 +56,23 @@ namespace ModularEncountersSystems.Entities
         [ProtoIgnore] public List<GridEntity> LinkedGrids;
 
         [ProtoIgnore] public BotSpawnProfile Profile;
+
+        [ProtoIgnore] public bool InteractionAvailable
+        {
+            get
+            {
+                if (BlockInteraction != null)
+                    return true;
+                if (CommandInteraction != null)
+                    return true;
+                if (CustomFunctionInteraction != null)
+                    return true;
+                if (DialogueInteraction != null)
+                    return true;
+
+                return false;
+            }
+        }
 
         public BotEntity() : base(null)
         {
@@ -299,6 +324,22 @@ namespace ModularEncountersSystems.Entities
             sb.Append("  - Closed:               ").Append(IsClosed()).AppendLine();
             sb.Append("  - Position:             ").Append(VectorHelper.GetGPS(Bot?.DisplayName ?? "null", GetPosition())).AppendLine();
             sb.Append("  - Tags:                 ").Append(string.Join(",", Tags)).AppendLine();
+
+            if (InteractionAvailable)
+            {
+                sb.Append("  - Interactions:").AppendLine();
+                if (BlockInteraction != null)
+                    sb.Append("    - BlockInteraction:    ").Append($"{BlockInteraction.BlockName} ({BlockInteraction.BlockDefinitionId}) : {BlockInteraction.InteractionType}").AppendLine();
+                if (CommandInteraction != null)
+                    sb.Append("    - CommandInteraction:  ").Append($"{CommandInteraction.CommandProfileId}").AppendLine();
+                if (DialogueInteraction != null)
+                {
+                    sb.Append("    - DialogueInteraction: ").Append($"{DialogueInteraction.DialogueBankName}").AppendLine();
+                    sb.Append("      - ActiveDialogueCueId:  ").Append($"{DialogueInteraction.ActiveDialogueCueId}").AppendLine();
+                    sb.Append("      - PlayerConditionIds:   ").Append($"{string.Join(", ", DialogueInteraction.PlayerConditionIds)}").AppendLine();
+                }
+            }
+
             sb.AppendLine();
         }
 

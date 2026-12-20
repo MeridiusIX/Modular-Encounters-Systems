@@ -72,7 +72,7 @@ namespace ModularEncountersSystems.Missions
             SaveData();
         }
 
-        // This adds the PersistantEventConditionIds to the activation checks of Custom-type contracts.
+        // This adds the PersistentEventConditionIds to the activation checks of Custom-type contracts.
         public static MyActivationCustomResults CustomCanActivateContract(long contractId, long playerId)
         {
             MyActivationCustomResults result = MyActivationCustomResults.Success;

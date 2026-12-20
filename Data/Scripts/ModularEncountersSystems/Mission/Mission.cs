@@ -442,9 +442,23 @@ namespace ModularEncountersSystems.Missions
             }
 
             var storeItem = StoreProfile.OrderItems[index];
+            MyDefinitionId? itemId = storeItem.GetItemId();
+
+            if (storeItem.ItemType == StoreProfileItemTypes.RandomCraftable)
+                itemId = EconomyHelper.GetRandomCraftableItemId(storeItem, null);
+
+            if (storeItem.ItemType == StoreProfileItemTypes.RandomItem)
+                itemId = EconomyHelper.GetRandomItemId(storeItem, null);
+
+            if (!itemId.HasValue || !EconomyHelper.AllItemIds.Contains(itemId.Value))
+            {
+                result = default(MyAddContractResultWrapper);
+                result.Success = false;
+                return false;
+            }
 
             int amount = storeItem.GetAmount(false);
-            int reward = (int)((int)storeItem.GetPrice(105, false) * amount);
+            int reward = (int)((int)storeItem.GetPrice(105, false, overrideId: itemId) * amount);
 
             MyAPIGateway.Players.RequestChangeBalance(ownerId, reward);
 
@@ -454,9 +468,12 @@ namespace ModularEncountersSystems.Missions
                 collateral: 0,
                 duration: Duration,
                 endBlockId: targetBlock.Entity.EntityId,
-                itemTypeId: storeItem.GetItemId(),
+                itemTypeId: itemId.Value,
                 itemAmount: amount
                 );
+
+            newAcquisition.RewardReputation = ReputationReward;
+            newAcquisition.FailReputationPrice = FailReputationPrice;
 
             Contract contractAcquisitionObject = new Contract();
             contractAcquisitionObject.MissionReference = this;

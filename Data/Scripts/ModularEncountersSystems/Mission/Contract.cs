@@ -129,7 +129,11 @@ namespace ModularEncountersSystems.Missions
             LeadPlayer.ProgressionData.Tags.Add($"LeadPlayer@{ContractId}");
 
             foreach (var player in Players)
+            {
                 player.ProgressionData.Tags.Add($"@{ContractId}");
+                if (player != LeadPlayer)
+                    MyVisualScriptLogicProvider.ShowNotification($"You have joined {LeadPlayer.Player.DisplayName}'s contract '{MissionReference.Title}'.", 20000, "White", player.Player.IdentityId);
+            }
 
             // Remove all other contracts with this type contract blocks
             if (this.MissionReference.Profile.Exclusive)

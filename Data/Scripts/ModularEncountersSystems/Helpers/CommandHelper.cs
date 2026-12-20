@@ -335,7 +335,10 @@ namespace ModularEncountersSystems.Helpers {
 
                     if ((int)waypointProfile.Waypoint > 2) {
 
-                        BehaviorLogger.Write(action.ProfileSubtypeId + ": Creating an Entity/Relative Waypoint", BehaviorDebugEnum.Command);
+                        if (action != null)
+                            BehaviorLogger.Write(action.ProfileSubtypeId + ": Creating an Entity/Relative Waypoint", BehaviorDebugEnum.Command);
+                        else
+                            BehaviorLogger.Write("Bot Interaction: Creating an Entity/Relative Waypoint", BehaviorDebugEnum.Command);
 
                         if (waypointProfile.RelativeEntity == RelativeEntityType.Self)
                             this.Waypoint = waypointProfile.GenerateEncounterWaypoint(RemoteControl);

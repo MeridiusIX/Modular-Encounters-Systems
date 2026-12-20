@@ -19,6 +19,15 @@ namespace ModularEncountersSystems.Helpers
 
         public static string ReplaceId(NpcData npcData, string tag, Vector3D remotecontrolposition = new Vector3D())
         {
+            // Use new system is markers are present.
+            if (tag.Contains("{Pattern.") ||
+                tag.Contains("{NPC.") ||
+                tag.Contains("{CustomString.") ||
+                tag.Contains("{CustomCounterVariable.") ||
+                tag.Contains("{CustomVector3D.") ||
+                tag.Contains("{SandboxVariable."))
+                return TextVariableHelper.ProcessTextVariables(tag, npcData);
+
             if (npcData != null) {
 
                 var SpawnGroupName = npcData.SpawnGroupName;

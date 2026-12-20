@@ -41,6 +41,7 @@ namespace ModularEncountersSystems.Logging {
 		Target = 1 << 22,
 		Dev = 1 << 23,
 		BehaviorLog = 1 << 24,
+        Bot = 1 << 25,
 
 	}
 
@@ -61,6 +62,7 @@ namespace ModularEncountersSystems.Logging {
 		public static StringBuilder Collision = new StringBuilder();
 		public static StringBuilder Despawn = new StringBuilder();
 		public static StringBuilder Dev = new StringBuilder();
+		public static StringBuilder Bot = new StringBuilder();
 		public static StringBuilder Error = new StringBuilder();
 		public static StringBuilder General = new StringBuilder();
 		public static StringBuilder Owner = new StringBuilder();
@@ -153,6 +155,9 @@ namespace ModularEncountersSystems.Logging {
 
 			if (type == BehaviorDebugEnum.Dev)
 				WriteToBuilder(msg, type, Dev, forceGameLog);
+
+			if (type == BehaviorDebugEnum.Bot)
+				WriteToBuilder(msg, type, Bot, forceGameLog);
 
 			if (type == BehaviorDebugEnum.Error)
             {

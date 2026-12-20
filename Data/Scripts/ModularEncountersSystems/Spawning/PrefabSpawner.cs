@@ -51,34 +51,32 @@ namespace ModularEncountersSystems.Spawning {
 
 		}
 
-		public static bool ProcessSpawning(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context) {
-
-			if (!path.SpawnType.HasFlag(SpawningType.Creature)) {
-
+		public static bool ProcessSpawning(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context)
+        {
+			if (!path.SpawnType.HasFlag(SpawningType.Creature))
+            {
 				//Do Voxels First
-				SpawnVoxels(spawnCollection, path);
+				var voxelmaps = SpawnVoxels(spawnCollection, path);
 
 				//Then Do Prefabs
-				SpawnPrefab(spawnCollection, path, environment, context);
-
-			} else {
-
+				SpawnPrefab(spawnCollection, path, environment, context, voxelmaps);
+			}
+            else
+            {
 				//Determine if Creatures are Keen or jTurp
-
 			}
 
-
-
 			return true;
-
 		}
 
-		public static void SpawnVoxels(SpawnGroupCollection spawnCollection, PathDetails path) {
+		public static List<long> SpawnVoxels(SpawnGroupCollection spawnCollection, PathDetails path)
+        {
+            List<long> voxelmaps = new List<long>();
 
-			if (spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count > 0) {
-
-				for (int i = 0; i < spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count; i++) {
-
+			if (spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count > 0)
+            {
+				for (int i = 0; i < spawnCollection.SpawnGroup.SpawnGroup.Voxels.Count; i++)
+                {
 					var voxel = spawnCollection.SpawnGroup.SpawnGroup.Voxels[i];
 					Vector3D coords = path.SpawnMatrix.Translation + voxel.Offset; //Was Transform
 					MatrixD matrixVoxel = MatrixD.CreateWorld(coords);
@@ -88,46 +86,45 @@ namespace ModularEncountersSystems.Spawning {
 					if (spawnCollection.Conditions.CustomVoxelMaterial.Count > i)
 						material = spawnCollection.Conditions.CustomVoxelMaterial[i];
 
-					try {
-
-						if (!voxel.CenterOffset) {
-							//MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Red");
+					try
+                    {
+						if (!voxel.CenterOffset)
+                        {
+                            //MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Red");
 							voxelSpawn = MyAPIGateway.Session.VoxelMaps.CreateVoxelMapFromStorageName(voxel.StorageName, voxel.StorageName, coords);
-
-						} else {
-							//MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Green");
+						}
+                        else
+                        {
+                            //MyVisualScriptLogicProvider.ShowNotificationToAll("voxel.CenterOffset", 10000, "Green");
 							voxelSpawn = MyAPIGateway.Session.VoxelMaps.CreatePredefinedVoxelMap(voxel.StorageName, material, matrixVoxel, false);
-
 						}
 
-						if (voxelSpawn != null) {
-
-							if (spawnCollection.Conditions.AlignVoxelsToSpawnMatrix) {
-
+						if (voxelSpawn != null)
+                        {
+                            voxelmaps.Add(voxelSpawn.EntityId);
+							if (spawnCollection.Conditions.AlignVoxelsToSpawnMatrix)
+                            {
 								var newMatrix = MatrixD.CreateWorld(voxelSpawn.WorldMatrix.Translation, path.SpawnMatrix.Forward, path.SpawnMatrix.Up);
 								voxelSpawn.SetWorldMatrix(newMatrix);
-
 							}
-
                         }
                         else
                         {
 							//MyVisualScriptLogicProvider.ShowNotificationToAll("voxelSpawn is null", 12000, "Red");
 						}
 
-					} catch (Exception e) {
-
-						//TODO: Add Exception Message
-
 					}
-
+                    catch (Exception e)
+                    {
+						//TODO: Add Exception Message
+					}
 				}
-
 			}
 
+            return voxelmaps;
 		}
 
-		public static void SpawnPrefab(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context) {
+		public static void SpawnPrefab(SpawnGroupCollection spawnCollection, PathDetails path, EnvironmentEvaluation environment, string context, List<long> voxelmaps = null) {
 
 			string spawnGroupTimeStamp = DateTime.Now.ToString();
 			string faction = spawnCollection.SelectRandomFaction();
@@ -206,6 +203,7 @@ namespace ModularEncountersSystems.Spawning {
 				npcData.Forward = path.SpawnMatrix.Forward;
 				npcData.Up = path.SpawnMatrix.Up;
                 npcData.Context = context;
+                npcData.VoxelMapIds = voxelmaps;
 
                 npcData.ParentId = spawnCollection.ParentId;
 

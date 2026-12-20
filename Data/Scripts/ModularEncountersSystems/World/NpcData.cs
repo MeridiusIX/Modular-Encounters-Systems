@@ -21,6 +21,7 @@ using System.Text;
 using VRage;
 using VRage.Game.Entity;
 using VRage.Game.ModAPI;
+using VRage.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.World {
@@ -447,6 +448,9 @@ namespace ModularEncountersSystems.World {
 		[ProtoMember(50)]
         public List<BotEntity> Bots;
 
+		[ProtoMember(51)]
+        public List<long> VoxelMapIds;
+
         //Non-Serialized Data
         [ProtoIgnore]
 		public Dictionary<string, Vector3D> CustomVector3Ds;
@@ -623,6 +627,7 @@ namespace ModularEncountersSystems.World {
 			CustomStrings = new Dictionary<string, string>();
 			CustomCountersVariables = new Dictionary<string, int>();
 			Bots = new List<BotEntity>();
+			VoxelMapIds = new List<long>();
 			CustomVector3Ds = new Dictionary<string, Vector3D>();
 			CustomVector3DsSerializeable = new List<KeyValuePair<string, Vector3D>>();
 
@@ -1299,6 +1304,16 @@ namespace ModularEncountersSystems.World {
 			sb.Append(" - OriginalName:        ").Append(FriendlyName).AppendLine();
 			sb.Append(" - Score (WIP):         ").Append(Score).AppendLine();
 			sb.Append(" - EventInstanceId:     ").Append(EventInstanceId).AppendLine();
+
+            List<string> voxelMaps = new List<string>();
+            if (VoxelMapIds != null)
+                foreach (var id in VoxelMapIds)
+                {
+                    IMyEntity vm = null;
+                    if (MyAPIGateway.Entities.TryGetEntityById(id, out vm) && vm as IMyVoxelMap != null)
+                        voxelMaps.Add((vm as IMyVoxelMap).StorageName);
+                }
+			sb.Append(" - VoxelMaps:           ").Append(string.Join(", ", voxelMaps)).AppendLine();
 
             sb.AppendLine();
             sb.Append(" - Bots:                ").Append(Bots.Count).AppendLine();

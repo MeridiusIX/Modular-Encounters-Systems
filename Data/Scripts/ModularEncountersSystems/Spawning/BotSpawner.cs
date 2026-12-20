@@ -1,4 +1,4 @@
-﻿using ModularEncountersSystems.API;
+using ModularEncountersSystems.API;
 using ModularEncountersSystems.Behavior;
 using ModularEncountersSystems.Configuration;
 using ModularEncountersSystems.Core;
@@ -179,7 +179,7 @@ namespace ModularEncountersSystems.Spawning
                         behavior.CurrentGrid.OccupiedSeatIds.Add(cockpit.EntityId);
                         MyAPIGateway.Utilities.InvokeOnGameThread(() => behavior.CurrentGrid.OccupiedSeatIds.Remove(cockpit.EntityId), StartAt: MyAPIGateway.Session.GameplayFrameCounter + 5);
 
-                        var loc = cockpit.PositionComp.WorldVolume.Center;
+                        var loc = cockpit.GetPosition();
 
                         coords = MatrixD.CreateWorld(loc, behavior.Grid.RemoteControl.WorldMatrix.Backward, behavior.Grid.RemoteControl.WorldMatrix.Up);
                     }
@@ -284,15 +284,26 @@ namespace ModularEncountersSystems.Spawning
                     if (!appliedTags.Contains(t))
                         appliedTags.Add(t);
 
+                BotBlockInteraction botBlockInteraction = null;
+                BotBlockInteraction.TryCreate(profile.BlockInteractionType, profile.InteractionBlockId, profile.InteractionBlockName, behavior?.CurrentGrid, out botBlockInteraction);
+
+                BotCommandInteraction botCommandInteraction = null;
+                BotCommandInteraction.TryCreate(profile.InteractionCommandId, out botCommandInteraction);
+
+                BotDialogueInteraction botDialogueInteraction = null;
+                BotDialogueInteraction.TryCreate(profile.InteractionDialogueBank, profile.InteractionActiveDialogueCueId, out botDialogueInteraction, profile.InteractionPlayerConditionIds);
+
                 BotEntity botEntity = new BotEntity(character, profile, npc, character)
                 {
-                    Tags = appliedTags
+                    Tags = appliedTags,
+                    BlockInteraction = botBlockInteraction,
+                    CommandInteraction = botCommandInteraction,
+                    DialogueInteraction = botDialogueInteraction,
                 };
             }
 
             else if (!useBuiltIn && APIs.AiEnabledApiLoaded)
             {
-
                 //Logger.Write("API for AiEnabled Detected");
                 var position = new MyPositionAndOrientation(coords);
                 APIs.AiEnabled.SpawnBotQueued(position, profile.SerializedData, grid, owner);
@@ -374,8 +385,18 @@ namespace ModularEncountersSystems.Spawning
             foreach (var bot in bots)
             {
 
-                if (bot as MyAnimalBotDefinition == null)
+                var animalBot = bot as MyAnimalBotDefinition;
+
+                if (animalBot == null)
                     continue;
+
+                if (animalBot.WildlifeCategory == MyWildlifeCategory.None)
+                {
+
+                    animalBot.WildlifeCategory = animalBot.BehaviorType == "Spider" ? MyWildlifeCategory.Spider : MyWildlifeCategory.Wolf;
+                    SpawnLogger.Write($"Detected missing WildlifeCategory in Bot Definition '{bot.Id.SubtypeName}'. Defaulting to '{animalBot.WildlifeCategory.ToString()}'", SpawnerDebugEnum.Error, true);
+
+                }
 
                 var animal = new MyPlanetAnimal();
                 animal.AnimalType = bot.Id.SubtypeName;

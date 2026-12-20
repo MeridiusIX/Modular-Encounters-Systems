@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Text;
 using VRageMath;
 using static ModularEncountersSystems.API.RemoteBotAPI;
+using static ModularEncountersSystems.Helpers.BotBlockInteraction;
 
 namespace ModularEncountersSystems.Spawning.Profiles {
 	public class BotSpawnProfile {
@@ -26,6 +27,15 @@ namespace ModularEncountersSystems.Spawning.Profiles {
         public bool SpawnInMainCockpit;
 		public Vector3I Color;
         public List<SkinSetEnum> AssetOverrideSets;
+
+        // Interactions
+        public BlockInteractionType BlockInteractionType;
+        public string InteractionBlockId;
+        public string InteractionBlockName;
+        public string InteractionCommandId;
+        public string InteractionDialogueBank;
+        public string InteractionActiveDialogueCueId;
+        public List<string> InteractionPlayerConditionIds;
 
         // AiEnabled
 		public bool UseAiEnabled;
@@ -72,10 +82,18 @@ namespace ModularEncountersSystems.Spawning.Profiles {
             LootContainerId = "";
             ChatMessageSetId = "";
 			SpawnBlocks = new List<string>();
-            SpawnSeated = true;
+            SpawnSeated = false;
             SpawnInMainCockpit = false;
 			Color = new Vector3I(300, 300, 300);
 			AssetOverrideSets = new List<SkinSetEnum>();
+
+            BlockInteractionType = BlockInteractionType.Contract;
+            InteractionBlockId = "";
+            InteractionBlockName = "";
+            InteractionCommandId = "";
+            InteractionDialogueBank = "";
+            InteractionActiveDialogueCueId = "";
+            InteractionPlayerConditionIds = new List<string>();
 
 			CanUseAirNodes = false;
 			CanUseSpaceNodes = false;
@@ -187,6 +205,55 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				if (tag.Contains("[AssetOverrideSets:")) {
 
 					TagParse.TagSkinSetEnumCheck(tag, ref AssetOverrideSets);
+					continue;
+
+				}
+
+				if (tag.Contains("[BlockInteractionType:")) {
+
+					TagParse.TagBlockInteractionTypeEnumCheck(tag, ref BlockInteractionType);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionBlockId:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionBlockId);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionBlockName:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionBlockName);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionCommandId:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionCommandId);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionDialogueBank:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionDialogueBank);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionActiveDialogueCueId:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionActiveDialogueCueId);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionPlayerConditionIds:")) {
+
+					TagParse.TagStringListCheck(tag, ref InteractionPlayerConditionIds);
 					continue;
 
 				}

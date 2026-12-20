@@ -2072,13 +2072,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             {
                                 if (actions.BotSpawnBlockOverrides.Count <= 0)
                                 {
-                                    if (botProfile.SpawnBlocks.Contains(b.BlockDefinition.Id.ToString()))
-                                        spawnBlocks.Add(b);
+                                    if (b.FatBlock != null && (actions.BotSpawnBlockNameOverrides.Count <= 0 || (actions.BotSpawnBlockNameOverrides.Count > 0 && actions.BotSpawnBlockNameOverrides.Contains(b.FatBlock.DisplayNameText))))
+                                        if (botProfile.SpawnBlocks.Contains(b.BlockDefinition.Id.ToString()))
+                                            spawnBlocks.Add(b);
                                 }
                                 else
                                 {
-                                    if (actions.BotSpawnBlockOverrides.Contains(b.BlockDefinition.Id.ToString()))
-                                        spawnBlocks.Add(b);
+                                    if (b.FatBlock != null && (actions.BotSpawnBlockNameOverrides.Count <= 0 || (actions.BotSpawnBlockNameOverrides.Count > 0 && actions.BotSpawnBlockNameOverrides.Contains(b.FatBlock.DisplayNameText))))
+                                        if (actions.BotSpawnBlockOverrides.Contains(b.BlockDefinition.Id.ToString()))
+                                            spawnBlocks.Add(b);
                                 }
                             }
                             if (spawnBlocks.Count <= 0 && actions.BotSpawnPointOverrides.Count <= 0)
@@ -2157,6 +2159,30 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                     var npcData = _behavior?.CurrentGrid?.Npc ?? null;
                     if (npcData != null)
                         npcData.EjectBots(actions.BotTags);
+                }
+
+                // ChangeBotInteractionActiveCueId
+                lastAction = "ChangeBotInteractionActiveCueId";
+                if (actions.ChangeBotInteractionActiveCueId)
+                {
+                    var npcData = _behavior?.CurrentGrid?.Npc ?? null;
+                    if (npcData != null)
+                    {
+                        foreach (var bot in npcData.Bots)
+                        {
+                            if (actions.BotTags != null && actions.BotTags.Count > 0)
+                            {
+                                foreach (var tag in actions.BotTags)
+                                {
+                                    if (bot.Tags.Contains(tag) && bot.InteractionAvailable && bot.DialogueInteraction != null)
+                                    {
+                                        bot.DialogueInteraction.SetActiveDialogueCueId(actions.BotInteractionActiveCueId);
+                                        continue;
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // SetWeaponsToMinRange

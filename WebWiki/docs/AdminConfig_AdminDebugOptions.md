@@ -5,6 +5,7 @@ These commands can be used to force spawn random or specific spawn groups, enabl
 Here is a list of command categories:
 
 [**BehaviorDebug**](#behaviordebug)  
+[**Create**](#create)  
 [**Debug**](#debug)  
 [**Info**](#info)  
 [**Spawn**](#spawn)  
@@ -19,6 +20,24 @@ Here is a list of command categories:
 |Description:|This chat command allows you to enable various forms of logging for Behavior Related events. This can help you troubleshoot issues.|
 |Allowed Value1:|`Action`<br />`AutoPilot`<br />`BehaviorMode`<br />`BehaviorSetup`<br />`BehaviorSpecific`<br />`Chat`<br />`Command`<br />`Condition`<br />`Collision`<br />`Dev`<br />`Error`<br />`GameLog` (enable this to write enabled events to game log)<br />`General`<br />`Owner`<br />`Settings`<br />`Spawn`<br />`Startup`<br />`TargetAcquisition`<br />`TargetEvaluation`<br />`Thrust`<br />`Trigger`<br />`Weapon`<br />`Target`|
 |Allowed Value2:|`true`<br />`false`|
+
+# Create
+
+|Setting:|Create Event Area|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Create.Event.Area.Name#Radius`|
+|Description:|This chat command saves a set of profiles for an Event around your current position to your clipboard, as a starting point to edit: Player Condition, Event Condition, Event, Event Action and Chat profiles, all named after `Name`. The Player Condition checks for players within `Radius` meters of your position. It also adds a GPS at your position for all players, named after the area and its radius.|
+|Allowed Value for `Name`:|Any Name Without `.` or `#`|
+|Allowed Value for `Radius`:|Any Integer Greater Than 0|
+
+|Setting:|Create Zone|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.Create.Zone.Name#Radius`|
+|Description:|This chat command saves a Zone profile for your current position to your clipboard. The zone is named `Zone` followed by `Name`, with `Radius` in meters. Near a planet it also gets `[PlanetaryZone:]`, `[PlanetName:]`, `[Direction:]` and `[HeightOffset:]` so the zone stays at that spot on the planet. It also adds a GPS at your position for all players, named after the zone and its radius.|
+|Allowed Value for `Name`:|Any Name Without `.` or `#`|
+|Allowed Value for `Radius`:|Any Integer Greater Than 0|
 
 # Debug
 

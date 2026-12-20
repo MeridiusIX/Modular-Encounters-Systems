@@ -33,6 +33,9 @@ namespace ModularEncountersSystems.Spawning.Profiles {
         public string InteractionBlockId;
         public string InteractionBlockName;
         public string InteractionCommandId;
+        public string InteractionDialogueBank;
+        public string InteractionActiveDialogueCueId;
+        public List<string> InteractionPlayerConditionIds;
 
         // AiEnabled
 		public bool UseAiEnabled;
@@ -88,6 +91,9 @@ namespace ModularEncountersSystems.Spawning.Profiles {
             InteractionBlockId = "";
             InteractionBlockName = "";
             InteractionCommandId = "";
+            InteractionDialogueBank = "";
+            InteractionActiveDialogueCueId = "";
+            InteractionPlayerConditionIds = new List<string>();
 
 			CanUseAirNodes = false;
 			CanUseSpaceNodes = false;
@@ -227,6 +233,27 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				if (tag.Contains("[InteractionCommandId:")) {
 
 					TagParse.TagStringCheck(tag, ref InteractionCommandId);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionDialogueBank:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionDialogueBank);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionActiveDialogueCueId:")) {
+
+					TagParse.TagStringCheck(tag, ref InteractionActiveDialogueCueId);
+					continue;
+
+				}
+
+				if (tag.Contains("[InteractionPlayerConditionIds:")) {
+
+					TagParse.TagStringListCheck(tag, ref InteractionPlayerConditionIds);
 					continue;
 
 				}

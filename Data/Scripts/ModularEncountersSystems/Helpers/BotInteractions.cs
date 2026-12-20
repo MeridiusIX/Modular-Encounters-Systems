@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using ModularEncountersSystems.Behavior.Subsystems;
 using ModularEncountersSystems.Behavior.Subsystems.Trigger;
 using ModularEncountersSystems.Entities;
+using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using ProtoBuf;
 using Sandbox.Game.Components;
@@ -140,7 +142,7 @@ namespace ModularEncountersSystems.Helpers
             finally
             {
                 if (errors != null && errors.Count > 0)
-                    BehaviorLogger.Write($"Errors: {string.Join("\n", errors)}", BehaviorDebugEnum.Bot);
+                    BehaviorLogger.Write($"Errors: {string.Join("\n", errors)}", BehaviorDebugEnum.Error);
             }
         }
     }
@@ -166,7 +168,10 @@ namespace ModularEncountersSystems.Helpers
 
             CommandProfile commandProfile = null;
             if (!ProfileManager.CommandProfiles.TryGetValue(commandProfileId, out commandProfile))
+            {
+                BehaviorLogger.Write($"Bot Interaction: Could not find Command Profile '{commandProfileId}' - Bot Interaction cannot be created.", BehaviorDebugEnum.Error);
                 return false;
+            }
 
             result = new BotCommandInteraction(commandProfileId);
 
@@ -177,16 +182,123 @@ namespace ModularEncountersSystems.Helpers
         {
             CommandProfile commandProfile = null;
             if (!ProfileManager.CommandProfiles.TryGetValue(CommandProfileId, out commandProfile))
+            {
+                BehaviorLogger.Write($"Bot Interaction: Could not find Command Profile '{CommandProfileId}' - Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
                 return false;
+            }
 
             if (grid == null)
+            {
+                BehaviorLogger.Write($"Bot Interaction: Grid is null. Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
                 return false;
+            }
 
             var newCommand = new Command();
             newCommand.PrepareCommand(grid.Behavior, commandProfile, null, null, 0, 0);
             BehaviorLogger.Write("Bot Interaction: Sending Command: " + newCommand.CommandCode, BehaviorDebugEnum.Command);
 
             CommandHelper.SendCommand(newCommand);
+
+            return true;
+        }
+    }
+
+    [ProtoContract]
+    public class BotDialogueInteraction
+    {
+        [ProtoMember(1)] public string DialogueBankName;
+        [ProtoMember(2)] public List<string> PlayerConditionIds;
+        [ProtoMember(3)] public string ActiveDialogueCueId;
+
+        public BotDialogueInteraction()
+        {
+
+        }
+
+        public BotDialogueInteraction(string dialogueBankName, string dialogueCueId, List<string> playerConditionIds = null)
+        {
+            this.DialogueBankName = dialogueBankName;
+            this.ActiveDialogueCueId = dialogueCueId;
+            this.PlayerConditionIds = playerConditionIds;
+        }
+
+        public static bool TryCreate(string dialogueBankName, string dialogueCueId, out BotDialogueInteraction result, List<string> playerConditionIds = null)
+        {
+            result = null;
+
+            if (!dialogueBankName.EndsWith(".xml"))
+                dialogueBankName += ".xml";
+
+            DialogueBank dialogueBank = ProfileManager.GetDialogueBank(dialogueBankName);
+            if (dialogueBank == null)
+            {
+                BehaviorLogger.Write($"Bot Interaction: DialogueBank '{dialogueBankName}' could not be found. Bot Interaction cannot be created.", BehaviorDebugEnum.Error);
+                return false;
+            }
+
+            result = new BotDialogueInteraction(dialogueBankName, dialogueCueId, playerConditionIds);
+
+            return true;
+        }
+
+        public void SetActiveDialogueCueId(string dialogueCueId)
+        {
+            this.ActiveDialogueCueId = dialogueCueId;
+        }
+
+        public bool Activate(BotEntity bot, GridEntity grid, BroadcastSystem broadcast, string dialogueCueId = null)
+        {
+            if (bot == null)
+            {
+                BehaviorLogger.Write($"Bot Interaction: Bot could not be found. Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
+                return false;
+            }
+
+            DialogueBank dialogueBank = ProfileManager.GetDialogueBank(DialogueBankName);
+            if (dialogueBank == null)
+            {
+                BehaviorLogger.Write($"Bot Interaction: DialogueBank '{DialogueBankName}' could not be found. Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
+                return false;
+            }
+
+            if (grid == null)
+            {
+                BehaviorLogger.Write($"Bot Interaction: Grid is null. Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
+                return false;
+            }
+
+            if (broadcast == null)
+            {
+                BehaviorLogger.Write($"Bot Interaction: Broadcast System is null - Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
+                return false;
+            }
+
+            string _dialogueCueId = ActiveDialogueCueId;
+            if (dialogueCueId != null)
+                _dialogueCueId = dialogueCueId;
+
+            ChatProfile chat = null;
+            if (!dialogueBank.GetChatProfile(_dialogueCueId, ref chat, true))
+            {
+                BehaviorLogger.Write($"Bot Interaction: Chat Profile defined in DialogueBank '{DialogueBankName}' cannot be found. Bot Interaction cannot be activated.", BehaviorDebugEnum.Error);
+                return false;
+            }
+
+            List<long> tempPlayerIdList = new List<long>();
+            if (PlayerConditionIds != null)
+                foreach (var player in PlayerManager.Players)
+                {
+                    if (PlayerCondition.ArePlayerConditionsMet(PlayerConditionIds, player.Player.IdentityId, true, bot.Bot.GetPosition()))
+                        tempPlayerIdList.Add(player.Player.IdentityId);
+                }
+            else
+                tempPlayerIdList = PlayerManager.Players.Select(x => x.Player.IdentityId).ToList();
+
+            chat.Author = bot.Bot.DisplayName;
+            chat.IgnoreAntennaRequirement = true;
+            chat.IgnoredAntennaRangeOverride = 20;
+            BehaviorLogger.Write("Bot Interaction: Attempting Chat Broadcast.", BehaviorDebugEnum.Bot);
+            broadcast.BroadcastRequest(chat, null, tempPlayerIdList);
 
             return true;
         }

@@ -114,6 +114,12 @@ namespace ModularEncountersSystems.Watchers
                         if (!CurrentTarget.CustomFunctionInteraction.Activate())
                             MyAPIGateway.Utilities.ShowNotification("Failed to trigger bot custom function interaction.", 3000, MyFontEnum.Red);
                     }
+
+                    if (CurrentTarget.DialogueInteraction != null)
+                    {
+                        if (!CurrentTarget.DialogueInteraction.Activate(CurrentTarget, CurrentTarget.LinkedNpc.Grid, CurrentTarget.LinkedNpc.Grid.Behavior?.Broadcast))
+                            MyAPIGateway.Utilities.ShowNotification("Failed to trigger bot dialogue interaction.", 3000, MyFontEnum.Red);
+                    }
                 }
             }
         }

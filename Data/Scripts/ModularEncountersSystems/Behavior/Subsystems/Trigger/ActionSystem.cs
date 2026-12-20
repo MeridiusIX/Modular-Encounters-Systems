@@ -2161,6 +2161,30 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                         npcData.EjectBots(actions.BotTags);
                 }
 
+                // ChangeBotInteractionActiveCueId
+                lastAction = "ChangeBotInteractionActiveCueId";
+                if (actions.ChangeBotInteractionActiveCueId)
+                {
+                    var npcData = _behavior?.CurrentGrid?.Npc ?? null;
+                    if (npcData != null)
+                    {
+                        foreach (var bot in npcData.Bots)
+                        {
+                            if (actions.BotTags != null && actions.BotTags.Count > 0)
+                            {
+                                foreach (var tag in actions.BotTags)
+                                {
+                                    if (bot.Tags.Contains(tag) && bot.InteractionAvailable && bot.DialogueInteraction != null)
+                                    {
+                                        bot.DialogueInteraction.SetActiveDialogueCueId(actions.BotInteractionActiveCueId);
+                                        continue;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 // SetWeaponsToMinRange
                 lastAction = "SetWeaponsToMinRange";
                 if (actions.SetWeaponsToMinRange)

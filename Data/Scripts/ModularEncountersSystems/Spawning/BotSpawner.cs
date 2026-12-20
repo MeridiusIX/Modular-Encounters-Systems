@@ -290,17 +290,20 @@ namespace ModularEncountersSystems.Spawning
                 BotCommandInteraction botCommandInteraction = null;
                 BotCommandInteraction.TryCreate(profile.InteractionCommandId, out botCommandInteraction);
 
+                BotDialogueInteraction botDialogueInteraction = null;
+                BotDialogueInteraction.TryCreate(profile.InteractionDialogueBank, profile.InteractionActiveDialogueCueId, out botDialogueInteraction, profile.InteractionPlayerConditionIds);
+
                 BotEntity botEntity = new BotEntity(character, profile, npc, character)
                 {
                     Tags = appliedTags,
                     BlockInteraction = botBlockInteraction,
-                    CommandInteraction = botCommandInteraction
+                    CommandInteraction = botCommandInteraction,
+                    DialogueInteraction = botDialogueInteraction,
                 };
             }
 
             else if (!useBuiltIn && APIs.AiEnabledApiLoaded)
             {
-
                 //Logger.Write("API for AiEnabled Detected");
                 var position = new MyPositionAndOrientation(coords);
                 APIs.AiEnabled.SpawnBotQueued(position, profile.SerializedData, grid, owner);

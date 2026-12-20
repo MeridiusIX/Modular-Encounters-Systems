@@ -39,6 +39,8 @@ namespace ModularEncountersSystems.Entities
 
         [ProtoMember(8)] public BotCustomFunctionInteraction CustomFunctionInteraction;
 
+        [ProtoMember(9)] public BotDialogueInteraction DialogueInteraction;
+
         [ProtoIgnore] public IMyCharacter Bot;
 
         [ProtoIgnore] public IMyPlayer Player;
@@ -64,6 +66,8 @@ namespace ModularEncountersSystems.Entities
                 if (CommandInteraction != null)
                     return true;
                 if (CustomFunctionInteraction != null)
+                    return true;
+                if (DialogueInteraction != null)
                     return true;
 
                 return false;
@@ -325,9 +329,15 @@ namespace ModularEncountersSystems.Entities
             {
                 sb.Append("  - Interactions:").AppendLine();
                 if (BlockInteraction != null)
-                    sb.Append("    - BlockInteraction:    ").AppendLine($"{BlockInteraction.BlockName} ({BlockInteraction.BlockDefinitionId}) : {BlockInteraction.InteractionType}").AppendLine();
+                    sb.Append("    - BlockInteraction:    ").Append($"{BlockInteraction.BlockName} ({BlockInteraction.BlockDefinitionId}) : {BlockInteraction.InteractionType}").AppendLine();
                 if (CommandInteraction != null)
-                    sb.Append("    - CommandInteraction:  ").AppendLine($"{CommandInteraction.CommandProfileId}").AppendLine();
+                    sb.Append("    - CommandInteraction:  ").Append($"{CommandInteraction.CommandProfileId}").AppendLine();
+                if (DialogueInteraction != null)
+                {
+                    sb.Append("    - DialogueInteraction: ").Append($"{DialogueInteraction.DialogueBankName}").AppendLine();
+                    sb.Append("      - ActiveDialogueCueId:  ").Append($"{DialogueInteraction.ActiveDialogueCueId}").AppendLine();
+                    sb.Append("      - PlayerConditionIds:   ").Append($"{string.Join(", ", DialogueInteraction.PlayerConditionIds)}").AppendLine();
+                }
             }
 
             sb.AppendLine();

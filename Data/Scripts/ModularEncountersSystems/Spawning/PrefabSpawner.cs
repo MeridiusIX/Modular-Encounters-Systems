@@ -60,6 +60,22 @@ namespace ModularEncountersSystems.Spawning {
 
 				//Then Do Prefabs
 				SpawnPrefab(spawnCollection, path, environment, context, voxelmaps);
+
+				if (spawnCollection.PrefabIndexes.Count > 0 && spawnCollection.SpawnedPrefabs == 0) {
+
+					foreach (var id in voxelmaps) {
+
+						var voxelMap = MyAPIGateway.Entities.GetEntityById(id) as IMyVoxelMap;
+
+						if (voxelMap != null)
+							voxelMap.Close();
+
+					}
+
+					return false;
+
+				}
+
 			}
             else
             {

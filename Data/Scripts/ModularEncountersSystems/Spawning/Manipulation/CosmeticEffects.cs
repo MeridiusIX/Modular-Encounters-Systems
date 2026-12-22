@@ -83,46 +83,52 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 
 		}
 
-		public static void ReplaceColorsAndSkins(MyObjectBuilder_CubeBlock block, ManipulationProfile profile) {
-
+		public static void ReplaceColorsAndSkins(MyObjectBuilder_CubeBlock block, ManipulationProfile profile)
+        {
 			var blockColor = new Vector3(block.ColorMaskHSV.X, block.ColorMaskHSV.Y, block.ColorMaskHSV.Z);
 			var blockSkin = block.SkinSubtypeId;
 
-            if (blockSkin == null) {
+            if (blockSkin == null)
                 blockSkin = "";
-            }
 
 			//Replace Colors
 			string outputSkin = "";
 
-			foreach (var pair in profile.ColorReferencePairs) {
-
+			foreach (var pair in profile.ColorReferencePairs)
+            {
 				if (!blockColor.Equals(pair.Key, 0.001f))
 					continue;
 
 				block.ColorMaskHSV = pair.Value;
 				blockColor = pair.Value;
 				break;
-
 			}
 
-			//Replace Skins
-			foreach (var pair in profile.ColorSkinReferencePairs) {
+            for (int i = 0; i < profile.RecolorHuesFrom.Count; i++)
+            {
+                if (profile.RecolorHuesTo.Count <= i)
+                    continue;
 
+				if (Math.Abs(blockColor.X - profile.RecolorHuesFrom[i]) > 0.001f)
+					continue;
+
+				block.ColorMaskHSV.X = (float)profile.RecolorHuesTo[i];
+				blockColor.X = (float)profile.RecolorHuesTo[i];
+				break;
+            }
+
+			//Replace Skins
+			foreach (var pair in profile.ColorSkinReferencePairs)
+            {
 				if (!blockColor.Equals(pair.Key, 0.001f))
 					continue;
 
 				block.SkinSubtypeId = pair.Value;
 				break;
-
 			}
 
-			if (profile.SkinReferencePairs.TryGetValue(blockSkin, out outputSkin)) {
-
+			if (profile.SkinReferencePairs.TryGetValue(blockSkin, out outputSkin))
 				block.SkinSubtypeId = profile.SkinReferencePairs[blockSkin];
-
-			}
-
 		}
 
 		public static void RandomBlockSkinning(MyObjectBuilder_CubeGrid cubeGrid, ManipulationProfile profile) {

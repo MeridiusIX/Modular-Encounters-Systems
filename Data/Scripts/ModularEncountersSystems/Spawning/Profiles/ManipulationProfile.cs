@@ -144,6 +144,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 		public List<Vector3> ReskinTarget;
 		public List<string> ReskinTargetBySkin;
 		public List<string> ReskinTexture;
+        public List<double> RecolorHuesFrom;
+        public List<double> RecolorHuesTo;
 
 		public bool SkinRandomBlocks;
 		public List<string> SkinRandomBlocksTextures;
@@ -345,6 +347,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 			ReskinTarget = new List<Vector3>();
 			ReskinTargetBySkin = new List<string>();
 			ReskinTexture = new List<string>();
+            RecolorHuesFrom = new List<double>();
+            RecolorHuesTo = new List<double>();
 
 			SkinRandomBlocks = false;
 			SkinRandomBlocksTextures = new List<string>();
@@ -1125,6 +1129,20 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				if (tag.StartsWith("[ReskinTexture:") == true) {
 
 					TagParse.TagStringListCheck(tag, ref this.ReskinTexture);
+
+				}
+
+				//RecolorHuesFrom
+				if (tag.StartsWith("[RecolorHuesFrom:") == true) {
+
+					TagParse.TagDoubleListCheck(tag, ref this.RecolorHuesFrom);
+
+				}
+
+				//RecolorHuesTo
+				if (tag.StartsWith("[RecolorHuesTo:") == true) {
+
+					TagParse.TagDoubleListCheck(tag, ref this.RecolorHuesTo);
 
 				}
 

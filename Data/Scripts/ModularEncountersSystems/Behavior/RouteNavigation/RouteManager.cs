@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
 using VRageMath;
+using static ModularEncountersSystems.Behavior.PathManager;
 
 namespace ModularEncountersSystems.Behavior
 {
@@ -155,6 +157,57 @@ namespace ModularEncountersSystems.Behavior
             }
 
             return true;
+        }
+
+        public class RouteClosestPoint
+        {
+            public Route Route;
+            public Vector3D Position;
+            public double Distance;
+            public int CoordinateIndex;
+        }
+
+        public static RouteClosestPoint GetClosestRouteCoordinate(Vector3D position, TravelConditions conditions = null)
+        {
+            RouteClosestPoint closest = null;
+            double closestDistance = double.MaxValue;
+
+            foreach (Route route in Routes.Values)
+            {
+                if (!route.Active)
+                    continue;
+
+                if (conditions != null && conditions.CanFly && route.RequiresFlying)
+                    continue;
+
+                if (conditions != null &&
+                    !conditions.RequiredTags.All(tag => route.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)) &&
+                    conditions.ExcludedTags.Any(tag => route.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+                    continue;
+
+                for (int i = 0; i < route.Coordinates.Count; i++)
+                {
+                    double distance = Vector3D.Distance(
+                        position,
+                        route.Coordinates[i]
+                    );
+
+                    if (distance >= closestDistance)
+                        continue;
+
+                    closestDistance = distance;
+
+                    closest = new RouteClosestPoint()
+                    {
+                        Route = route,
+                        Position = route.Coordinates[i],
+                        CoordinateIndex = i,
+                        Distance = distance
+                    };
+                }
+            }
+
+            return closest;
         }
     }
 }

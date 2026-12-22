@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
+using VRageMath;
+using static ModularEncountersSystems.Behavior.PathManager;
 
 namespace ModularEncountersSystems.Behavior
 {
@@ -80,13 +83,42 @@ namespace ModularEncountersSystems.Behavior
             return null;
         }
 
-        public static List<Node> GetNodesWithTags(List<string> requiredTags, List<string> excludedTags)
+        public static Node GetClosestNode(Vector3D position, TravelConditions conditions = null)
+        {
+            Node closestNode = null;
+            double closestDistance = double.MaxValue;
+
+            foreach (var n in Nodes)
+            {
+                if (!n.Value.Active)
+                    continue;
+
+                if (conditions != null &&
+                    !conditions.RequiredTags.All(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)) &&
+                    conditions.ExcludedTags.Any(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+                    continue;
+
+                double distance = Vector3D.Distance(position, n.Value.Position);
+
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestNode = n.Value;
+                }
+            }
+
+            return closestNode;
+        }
+
+        public static List<Node> GetNodesWithConditions(TravelConditions conditions)
         {
             List<Node> nodes = new List<Node>();
 
             foreach (var n in Nodes)
             {
-                if (!PathManager.TagsAllowed(n.Value.Tags, requiredTags, excludedTags))
+                if (conditions != null &&
+                    !conditions.RequiredTags.All(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)) &&
+                    conditions.ExcludedTags.Any(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
                     continue;
 
                 nodes.Add(n.Value);

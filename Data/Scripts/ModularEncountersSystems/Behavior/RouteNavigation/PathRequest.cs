@@ -2,26 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using static ModularEncountersSystems.Behavior.PathManager;
 
 namespace ModularEncountersSystems.Behavior
 {
     public class PathRequest
     {
         public Node Destination;
-
-        public List<string> RequiredTags = new List<string>();
-        public List<string> ExcludedTags = new List<string>();
-
-        public bool CanFly;
+        public TravelConditions Conditions;
 
         public string GetCacheKey()
         {
-            var required = NormalizeTags(RequiredTags);
-            var excluded = NormalizeTags(ExcludedTags);
+            var required = NormalizeTags(Conditions.RequiredTags);
+            var excluded = NormalizeTags(Conditions.ExcludedTags);
 
             StringBuilder builder = new StringBuilder();
 
-            builder.Append(CanFly ? "1" : "0");
+            builder.Append(Conditions.CanFly ? "1" : "0");
 
             builder.Append("|R:");
             AppendTags(builder, required);

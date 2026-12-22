@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ModularEncountersSystems.Files;
 using VRageMath;
 
 namespace ModularEncountersSystems.Behavior
@@ -46,7 +47,7 @@ namespace ModularEncountersSystems.Behavior
         {
             Node destination = request.Destination;
 
-            if (!NodeAllowed(startNode, request) || !NodeAllowed(destination, request))
+            if (!NodeAllowed(startNode, request.Conditions) || !NodeAllowed(destination, request.Conditions))
                 return null;
 
             List<Node> openSet = new List<Node>();
@@ -85,12 +86,12 @@ namespace ModularEncountersSystems.Behavior
 
                 foreach (var route in current.OutgoingRoutes)
                 {
-                    if (!RouteAllowed(route, request))
+                    if (!RouteAllowed(route, request.Conditions))
                         continue;
 
                     Node nextNode = route.GetNextNode(current);
 
-                    if (nextNode == null || !NodeAllowed(nextNode, request) || closedSet.Contains(nextNode))
+                    if (nextNode == null || !NodeAllowed(nextNode, request.Conditions) || closedSet.Contains(nextNode))
                         continue;
 
                     double tentativeGScore = gScore[current] + route.Cost;
@@ -136,23 +137,23 @@ namespace ModularEncountersSystems.Behavior
             return Vector3D.Distance(current.Position, destination.Position);
         }
 
-        private static bool NodeAllowed(Node node, PathRequest request)
+        private static bool NodeAllowed(Node node, TravelConditions conditions)
         {
             if (node == null || !node.Active)
                 return false;
 
-            return TagsAllowed(node.Tags, request.RequiredTags, request.ExcludedTags);
+            return TagsAllowed(node.Tags, conditions.RequiredTags, conditions.ExcludedTags);
         }
 
-        private static bool RouteAllowed(Route route, PathRequest request)
+        private static bool RouteAllowed(Route route, TravelConditions conditions)
         {
             if (route == null || !route.Active)
                 return false;
 
-            if (route.RequiresFlying && !request.CanFly)
+            if (route.RequiresFlying && !conditions.CanFly)
                 return false;
 
-            return TagsAllowed(route.Tags, request.RequiredTags, request.ExcludedTags);
+            return TagsAllowed(route.Tags, conditions.RequiredTags, conditions.ExcludedTags);
         }
 
         public static bool TagsAllowed(IEnumerable<string> availableTags, List<string> requiredTags, List<string> excludedTags)
@@ -222,6 +223,63 @@ namespace ModularEncountersSystems.Behavior
                     existingPath.Invalidate();
 
                 cachedPaths[cacheKey] = path;
+            }
+        }
+
+        public class TravelConditions
+        {
+            public bool CanFly;
+            public List<string> RequiredTags;
+            public List<string> ExcludedTags;
+        }
+
+        public class NetworkEntryPoint
+        {
+            public Node Node;
+            public Route Route;
+
+            public Vector3D Position;
+            public double Distance;
+
+            public int CoordinateIndex;
+
+            public bool IsNode
+            {
+                get { return Node != null; }
+            }
+
+            public bool IsRoute
+            {
+                get { return Route != null; }
+            }
+        }
+
+        public static NetworkEntryPoint GetClosestNetworkEntryPoint(Vector3D position, PathRequest request)
+        {
+            NetworkEntryPoint entryPoint;
+
+            var closestNode = NodeManager.GetClosestNode(position, request.Conditions);
+            var nodeDist = Vector3D.Distance(closestNode.Position, position);
+            var closestPointOnRoute = RouteManager.GetClosestRouteCoordinate(position, request.Conditions);
+
+            if (nodeDist < closestPointOnRoute.Distance)
+            {
+                return entryPoint = new NetworkEntryPoint()
+                {
+                    Node = closestNode,
+                    Position = closestNode.Position,
+                    Distance = nodeDist,
+                };
+            }
+            else
+            {
+                return entryPoint = new NetworkEntryPoint()
+                {
+                    Route = closestPointOnRoute.Route,
+                    Position = closestPointOnRoute.Position,
+                    Distance = closestPointOnRoute.Distance,
+                    CoordinateIndex = closestPointOnRoute.CoordinateIndex,
+                };
             }
         }
     }

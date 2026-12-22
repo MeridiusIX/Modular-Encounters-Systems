@@ -109,6 +109,9 @@ namespace ModularEncountersSystems.World {
 			if (spawn == SpawningType.Creature)
 				return Settings.Creatures.TimeoutDuration;
 
+			if (spawn == SpawningType.DroneEncounter)
+				return Settings.DroneEncounters.TimeoutDuration;
+
 			return 0;
 		
 		}
@@ -135,6 +138,9 @@ namespace ModularEncountersSystems.World {
 
 			if (spawn == SpawningType.Creature)
 				return Settings.Creatures.TimeoutSpawnLimit;
+
+			if (spawn == SpawningType.DroneEncounter)
+				return Settings.DroneEncounters.TimeoutSpawnLimit;
 
 			return 0;
 
@@ -163,6 +169,9 @@ namespace ModularEncountersSystems.World {
 			if (spawn == SpawningType.Creature)
 				return Settings.Creatures.TimeoutRadius;
 
+			if (spawn == SpawningType.DroneEncounter)
+				return Settings.DroneEncounters.TimeoutRadius;
+
 			return 0;
 
 		}
@@ -189,6 +198,9 @@ namespace ModularEncountersSystems.World {
 
 			if (spawn == SpawningType.Creature)
 				return Settings.Creatures.UseTimeout;
+
+			if (spawn == SpawningType.DroneEncounter)
+				return Settings.DroneEncounters.UseTimeout;
 
 			return false;
 

@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ModularEncountersSystems.Entities;
+using ModularEncountersSystems.Files;
+using ModularEncountersSystems.Logging;
+using VRageMath;
+
+namespace ModularEncountersSystems.Behavior
+{
+    public class PlanetRelativeCoordinate
+    {
+        public Vector3D Direction;
+        public double Height;
+    }
+
+    public class Route : IPathDependency
+    {
+        public string RouteId;
+
+        private bool _active = true;
+        public bool Active
+        {
+            get { return _active; }
+            set
+            {
+                if (_active == value)
+                    return;
+
+                _active = value;
+
+                PathManager.IncrementGraphRevision();
+
+                if (!_active)
+                    InvalidateDependentPaths();
+            }
+        }
+        public RouteType RouteType;
+        public double Cost;
+        public bool Bidirectional;
+        public bool RequiresFlying;
+
+        public string PlanetName;
+
+        public List<Vector3D> Coordinates = new List<Vector3D>();
+        private List<PlanetRelativeCoordinate> _planetRelativeCoordinates = new List<PlanetRelativeCoordinate>();
+        private List<Vector3D> _worldCoordinates = new List<Vector3D>();
+
+        private HashSet<string> _tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public IEnumerable<string> Tags
+        {
+            get { return _tags; }
+        }
+
+        public Node StartNode;
+        public Node EndNode;
+
+        private HashSet<ShortestPath> _dependentPaths = new HashSet<ShortestPath>();
+
+        public Route(RouteDefinition definition)
+        {
+            RouteId = definition.RouteId;
+            Active = definition.Active;
+            RouteType = definition.Type;
+            Bidirectional = definition.Bidirectional;
+            RequiresFlying = definition.RequiresFlying;
+            PlanetName = definition.PlanetName ?? "";
+            _tags = new HashSet<string>(definition.Tags ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+
+            if (definition.PlanetRelativeCoordinates != null)
+                foreach (var coordinate in definition.PlanetRelativeCoordinates)
+                    _planetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
+                    {
+                        Direction = new Vector3D(coordinate.X, coordinate.Y, coordinate.Z),
+                        Height = coordinate.Height
+                    });
+
+            if (definition.WorldCoordinates != null)
+                foreach (var coordinate in definition.WorldCoordinates)
+                    _worldCoordinates.Add(new Vector3D(coordinate.X, coordinate.Y, coordinate.Z));
+        }
+
+        public bool CalculateCoordinates()
+        {
+            Coordinates.Clear();
+
+            if (string.IsNullOrEmpty(PlanetName))
+            {
+                if (_worldCoordinates.Count != 0)
+                {
+                    SpawnLogger.Write($"'{RouteId}' is a planetary route (PlanetName not empty) but defines WorldCoordinates.", SpawnerDebugEnum.Error);
+                    return false;
+                }
+
+                PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+                if (planet == null)
+                {
+                    SpawnLogger.Write($"Could not find planet defined in {RouteId}. Cannot normalize coordinates.", SpawnerDebugEnum.Error);
+                    return false;
+                }
+
+                foreach (var c in _planetRelativeCoordinates)
+                    Coordinates.Add(planet.SurfaceCoordsAtPosition(planet.Center() + c.Direction) + c.Direction * c.Height);
+            }
+            else
+            {
+                if (_planetRelativeCoordinates.Count != 0)
+                {
+                    SpawnLogger.Write($"'{RouteId}' is a worldspace route (PlanetName is empty) but defines PlanetRelativeCoordinates.", SpawnerDebugEnum.Error);
+                    return false;
+                }
+
+                foreach (var c in _worldCoordinates)
+                    Coordinates.Add(c);
+            }
+
+            return true;
+        }
+
+        public Node GetNextNode(Node currentNode)
+        {
+            if (StartNode == currentNode)
+                return EndNode;
+
+            if (Bidirectional && EndNode == currentNode)
+                return StartNode;
+
+            return null;
+        }
+
+        public void RegisterPath(ShortestPath path)
+        {
+            _dependentPaths.Add(path);
+        }
+
+        public void UnregisterPath(ShortestPath path)
+        {
+            _dependentPaths.Remove(path);
+        }
+
+        public void InvalidateDependentPaths()
+        {
+            foreach (var path in _dependentPaths.ToList())
+                path.Invalidate();
+        }
+
+        public bool HasTag(string tag)
+        {
+            return _tags.Contains(tag);
+        }
+
+        public bool AddTag(string tag)
+        {
+            if (string.IsNullOrWhiteSpace(tag))
+                return false;
+
+            if (!_tags.Add(tag))
+                return false;
+
+            OnTagsChanged();
+            return true;
+        }
+
+        public bool RemoveTag(string tag)
+        {
+            if (!_tags.Remove(tag))
+                return false;
+
+            OnTagsChanged();
+            return true;
+        }
+
+        public void ClearTags()
+        {
+            if (_tags.Count == 0)
+                return;
+
+            _tags.Clear();
+            OnTagsChanged();
+        }
+
+        private void OnTagsChanged()
+        {
+            PathManager.IncrementGraphRevision();
+            InvalidateDependentPaths();
+        }
+    }
+}

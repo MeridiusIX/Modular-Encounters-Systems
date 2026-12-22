@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using VRageMath;
+
+namespace ModularEncountersSystems.Behavior
+{
+    public static class PathManager
+    {
+        public static long GraphRevision { get; private set; }
+
+        public static void IncrementGraphRevision()
+        {
+            GraphRevision++;
+        }
+
+        public static ShortestPath GetPath(Node startNode, PathRequest request)
+        {
+            if (startNode == null || request == null || request.Destination == null)
+                return null;
+
+            if (!startNode.Active || !request.Destination.Active)
+                return null;
+
+            string cacheKey = request.GetCacheKey();
+
+            Dictionary<string, ShortestPath> cachedPaths;
+
+            if (startNode.Destinations.TryGetValue(request.Destination, out cachedPaths))
+            {
+                ShortestPath cachedPath;
+
+                if (cachedPaths.TryGetValue(cacheKey, out cachedPath))
+                {
+                    if (cachedPath.Valid && cachedPath.GraphRevision == GraphRevision)
+                        return cachedPath;
+
+                    cachedPath.Invalidate();
+                }
+            }
+
+            return CalculatePath(startNode, request, cacheKey);
+        }
+
+        private static ShortestPath CalculatePath(Node startNode, PathRequest request, string cacheKey)
+        {
+            Node destination = request.Destination;
+
+            if (!NodeAllowed(startNode, request) || !NodeAllowed(destination, request))
+                return null;
+
+            List<Node> openSet = new List<Node>();
+            HashSet<Node> closedSet = new HashSet<Node>();
+
+            Dictionary<Node, double> gScore = new Dictionary<Node, double>();
+            Dictionary<Node, Node> cameFromNode = new Dictionary<Node, Node>();
+            Dictionary<Node, Route> cameFromRoute = new Dictionary<Node, Route>();
+
+            openSet.Add(startNode);
+            gScore[startNode] = 0;
+
+            while (openSet.Count > 0)
+            {
+                Node current = GetLowestCostNode(openSet, gScore, destination);
+
+                if (current == destination)
+                {
+                    CreateCachedPaths(startNode, destination, cameFromNode, cameFromRoute, cacheKey);
+
+                    Dictionary<string, ShortestPath> paths;
+
+                    if (startNode.Destinations.TryGetValue(destination, out paths))
+                    {
+                        ShortestPath result;
+
+                        if (paths.TryGetValue(cacheKey, out result))
+                            return result;
+                    }
+
+                    return null;
+                }
+
+                openSet.Remove(current);
+                closedSet.Add(current);
+
+                foreach (var route in current.OutgoingRoutes)
+                {
+                    if (!RouteAllowed(route, request))
+                        continue;
+
+                    Node nextNode = route.GetNextNode(current);
+
+                    if (nextNode == null || !NodeAllowed(nextNode, request) || closedSet.Contains(nextNode))
+                        continue;
+
+                    double tentativeGScore = gScore[current] + route.Cost;
+
+                    double existingGScore;
+
+                    if (gScore.TryGetValue(nextNode, out existingGScore) && tentativeGScore >= existingGScore)
+                        continue;
+
+                    cameFromNode[nextNode] = current;
+                    cameFromRoute[nextNode] = route;
+                    gScore[nextNode] = tentativeGScore;
+
+                    if (!openSet.Contains(nextNode))
+                        openSet.Add(nextNode);
+                }
+            }
+
+            return null;
+        }
+
+        private static Node GetLowestCostNode(List<Node> openSet, Dictionary<Node, double> gScore, Node destination)
+        {
+            Node lowestNode = null;
+            double lowestScore = double.MaxValue;
+
+            foreach (var node in openSet)
+            {
+                double score = gScore[node] + GetHeuristic(node, destination);
+
+                if (score < lowestScore)
+                {
+                    lowestScore = score;
+                    lowestNode = node;
+                }
+            }
+
+            return lowestNode;
+        }
+
+        private static double GetHeuristic(Node current, Node destination)
+        {
+            return Vector3D.Distance(current.Position, destination.Position);
+        }
+
+        private static bool NodeAllowed(Node node, PathRequest request)
+        {
+            if (node == null || !node.Active)
+                return false;
+
+            return TagsAllowed(node.Tags, request.RequiredTags, request.ExcludedTags);
+        }
+
+        private static bool RouteAllowed(Route route, PathRequest request)
+        {
+            if (route == null || !route.Active)
+                return false;
+
+            if (route.RequiresFlying && !request.CanFly)
+                return false;
+
+            return TagsAllowed(route.Tags, request.RequiredTags, request.ExcludedTags);
+        }
+
+        public static bool TagsAllowed(IEnumerable<string> availableTags, List<string> requiredTags, List<string> excludedTags)
+        {
+            availableTags = availableTags ?? new List<string>();
+            requiredTags = requiredTags ?? new List<string>();
+            excludedTags = excludedTags ?? new List<string>();
+
+            foreach (var tag in requiredTags)
+                if (!availableTags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+                    return false;
+
+            foreach (var tag in excludedTags)
+                if (availableTags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+                    return false;
+
+            return true;
+        }
+
+        private static void CreateCachedPaths(Node startNode, Node destination, Dictionary<Node, Node> cameFromNode, Dictionary<Node, Route> cameFromRoute, string cacheKey)
+        {
+            List<Node> pathNodes = new List<Node>();
+            List<Route> pathRoutes = new List<Route>();
+
+            Node current = destination;
+
+            pathNodes.Add(current);
+
+            while (current != startNode)
+            {
+                Node previousNode;
+                Route previousRoute;
+
+                if (!cameFromNode.TryGetValue(current, out previousNode) || !cameFromRoute.TryGetValue(current, out previousRoute))
+                    return;
+
+                pathRoutes.Add(previousRoute);
+
+                current = previousNode;
+                pathNodes.Add(current);
+            }
+
+            pathNodes.Reverse();
+            pathRoutes.Reverse();
+
+            // Create a separate remaining path for every node.
+            for (int i = 0; i < pathNodes.Count; i++)
+            {
+                Node cacheNode = pathNodes[i];
+
+                List<Node> remainingNodes = pathNodes.Skip(i).ToList();
+                List<Route> remainingRoutes = pathRoutes.Skip(i).ToList();
+
+                ShortestPath path = new ShortestPath(cacheNode, destination, remainingRoutes, remainingNodes, GraphRevision, cacheKey);
+
+                Dictionary<string, ShortestPath> cachedPaths;
+
+                if (!cacheNode.Destinations.TryGetValue(destination, out cachedPaths))
+                {
+                    cachedPaths = new Dictionary<string, ShortestPath>();
+                    cacheNode.Destinations.Add(destination, cachedPaths);
+                }
+
+                ShortestPath existingPath;
+
+                if (cachedPaths.TryGetValue(cacheKey, out existingPath))
+                    existingPath.Invalidate();
+
+                cachedPaths[cacheKey] = path;
+            }
+        }
+    }
+}

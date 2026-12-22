@@ -1,0 +1,160 @@
+using System;
+using System.Collections.Generic;
+using ModularEncountersSystems.Files;
+using ModularEncountersSystems.Logging;
+using Sandbox.ModAPI;
+using VRageMath;
+
+namespace ModularEncountersSystems.Behavior
+{
+    public static class RouteManager
+    {
+        public static Dictionary<string, Route> Routes = new Dictionary<string, Route>();
+
+        public static void LoadRoutes()
+        {
+            Routes.Clear();
+
+            string name = "Routes";
+            string path = $"Data\\Routes\\{name}.xml";
+
+            foreach (var mod in MyAPIGateway.Session.Mods)
+            {
+                if (!MyAPIGateway.Utilities.FileExistsInModLocation(path, mod))
+                    continue;
+
+                RoutesDefinition definition = null;
+
+                try
+                {
+                    using (var reader = MyAPIGateway.Utilities.ReadFileInModLocation(path, mod))
+                    {
+                        string contents = reader.ReadToEnd();
+                        definition = MyAPIGateway.Utilities.SerializeFromXML<RoutesDefinition>(contents);
+                    }
+                }
+                catch (Exception exc)
+                {
+                    SpawnLogger.Write($"Could not deserialize '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+                    continue;
+                }
+
+                if (definition == null || definition.Routes == null)
+                    continue;
+
+                foreach (var routeDefinition in definition.Routes)
+                {
+                    if (routeDefinition == null || string.IsNullOrWhiteSpace(routeDefinition.RouteId))
+                    {
+                        SpawnLogger.Write($"Skipping route with missing or invalid ID in '{name}.xml' of mod '{mod}'.", SpawnerDebugEnum.Pathing);
+                        continue;
+                    }
+
+                    if (Routes.ContainsKey(routeDefinition.RouteId))
+                        SpawnLogger.Write($"Duplicate Route ID '{routeDefinition.RouteId}' found in mod '{mod}'. Overriding the previously loaded definition.", SpawnerDebugEnum.Pathing);
+
+                    try
+                    {
+                        Route route = new Route(routeDefinition);
+                        Routes.Add(route.RouteId, route);
+                    }
+                    catch (Exception exc)
+                    {
+                        SpawnLogger.Write($"Could not create route '{routeDefinition.RouteId}' from file '{name}.xml' mod '{mod}'.", SpawnerDebugEnum.Error);
+                        SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+                    }
+                }
+            }
+        }
+
+        public static Route GetRoute(string routeId)
+        {
+            Route route = null;
+
+            if (string.IsNullOrWhiteSpace(routeId))
+                return null;
+
+            if (Routes.TryGetValue(routeId, out route))
+                return route;
+
+            return null;
+        }
+
+        public static void ResolveNodeReferences()
+        {
+            foreach (var node in NodeManager.Nodes.Values)
+            {
+                foreach (var routeId in node.IncomingRouteIds)
+                {
+                    Route route = GetRoute(routeId);
+
+                    if (route == null)
+                        continue;
+
+                    if (route.EndNode != null && route.EndNode != node)
+                    {
+                        SpawnLogger.Write($"Route '{routeId}' has multiple end nodes.", SpawnerDebugEnum.Error);
+                        continue;
+                    }
+
+                    route.EndNode = node;
+
+                    if (!node.IncomingRoutes.Contains(route))
+                        node.IncomingRoutes.Add(route);
+                }
+
+                foreach (var routeId in node.OutgoingRouteIds)
+                {
+                    Route route = GetRoute(routeId);
+
+                    if (route == null)
+                        continue;
+
+                    if (route.StartNode != null && route.StartNode != node)
+                    {
+                        SpawnLogger.Write($"Route '{routeId}' has multiple start nodes.", SpawnerDebugEnum.Error);
+                        continue;
+                    }
+
+                    route.StartNode = node;
+
+                    if (!node.OutgoingRoutes.Contains(route))
+                        node.OutgoingRoutes.Add(route);
+                }
+            }
+        }
+
+        public static bool CalculateRouteCosts()
+        {
+            foreach (Route route in Routes.Values)
+            {
+                if (route.RouteType == RouteType.CoordinateTransition)
+                {
+                    route.Cost = Vector3D.Distance(route.StartNode.Position, route.EndNode.Position);
+                    continue;
+                }
+
+                if (route.Coordinates.Count == 0)
+                {
+                    SpawnLogger.Write($"'{route.RouteId}' is RouteType 'Standard' but defines no valid coordinates.", SpawnerDebugEnum.Error);
+                    return false;
+                }
+
+                double cost = 0;
+                Vector3D previousPosition = route.StartNode.Position;
+
+                foreach (Vector3D coord in route.Coordinates)
+                {
+                    cost += Vector3D.Distance(previousPosition, coord);
+                    previousPosition = coord;
+                }
+
+                cost += Vector3D.Distance(previousPosition, route.EndNode.Position);
+                route.Cost = cost;
+            }
+
+            return true;
+        }
+    }
+}

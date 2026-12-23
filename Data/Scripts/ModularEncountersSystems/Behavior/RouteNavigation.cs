@@ -53,7 +53,7 @@ namespace ModularEncountersSystems.Behavior
             get { return _defaultWeaponProfile; }
         }
 
-        // Tags
+        // MES Logic Tags
         public string DestinationNodeId { get { return _behavior.AutoPilot.State.DestinationNodeId; } }
         public string SpawnNodeId { get { return _behavior.AutoPilot.State.SpawnNodeId; } }
         public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? (bool)_behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
@@ -71,6 +71,9 @@ namespace ModularEncountersSystems.Behavior
             _waitTime = MyAPIGateway.Session.GameDateTime;
         }
 
+        /// <summary>
+        /// The central behavior loop.
+        /// </summary>
         public void ProcessBehavior()
         {
             if (!MES_SessionCore.IsServer)
@@ -176,7 +179,7 @@ namespace ModularEncountersSystems.Behavior
                 switch (_stage)
                 {
                     case NavigationStage.FollowingRoute:
-                        ActivateNextEntryRouteCoordinate();
+                        ActivateNextRouteCoordinate();
                         break;
 
                     case NavigationStage.FollowingPath:
@@ -199,6 +202,9 @@ namespace ModularEncountersSystems.Behavior
             }
         }
 
+        /// <summary>
+        /// The initialization of the behavior. Processes the destination and spawn nodes, the entrypoint if the encounter did not spawn on a node.
+        /// </summary>
         private void InitializeNavigation()
         {
             PathRequest request = CreatePathRequest();
@@ -253,24 +259,31 @@ namespace ModularEncountersSystems.Behavior
             BehaviorLogger.Write("The selected network entry point is invalid.", BehaviorDebugEnum.AutoPilot);
         }
 
+        /// <summary>
+        /// Handles what happens when an encounter approaches a waypoint (coordinate on a route or position of node).
+        /// </summary>
         private void ProcessWaypointApproach()
         {
             Vector3D position = _behavior.RemoteControl.GetPosition();
 
+            // TODO: Possibly tune this distance.
             double arrivalDistance = 150 + _behavior.AutoPilot.Data.WaypointTolerance;
 
             if (Vector3D.Distance(_behavior.AutoPilot.State.CurrentWaypoint, position) <= arrivalDistance)
             {
                 switch (_stage)
                 {
+                    // An encounter not currently traversing the network reaches the point where it joins the network.
                     case NavigationStage.ApproachingNetwork:
                         JoinNetwork();
                         break;
 
+                    // An encounter traversing a route reaches a coordinate and proceeds to the next coordinate of the route.
                     case NavigationStage.FollowingRoute:
-                        AdvanceAlongRoute();
+                        ActivateNextRouteCoordinate();
                         break;
 
+                    // An encounter traversing the network reaches a node and proceeds to the next step of its path.
                     case NavigationStage.FollowingPath:
                         AdvanceAlongPath();
                         break;
@@ -289,22 +302,27 @@ namespace ModularEncountersSystems.Behavior
             }
         }
 
+        /// <summary>
+        /// Functionality to let an encounter not currently traversing the network, join the network.
+        /// </summary>
         private void JoinNetwork()
         {
-            // Joining at a node is immediate once the encounter reaches it.
-
             PathRequest request = CreatePathRequest();
             if (_entryRoute == null)
             {
+                // TODO: Not sure this makes sense - there would probably be no currentNode
                 BeginPathFromNode(_currentNode, request);
                 return;
             }
+
+            // TODO: What if the closest point is actually a node and note a place on a route? Or is this covered already?
 
             // The encounter has reached an actual coordinate on a route. It must travel to an endpoint before normal pathfinding resumes.
             SelectRouteEntryEndpoint(request);
 
             if (_entryEndpoint == null)
             {
+                // TODO: Ensure just returning here (and in other places where nullchecks fail) actually has some out where it eventually engages Retreat or goes to a random node or sth.
                 BehaviorLogger.Write("Could not determine a valid endpoint for the entry route.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
@@ -312,9 +330,12 @@ namespace ModularEncountersSystems.Behavior
             _routeCoordinateIndex = _entryCoordinateIndex;
             _stage = NavigationStage.FollowingRoute;
 
-            ActivateNextEntryRouteCoordinate();
+            ActivateNextRouteCoordinate();
         }
 
+        /// <summary>
+        /// When the encounter (not yet traversing the network) reaches an entrypoint at a route's coordinate, this analyzes in which direction the route should be traversed to get to the first node.
+        /// </summary>
         private void SelectRouteEntryEndpoint(PathRequest request)
         {
             if (!_entryRoute.Bidirectional)
@@ -338,6 +359,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (costToEnd == double.MaxValue && costToStart == double.MaxValue)
             {
+                // TODO: Figure out a backup plan so it doesn't get stuck here indefinitely.
                 _entryEndpoint = null;
                 return;
             }
@@ -345,13 +367,17 @@ namespace ModularEncountersSystems.Behavior
             _entryEndpoint = costToStart < costToEnd ? _entryRoute.StartNode : _entryRoute.EndNode;
         }
 
-        private void ActivateNextEntryRouteCoordinate()
+        /// <summary>
+        /// Functionality to activate the next coordinate on a route as the current waypoint of the encounter.
+        /// </summary>
+        private void ActivateNextRouteCoordinate()
         {
             List<Vector3D> coordinates = _entryRoute.Coordinates;
 
             if (coordinates == null || coordinates.Count == 0)
             {
-                BehaviorLogger.Write("Entry route has no resolved coordinates.", BehaviorDebugEnum.AutoPilot);
+                // TODO: This is probably a hard error since that should never be the case. Except for transfer routes?
+                BehaviorLogger.Write("Entry route has no resolved coordinates.", BehaviorDebugEnum.Error);
                 return;
             }
 
@@ -372,16 +398,15 @@ namespace ModularEncountersSystems.Behavior
             ActivateWaypoint(coordinates[nextIndex]);
         }
 
-        private void AdvanceAlongRoute()
-        {
-            ActivateNextEntryRouteCoordinate();
-        }
-
+        /// <summary>
+        /// Encounter is at a node and now begins pathing to its destination.
+        /// </summary>
         private void BeginPathFromNode(Node startNode, PathRequest request)
         {
             if (startNode == null)
             {
-                BehaviorLogger.Write("Cannot calculate a path from a null node.", BehaviorDebugEnum.AutoPilot);
+                // TODO: Figure out what should happen here
+                BehaviorLogger.Write("Cannot calculate a path from a null node.", BehaviorDebugEnum.Error);
                 return;
             }
 
@@ -389,6 +414,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentNode == _destinationNode)
             {
+                // TODO: Is this hooked up to anything? What should happen when the destination is reached?
                 _stage = NavigationStage.AtDestination;
                 return;
             }
@@ -397,6 +423,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentPath == null || !_currentPath.Valid)
             {
+                // TODO: Figure out what should happen here
                 BehaviorLogger.Write("No valid path exists to the destination node.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
@@ -406,6 +433,9 @@ namespace ModularEncountersSystems.Behavior
             AdvanceAlongPath();
         }
 
+        /// <summary>
+        /// The encounter has reached a node after traversing a route and selects the next route in its path.
+        /// </summary>
         private void AdvanceAlongPath()
         {
             if (_currentPath == null || !_currentPath.Valid)
@@ -415,19 +445,19 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
-            // The path contains the routes to take from the current node.
-            // GetNextNode determines the endpoint reached by traversing
-            // the selected route from the current node.
+            // The path contains the routes to take to the destination. GetNextNode returns the next route to follow from the current node.
             Route nextRoute = _currentPath.GetNextRoute(_currentNode);
 
             if (nextRoute == null)
             {
                 if (_currentNode == _destinationNode)
                 {
+                    // TODO: What happens now?
                     _stage = NavigationStage.AtDestination;
                     return;
                 }
 
+                // TODO: What happens now?
                 BehaviorLogger.Write("The path did not provide a next route.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
@@ -438,6 +468,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextNode == null)
             {
+                // TODO: What happens now?
                 BehaviorLogger.Write("The next route is not connected to the current node.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
@@ -450,6 +481,9 @@ namespace ModularEncountersSystems.Behavior
             ActivateNextPathCoordinate();
         }
 
+        /// <summary>
+        /// The encounter starts traversing the new route in its path.
+        /// </summary>
         private void ActivateNextPathCoordinate()
         {
             if (_currentRoute == null)
@@ -460,8 +494,16 @@ namespace ModularEncountersSystems.Behavior
             // A route with no waypoints connects its nodes directly.
             if (coordinates == null || coordinates.Count == 0)
             {
-                ReachNextPathNode();
-                return;
+                if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition)
+                {
+                    ReachNextPathNode();
+                    return;
+                }
+                else
+                {
+                    BehaviorLogger.Write("Route has no coordinates but is not of type CoordinateTransition.", BehaviorDebugEnum.AutoPilot);
+                    return;
+                }
             }
 
             _routeCoordinateIndex++;
@@ -475,6 +517,9 @@ namespace ModularEncountersSystems.Behavior
             ActivateWaypoint(coordinates[_routeCoordinateIndex]);
         }
 
+        /// <summary>
+        /// The encounter reaches the next node on its path after traversing a route.
+        /// </summary>
         private void ReachNextPathNode()
         {
             _currentNode = _entryEndpoint;
@@ -490,6 +535,9 @@ namespace ModularEncountersSystems.Behavior
             AdvanceAlongPath();
         }
 
+        /// <summary>
+        /// Activates the given position (route coordinate or node position) as the current waypoint of the encounter.
+        /// </summary>
         private void ActivateWaypoint(Vector3D position)
         {
             _behavior.ChangeCoreBehaviorMode(BehaviorMode.ApproachWaypoint);

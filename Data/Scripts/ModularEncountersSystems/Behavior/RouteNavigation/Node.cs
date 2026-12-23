@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
+using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using VRageMath;
 
@@ -110,6 +112,37 @@ namespace ModularEncountersSystems.Behavior
             return true;
         }
 
+        public List<bool> ResolveRoutes()
+        {
+            List<bool> results = new List<bool>();
+
+            foreach (var inc in IncomingRouteIds)
+            {
+                var route = RouteManager.GetRoute(inc);
+                if (route != null)
+                {
+                    IncomingRoutes.Add(route);
+                    results.Add(true);
+                }
+                else
+                    results.Add(false);
+            }
+
+            foreach (var outg in OutgoingRouteIds)
+            {
+                var route = RouteManager.GetRoute(outg);
+                if (route != null)
+                {
+                    OutgoingRoutes.Add(route);
+                    results.Add(true);
+                }
+                else
+                    results.Add(false);
+            }
+
+            return results;
+        }
+
         public void RegisterPath(ShortestPath path)
         {
             _dependentPaths.Add(path);
@@ -183,6 +216,24 @@ namespace ModularEncountersSystems.Behavior
         {
             PathManager.IncrementGraphRevision();
             InvalidateDependentPaths();
+        }
+
+        public void GetNodeOverview(StringBuilder sb)
+        {
+            sb.Append($"- {NodeId} ({(Active ? "Active" : "Inactive")})").AppendLine();
+            sb.Append($"  - Radius:                   ").Append($"{Radius}m").AppendLine();
+            sb.Append($"  - Resolved Position:        ").Append(VectorHelper.GetGPS(NodeId, Position)).AppendLine();
+            sb.Append($"  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
+            sb.Append($"  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
+
+            foreach (var inc in IncomingRoutes)
+                sb.Append($"  - Incoming Routes:          ").Append(string.Join(", ", inc.Active ? inc.RouteId : $"{inc.RouteId} (Inactive)")).AppendLine();
+            foreach (var outg in IncomingRoutes)
+                sb.Append($"  - Outgoing Routes:          ").Append(string.Join(", ", outg.Active ? outg.RouteId : $"{outg.RouteId} (Inactive)")).AppendLine();
+
+            sb.Append($"  - Destinations ({Destinations.Count}):").AppendLine();
+            foreach (var dest in Destinations)
+                sb.Append($"  - {dest.Key.NodeId} ({dest.Value.Count} Paths)").AppendLine();
         }
     }
 }

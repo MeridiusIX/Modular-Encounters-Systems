@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ModularEncountersSystems.Files;
 using VRageMath;
+using static ModularEncountersSystems.Behavior.RouteManager;
 
 namespace ModularEncountersSystems.Behavior
 {
@@ -13,6 +14,14 @@ namespace ModularEncountersSystems.Behavior
         public static void IncrementGraphRevision()
         {
             GraphRevision++;
+        }
+
+        public static void Reset()
+        {
+            GraphRevision++;
+
+            foreach (Node node in NodeManager.Nodes.Values)
+                node.Destinations.Clear();
         }
 
         public static ShortestPath GetPath(Node startNode, PathRequest request)
@@ -257,31 +266,36 @@ namespace ModularEncountersSystems.Behavior
 
         public static NetworkEntryPoint GetClosestNetworkEntryPoint(Vector3D position, PathRequest request)
         {
-            NetworkEntryPoint entryPoint;
+            if (request == null || request.Conditions == null)
+                return null;
 
-            var closestNode = NodeManager.GetClosestNode(position, request.Conditions);
-            var nodeDist = Vector3D.Distance(closestNode.Position, position);
-            var closestPointOnRoute = RouteManager.GetClosestRouteCoordinate(position, request.Conditions);
+            Node closestNode = NodeManager.GetClosestNode(position, request.Conditions);
+            RouteClosestPoint closestPointOnRoute = RouteManager.GetClosestRouteCoordinate(position, request.Conditions);
 
-            if (nodeDist < closestPointOnRoute.Distance)
+            double nodeDistance = closestNode != null ? Vector3D.Distance(closestNode.Position, position) : double.MaxValue;
+            double routeDistance = closestPointOnRoute != null ? closestPointOnRoute.Distance : double.MaxValue;
+
+            if (closestNode == null && closestPointOnRoute == null)
+                return null;
+
+            if (nodeDistance <= routeDistance)
             {
-                return entryPoint = new NetworkEntryPoint()
+                return new NetworkEntryPoint()
                 {
                     Node = closestNode,
                     Position = closestNode.Position,
-                    Distance = nodeDist,
+                    Distance = nodeDistance,
+                    CoordinateIndex = -1
                 };
             }
-            else
+
+            return new NetworkEntryPoint()
             {
-                return entryPoint = new NetworkEntryPoint()
-                {
-                    Route = closestPointOnRoute.Route,
-                    Position = closestPointOnRoute.Position,
-                    Distance = closestPointOnRoute.Distance,
-                    CoordinateIndex = closestPointOnRoute.CoordinateIndex,
-                };
-            }
+                Route = closestPointOnRoute.Route,
+                Position = closestPointOnRoute.Position,
+                Distance = routeDistance,
+                CoordinateIndex = closestPointOnRoute.CoordinateIndex
+            };
         }
     }
 }

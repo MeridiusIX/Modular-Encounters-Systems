@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 
 namespace ModularEncountersSystems.Behavior
 {
@@ -79,6 +81,21 @@ namespace ModularEncountersSystems.Behavior
             }
 
             return null;
+        }
+
+        public void GetPathOverview(StringBuilder sb)
+        {
+            sb.Append("- Cache Key:                  ").Append(CacheKey).AppendLine();
+            sb.Append("  - Destination:              ").Append(Endpoint.NodeId).AppendLine();
+            sb.Append("  - Valid:                    ").Append(Valid).AppendLine();
+            sb.Append("  - Graph Revision:           ").Append(GraphRevision).AppendLine();
+            sb.Append("  - Cost:                     ").Append(Cost).AppendLine();
+            sb.Append("  - Cached in Nodes:          ").Append(string.Join(", ", _nodes)).AppendLine();
+
+            sb.Append($"  - Routes ({_routes.Count}):").AppendLine();
+            List<Route> routes = _routes.ToList();
+            for (int i = 0; i < _routes.Count; i++)
+                sb.Append($"    - Step {i}: {routes[i].RouteId}").AppendLine();
         }
     }
 }

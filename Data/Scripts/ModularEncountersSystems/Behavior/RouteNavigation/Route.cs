@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
+using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using VRageMath;
 
@@ -230,6 +232,23 @@ namespace ModularEncountersSystems.Behavior
         {
             PathManager.IncrementGraphRevision();
             InvalidateDependentPaths();
+        }
+
+        public void GetRouteOverview(StringBuilder sb)
+        {
+            sb.Append($"- {RouteId} ({(Active ? "Active" : "Inactive")})").AppendLine();
+            sb.Append($"  - Start Node:               ").Append(StartNode.NodeId).AppendLine();
+            sb.Append($"  - End Node:                 ").Append(EndNode.NodeId).AppendLine();
+            sb.Append($"  - Route Type:               ").Append(RouteType).AppendLine();
+            sb.Append($"  - Cost:                     ").Append(Cost).AppendLine();
+            sb.Append($"  - Bidirectional:            ").Append(Bidirectional).AppendLine();
+            sb.Append($"  - RequiresFlying:           ").Append(RequiresFlying).AppendLine();
+            sb.Append($"  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
+            sb.Append($"  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
+
+            sb.Append($"  - Coordinates ({Coordinates.Count}):").AppendLine();
+            for (int i = 0; i < Coordinates.Count; i++)
+                sb.Append($"    - {VectorHelper.GetGPS($"Index: {i}", Coordinates[i])}").AppendLine();
         }
     }
 }

@@ -70,6 +70,26 @@ namespace ModularEncountersSystems.Behavior
             }
         }
 
+        public static List<bool> ResolveAllNodePositions()
+        {
+            List<bool> results = new List<bool>();
+
+            foreach (var n in Nodes)
+                results.Add(n.Value.CalculatePosition());
+
+            return results;
+        }
+
+        public static List<bool> ResolveAllNodeRouteReferences()
+        {
+            List<bool> results = new List<bool>();
+
+            foreach (var n in Nodes)
+                results.AddRange(n.Value.ResolveRoutes());
+
+            return results;
+        }
+
         public static Node GetNode(string nodeId)
         {
             Node node = null;

@@ -70,19 +70,6 @@ namespace ModularEncountersSystems.Behavior
             }
         }
 
-        public static Route GetRoute(string routeId)
-        {
-            Route route = null;
-
-            if (string.IsNullOrWhiteSpace(routeId))
-                return null;
-
-            if (Routes.TryGetValue(routeId, out route))
-                return route;
-
-            return null;
-        }
-
         public static void ResolveNodeReferences()
         {
             foreach (var node in NodeManager.Nodes.Values)
@@ -157,6 +144,29 @@ namespace ModularEncountersSystems.Behavior
             }
 
             return true;
+        }
+
+        public static List<bool> ResolveAllRouteCoordinates()
+        {
+            List<bool> results = new List<bool>();
+
+            foreach (var r in Routes)
+                results.Add(r.Value.CalculateCoordinates());
+
+            return results;
+        }
+
+        public static Route GetRoute(string routeId)
+        {
+            Route route = null;
+
+            if (string.IsNullOrWhiteSpace(routeId))
+                return null;
+
+            if (Routes.TryGetValue(routeId, out route))
+                return route;
+
+            return null;
         }
 
         public class RouteClosestPoint

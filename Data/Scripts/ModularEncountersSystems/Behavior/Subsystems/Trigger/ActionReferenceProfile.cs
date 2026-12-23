@@ -565,7 +565,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public List<string> InstanceEventGroupReplaceKeys;
 		public List<string> InstanceEventGroupReplaceValues;
 
-
+        public bool ChangeRouteNavigation;
+        public string SetDestinationNodeId;
+        public string SetSpawnNodeId;
+        public bool SetCanNavigateFlyingRoutes;
+        public bool UnsetCanNavigateFlyingRoutesOverride;
+        public bool SetCanNavigateFlyingRoutesOverrideTo;
+        public bool SetRequiredRouteNavigationTags;
+        public bool UnsetRequiredRouteNavigationTagsOverride;
+        public List<string> SetRequiredRouteNavigationTagsOverrideTo;
+        public bool SetExcludedRouteNavigationTags;
+        public bool UnsetExcludedRouteNavigationTagsOverride;
+        public List<string> SetExcludedRouteNavigationTagsOverrideTo;
 
 		public Dictionary<string, Action<string, object>> EditorReference;
 
@@ -1121,6 +1132,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 			InstanceEventGroupReplaceKeys = new List<string>();
 			InstanceEventGroupReplaceValues = new List<string>();
 
+            ChangeRouteNavigation = false;
+            SetDestinationNodeId = "";
+            SetSpawnNodeId = "";
+            SetCanNavigateFlyingRoutes = false;
+            SetCanNavigateFlyingRoutesOverrideTo = true;
+            SetRequiredRouteNavigationTags = false;
+            UnsetRequiredRouteNavigationTagsOverride = false;
+            SetRequiredRouteNavigationTagsOverrideTo = new List<string>();
+            SetExcludedRouteNavigationTags = false;
+            UnsetExcludedRouteNavigationTagsOverride = false;
+            SetExcludedRouteNavigationTagsOverrideTo = new List<string>();
 
 
 		EditorReference = new Dictionary<string, Action<string, object>> {
@@ -1556,6 +1578,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"InstanceEventGroupId", (s, o) => TagParse.TagStringCheck(s, ref InstanceEventGroupId) },
                 {"InstanceEventGroupReplaceKeys", (s, o) => TagParse.TagStringListCheck(s, ref InstanceEventGroupReplaceKeys) },
                 {"InstanceEventGroupReplaceValues", (s, o) => TagParse.TagStringListCheck(s, ref InstanceEventGroupReplaceValues) },
+
+                {"ChangeRouteNavigation", (s, o) => TagParse.TagBoolCheck(s, ref ChangeRouteNavigation) },
+                {"SetDestinationNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetDestinationNodeId) },
+                {"SetSpawnNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetSpawnNodeId) },
+                {"SetCanNavigateFlyingRoutes", (s, o) => TagParse.TagBoolCheck(s, ref SetCanNavigateFlyingRoutes) },
+                {"SetCanNavigateFlyingRoutesOverrideTo", (s, o) => TagParse.TagBoolCheck(s, ref SetCanNavigateFlyingRoutesOverrideTo) },
+                {"SetRequiredRouteNavigationTags", (s, o) => TagParse.TagBoolCheck(s, ref SetRequiredRouteNavigationTags) },
+                {"UnsetRequiredRouteNavigationTagsOverride", (s, o) => TagParse.TagBoolCheck(s, ref UnsetRequiredRouteNavigationTagsOverride) },
+                {"SetRequiredRouteNavigationTagsOverrideTo", (s, o) => TagParse.TagStringListCheck(s, ref SetRequiredRouteNavigationTagsOverrideTo) },
+                {"SetExcludedRouteNavigationTags", (s, o) => TagParse.TagBoolCheck(s, ref SetExcludedRouteNavigationTags) },
+                {"UnsetExcludedRouteNavigationTagsOverride", (s, o) => TagParse.TagBoolCheck(s, ref UnsetExcludedRouteNavigationTagsOverride) },
+                {"SetExcludedRouteNavigationTagsOverrideTo", (s, o) => TagParse.TagStringListCheck(s, ref SetExcludedRouteNavigationTagsOverrideTo) },
 
                 };
 

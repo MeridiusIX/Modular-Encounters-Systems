@@ -54,11 +54,11 @@ namespace ModularEncountersSystems.Behavior
         }
 
         // Tags
-        public string DestinationNodeId = "";
-        public string SpawnNodeId = "";
-        public bool CanNavigateFlyingRoutes = true;
-        public List<string> RequiredTags = new List<string>();
-        public List<string> ExcludedTags = new List<string>();
+        public string DestinationNodeId { get { return _behavior.AutoPilot.State.DestinationNodeId; } }
+        public string SpawnNodeId { get { return _behavior.AutoPilot.State.SpawnNodeId; } }
+        public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? (bool)_behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
+        public List<string> RequiredTags { get { return _behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Active ? (List<string>)_behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Value : _behavior.AutoPilot.Data.RequiredTags; } }
+        public List<string> ExcludedTags { get { return _behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Active ? (List<string>)_behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Value : _behavior.AutoPilot.Data.ExcludedTags; } }
 
         public RouteNavigation(IBehavior behavior)
         {
@@ -205,11 +205,9 @@ namespace ModularEncountersSystems.Behavior
 
             _destinationNode = NodeManager.GetNode(DestinationNodeId);
 
+            // If the behavior is initialized before the destination has been set, hold.
             if (_destinationNode == null)
-            {
-                BehaviorLogger.Write($"Could not resolve destination node: {DestinationNodeId}", BehaviorDebugEnum.AutoPilot);
                 return;
-            }
 
             // An explicitly configured spawn node takes priority over finding the closest network entry point.
             if (!string.IsNullOrWhiteSpace(SpawnNodeId))
@@ -217,10 +215,7 @@ namespace ModularEncountersSystems.Behavior
                 _currentNode = NodeManager.GetNode(SpawnNodeId);
 
                 if (_currentNode == null)
-                {
-                    BehaviorLogger.Write($"Could not resolve spawn node: {SpawnNodeId}", BehaviorDebugEnum.AutoPilot);
                     return;
-                }
 
                 BeginPathFromNode(_currentNode, request);
                 return;
@@ -534,20 +529,7 @@ namespace ModularEncountersSystems.Behavior
 
         public void InitTags()
         {
-            if (string.IsNullOrWhiteSpace(_behavior.RemoteControl?.CustomData) == false)
-            {
-
-                var descSplit = _behavior.RemoteControl.CustomData.Split('\n');
-
-                foreach (var tag in descSplit)
-                {
-                    if (tag.Contains("[DestinationNodeId:")) { TagParse.TagStringCheck(tag, ref DestinationNodeId); }
-                    if (tag.Contains("[SpawnNodeId:")) { TagParse.TagStringCheck(tag, ref SpawnNodeId); }
-                    if (tag.Contains("[CanNavigateFlyingRoutes:")) { TagParse.TagBoolCheck(tag, ref CanNavigateFlyingRoutes); }
-                    if (tag.Contains("[RequiredTags:")) { TagParse.TagStringListCheck(tag, ref RequiredTags); }
-                    if (tag.Contains("[ExcludedTags:")) { TagParse.TagStringListCheck(tag, ref ExcludedTags); }
-                }
-            }
+            // Handled by AutopilotProfile
         }
 
         public override string ToString()

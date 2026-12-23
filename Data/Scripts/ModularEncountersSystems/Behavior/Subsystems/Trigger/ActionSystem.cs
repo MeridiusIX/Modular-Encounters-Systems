@@ -1923,6 +1923,72 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 if (actions.EnableAutopilot && _autopilot.State != null)
                     _autopilot.State.DisableAutopilot = false;
 
+
+                lastAction = "ChangeRouteNavigation";
+                if (actions.ChangeRouteNavigation)
+                {
+                    var state = _behavior.AutoPilot.State;
+
+                    if (actions.SetDestinationNodeId != "")
+                    {
+                        if (NodeManager.GetNode(actions.SetDestinationNodeId) == null)
+                            BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                        else
+                            state.DestinationNodeId = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, _behavior?.CurrentGrid?.Npc);
+                    }
+
+                    if (actions.SetSpawnNodeId != "")
+                    {
+                        if (NodeManager.GetNode(actions.SetSpawnNodeId) == null)
+                            BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetSpawnNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                        else
+                            state.SpawnNodeId = TextVariableHelper.ProcessTextVariables(actions.SetSpawnNodeId, _behavior?.CurrentGrid?.Npc);
+                    }
+
+                    if (actions.SetCanNavigateFlyingRoutes)
+                    {
+                        if (actions.UnsetCanNavigateFlyingRoutesOverride)
+                        {
+                            state.CanNavigateFlyingRoutesOverride.Active = false;
+                            state.CanNavigateFlyingRoutesOverride.Value = _behavior.AutoPilot.Data.CanNavigateFlyingRoutes;
+                        }
+                        else
+                        {
+                            state.CanNavigateFlyingRoutesOverride.Active = true;
+                            state.CanNavigateFlyingRoutesOverride.Value = actions.SetCanNavigateFlyingRoutesOverrideTo;
+                        }
+                    }
+
+                    if (actions.SetRequiredRouteNavigationTags)
+                    {
+                        if (actions.UnsetRequiredRouteNavigationTagsOverride)
+                        {
+                            state.RequiredRouteNavigationTagsOverride.Active = false;
+                            state.RequiredRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.RequiredTags;
+                        }
+                        else
+                        {
+                            state.RequiredRouteNavigationTagsOverride.Active = true;
+                            state.RequiredRouteNavigationTagsOverride.Value = actions.SetRequiredRouteNavigationTagsOverrideTo;
+                        }
+                    }
+
+                    if (actions.SetExcludedRouteNavigationTags)
+                    {
+                        if (actions.UnsetExcludedRouteNavigationTagsOverride)
+                        {
+                            state.ExcludedRouteNavigationTagsOverride.Active = false;
+                            state.ExcludedRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.ExcludedTags;
+                        }
+                        else
+                        {
+                            state.ExcludedRouteNavigationTagsOverride.Active = true;
+                            state.ExcludedRouteNavigationTagsOverride.Value = actions.SetExcludedRouteNavigationTagsOverrideTo;
+                        }
+                    }
+                }
+
+
                 //ChangeZoneAtPosition (While Inside Zone)
                 lastAction = "ChangeZoneAtPosition";
                 if (actions.ChangeZoneAtPosition || actions.ChangeZoneOnlyByName)

@@ -18,7 +18,7 @@ namespace ModularEncountersSystems.Behavior
 
             StringBuilder builder = new StringBuilder();
 
-            builder.Append(Conditions.CanFly ? "1" : "0");
+            builder.Append(Conditions.CanNavigateFlyingRoutes ? "1" : "0");
 
             builder.Append("|R:");
             AppendTags(builder, required);

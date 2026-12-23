@@ -150,7 +150,7 @@ namespace ModularEncountersSystems.Behavior
             if (route == null || !route.Active)
                 return false;
 
-            if (route.RequiresFlying && !conditions.CanFly)
+            if (route.RequiresFlying && !conditions.CanNavigateFlyingRoutes)
                 return false;
 
             return TagsAllowed(route.Tags, conditions.RequiredTags, conditions.ExcludedTags);
@@ -207,7 +207,8 @@ namespace ModularEncountersSystems.Behavior
                 List<Node> remainingNodes = pathNodes.Skip(i).ToList();
                 List<Route> remainingRoutes = pathRoutes.Skip(i).ToList();
 
-                ShortestPath path = new ShortestPath(cacheNode, destination, remainingRoutes, remainingNodes, GraphRevision, cacheKey);
+                double totalCost = remainingRoutes.Sum(route => route.Cost);
+                ShortestPath path = new ShortestPath(cacheNode, destination, totalCost, remainingRoutes, remainingNodes, GraphRevision, cacheKey);
 
                 Dictionary<string, ShortestPath> cachedPaths;
 
@@ -228,7 +229,7 @@ namespace ModularEncountersSystems.Behavior
 
         public class TravelConditions
         {
-            public bool CanFly;
+            public bool CanNavigateFlyingRoutes;
             public List<string> RequiredTags;
             public List<string> ExcludedTags;
         }

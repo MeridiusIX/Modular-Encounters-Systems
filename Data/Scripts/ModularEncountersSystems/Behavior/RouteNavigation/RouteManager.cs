@@ -177,7 +177,7 @@ namespace ModularEncountersSystems.Behavior
                 if (!route.Active)
                     continue;
 
-                if (conditions != null && conditions.CanFly && route.RequiresFlying)
+                if (conditions != null && conditions.CanNavigateFlyingRoutes && route.RequiresFlying)
                     continue;
 
                 if (conditions != null &&
@@ -187,10 +187,7 @@ namespace ModularEncountersSystems.Behavior
 
                 for (int i = 0; i < route.Coordinates.Count; i++)
                 {
-                    double distance = Vector3D.Distance(
-                        position,
-                        route.Coordinates[i]
-                    );
+                    double distance = Vector3D.Distance(position, route.Coordinates[i]);
 
                     if (distance >= closestDistance)
                         continue;

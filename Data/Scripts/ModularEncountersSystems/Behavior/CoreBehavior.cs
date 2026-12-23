@@ -84,6 +84,7 @@ namespace ModularEncountersSystems.Behavior {
 		private Nautical _nautical;
 		private NauticalRoutes _nauticalRoutes;
         private HorseNautical _horsenautical;
+        private RouteNavigation _routeNavigation;
 
         private Passive _passive;
 		private Patrol _patrol;
@@ -986,6 +987,28 @@ namespace ModularEncountersSystems.Behavior {
                 BehaviorSettings.ActiveBehaviorType = subclass;
                 return;
 
+            }
+
+            if (subclass == BehaviorSubclass.RouteNavigation)
+            {
+                if (_routeNavigation == null)
+                    _routeNavigation = new RouteNavigation(this);
+
+                ActiveBehavior = _routeNavigation;
+
+                if (BehaviorSettings.ActiveBehaviorType != subclass)
+                {
+                    Mode = BehaviorMode.Init;
+
+                    if (!BehaviorSettings.SubclassBehaviorDefaultsSet)
+                    {
+                        BehaviorSettings.SubclassBehaviorDefaultsSet = true;
+                        ActiveBehavior.SetDefaultTags();
+                    }
+                }
+
+                BehaviorSettings.ActiveBehaviorType = subclass;
+                return;
             }
 
 

@@ -128,6 +128,53 @@ namespace ModularEncountersSystems.Behavior
             return null;
         }
 
+        public double CalculateCostFromIndexToEnd(int index, bool invertDirection = false)
+        {
+            double cost = 0;
+            Vector3D previousPosition = Coordinates[index];
+
+            if (invertDirection)
+            {
+                if (!Bidirectional)
+                    return -1;
+
+                for (int i = index - 1; i >= 0; i--)
+                {
+                    cost += Vector3D.Distance(previousPosition, Coordinates[i]);
+                    previousPosition = Coordinates[i];
+                }
+                cost += Vector3D.Distance(previousPosition, StartNode.Position);
+            }
+            else
+            {
+                for (int i = index + 1; i < Coordinates.Count; i++)
+                {
+                    cost += Vector3D.Distance(previousPosition, Coordinates[i]);
+                    previousPosition = Coordinates[i];
+                }
+                cost += Vector3D.Distance(previousPosition, EndNode.Position);
+            }
+
+            return cost;
+        }
+
+        public int GetNextCoordinateIndex(int currentIndex, Node endpoint)
+        {
+            if (endpoint == EndNode)
+            {
+                int next = currentIndex + 1;
+                return next < Coordinates.Count ? next : -1;
+            }
+
+            if (endpoint == StartNode && Bidirectional)
+            {
+                int next = currentIndex - 1;
+                return next >= 0 ? next : -1;
+            }
+
+            return -1;
+        }
+
         public void RegisterPath(ShortestPath path)
         {
             _dependentPaths.Add(path);

@@ -1,4 +1,4 @@
-namespace ModularEncountersSystems.Behavior
+namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public interface IPathDependency
     {

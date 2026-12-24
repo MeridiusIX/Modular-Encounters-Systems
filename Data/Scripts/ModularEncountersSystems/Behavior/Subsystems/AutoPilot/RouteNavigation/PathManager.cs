@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ModularEncountersSystems.Files;
 using VRageMath;
-using static ModularEncountersSystems.Behavior.RouteManager;
+using static ModularEncountersSystems.Behavior.Subsystems.AutoPilot.RouteManager;
 
-namespace ModularEncountersSystems.Behavior
+namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public static class PathManager
     {

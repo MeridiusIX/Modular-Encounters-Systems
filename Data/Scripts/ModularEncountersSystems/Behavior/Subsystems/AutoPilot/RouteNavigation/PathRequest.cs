@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using static ModularEncountersSystems.Behavior.PathManager;
+using static ModularEncountersSystems.Behavior.Subsystems.AutoPilot.PathManager;
 
-namespace ModularEncountersSystems.Behavior
+namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public class PathRequest
     {

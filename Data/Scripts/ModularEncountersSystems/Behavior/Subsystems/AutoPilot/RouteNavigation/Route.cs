@@ -8,7 +8,7 @@ using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using VRageMath;
 
-namespace ModularEncountersSystems.Behavior
+namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public class PlanetRelativeCoordinate
     {

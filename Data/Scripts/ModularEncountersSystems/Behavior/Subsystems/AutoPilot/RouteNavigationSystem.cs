@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Text;
 
-namespace ModularEncountersSystems.Behavior
+namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public class RouteNavigationSystem
     {

@@ -100,7 +100,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         // Route Navigation
 
         [ProtoMember(23)]
-        public string DestinationNodeId;
+        public string DestinationNodeIdOverride;
 
         [ProtoMember(24)]
         public string SpawnNodeId;
@@ -164,7 +164,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             MinAltitudeOverride = -1;
 
-            DestinationNodeId = "";
+            DestinationNodeIdOverride = "";
             SpawnNodeId = "";
             CanNavigateFlyingRoutesOverride = new Override(false, true);
             RequiredRouteNavigationTagsOverride = new Override(false, new List<string>());

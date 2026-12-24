@@ -7,7 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using VRageMath;
-using static ModularEncountersSystems.Behavior.PathManager;
+using static ModularEncountersSystems.Behavior.Subsystems.AutoPilot.PathManager;
 
 namespace ModularEncountersSystems.Behavior
 {
@@ -54,7 +54,8 @@ namespace ModularEncountersSystems.Behavior
         }
 
         // MES Logic Tags
-        public string DestinationNodeId { get { return _behavior.AutoPilot.State.DestinationNodeId; } }
+        private string _destinationNodeId;
+        public string DestinationNodeId { get { return _behavior.AutoPilot.State.DestinationNodeIdOverride != "" ? _behavior.AutoPilot.State.DestinationNodeIdOverride : _destinationNodeId; } }
         public string SpawnNodeId { get { return _behavior.AutoPilot.State.SpawnNodeId; } }
         public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? (bool)_behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
         public List<string> RequiredTags { get { return _behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Active ? (List<string>)_behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Value : _behavior.AutoPilot.Data.RequiredTags; } }
@@ -64,6 +65,8 @@ namespace ModularEncountersSystems.Behavior
         {
             _subClass = BehaviorSubclass.RouteNavigation;
             _behavior = behavior;
+
+            _destinationNodeId = "";
 
             _defaultWeaponProfile = "MES-Weapons-GenericStandard";
 
@@ -577,7 +580,15 @@ namespace ModularEncountersSystems.Behavior
 
         public void InitTags()
         {
-            // Handled by AutopilotProfile
+            if (string.IsNullOrWhiteSpace(_behavior.RemoteControl?.CustomData) == false)
+            {
+                var descSplit = _behavior.RemoteControl.CustomData.Split('\n');
+
+                foreach (var tag in descSplit)
+                {
+                    if (tag.Contains("[DestinationNodeId:") == true) { TagParse.TagStringCheck(tag, ref _destinationNodeId); }
+                }
+            }
         }
 
         public override string ToString()

@@ -5,9 +5,9 @@ using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
 using VRageMath;
-using static ModularEncountersSystems.Behavior.PathManager;
+using static ModularEncountersSystems.Behavior.Subsystems.AutoPilot.PathManager;
 
-namespace ModularEncountersSystems.Behavior
+namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public static class RouteManager
     {

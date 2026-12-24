@@ -160,9 +160,7 @@ namespace ModularEncountersSystems.Behavior
                     NewAutoPilotMode.WaypointFromTarget
                 );
 
-                _behavior.ChangeCoreBehaviorMode(
-                    BehaviorMode.ApproachTarget
-                );
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.ApproachTarget);
 
                 _behavior.BehaviorTriggerB = true;
             }
@@ -199,9 +197,9 @@ namespace ModularEncountersSystems.Behavior
             {
                 _behavior.BehaviorActionA = false;
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.WaitAtWaypoint);
-                _behavior.AutoPilot.ActivateAutoPilot(_behavior.RemoteControl.GetPosition(), NewAutoPilotMode.LevelWithGravity); // TODO: Check if LevelWithGravity should be set like this
+                _behavior.AutoPilot.ActivateAutoPilot(_behavior.RemoteControl.GetPosition(), NewAutoPilotMode.LevelWithGravity);
                 _waitTime = MyAPIGateway.Session.GameDateTime;
-                _behavior.BehaviorTriggerC = true;
+                _behavior.BehaviorTriggerB = true;
             }
         }
 
@@ -236,6 +234,7 @@ namespace ModularEncountersSystems.Behavior
             if (entry == null)
             {
                 BehaviorLogger.Write("Could not find an eligible RouteNav network entry point.", BehaviorDebugEnum.AutoPilot);
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
 
@@ -313,20 +312,18 @@ namespace ModularEncountersSystems.Behavior
             PathRequest request = CreatePathRequest();
             if (_entryRoute == null)
             {
-                // TODO: Not sure this makes sense - there would probably be no currentNode
                 BeginPathFromNode(_currentNode, request);
                 return;
             }
 
-            // TODO: What if the closest point is actually a node and note a place on a route? Or is this covered already?
-
             // The encounter has reached an actual coordinate on a route. It must travel to an endpoint before normal pathfinding resumes.
             SelectRouteEntryEndpoint(request);
 
+            // If no valid entry point exists
             if (_entryEndpoint == null)
             {
-                // TODO: Ensure just returning here (and in other places where nullchecks fail) actually has some out where it eventually engages Retreat or goes to a random node or sth.
-                BehaviorLogger.Write("Could not determine a valid endpoint for the entry route.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write("Could not determine a valid endpoint for the entry route. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                InitializeNavigation();
                 return;
             }
 
@@ -362,7 +359,6 @@ namespace ModularEncountersSystems.Behavior
 
             if (costToEnd == double.MaxValue && costToStart == double.MaxValue)
             {
-                // TODO: Figure out a backup plan so it doesn't get stuck here indefinitely.
                 _entryEndpoint = null;
                 return;
             }
@@ -379,8 +375,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (coordinates == null || coordinates.Count == 0)
             {
-                // TODO: This is probably a hard error since that should never be the case. Except for transfer routes?
-                BehaviorLogger.Write("Entry route has no resolved coordinates.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write("Entry route has no resolved coordinates. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                InitializeNavigation();
                 return;
             }
 

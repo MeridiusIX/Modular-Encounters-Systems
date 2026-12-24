@@ -199,7 +199,7 @@ namespace ModularEncountersSystems.Behavior
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.WaitAtWaypoint);
                 _behavior.AutoPilot.ActivateAutoPilot(_behavior.RemoteControl.GetPosition(), NewAutoPilotMode.LevelWithGravity);
                 _waitTime = MyAPIGateway.Session.GameDateTime;
-                _behavior.BehaviorTriggerB = true;
+                _behavior.BehaviorTriggerC = true;
             }
         }
 
@@ -312,6 +312,7 @@ namespace ModularEncountersSystems.Behavior
             PathRequest request = CreatePathRequest();
             if (_entryRoute == null)
             {
+                _behavior.BehaviorTriggerF = true;
                 BeginPathFromNode(_currentNode, request);
                 return;
             }
@@ -330,6 +331,7 @@ namespace ModularEncountersSystems.Behavior
             _routeCoordinateIndex = _entryCoordinateIndex;
             _stage = NavigationStage.FollowingRoute;
 
+            _behavior.BehaviorTriggerF = true;
             ActivateNextRouteCoordinate();
         }
 
@@ -373,6 +375,8 @@ namespace ModularEncountersSystems.Behavior
         {
             List<Vector3D> coordinates = _entryRoute.Coordinates;
 
+            _behavior.BehaviorTriggerG = true;
+
             if (coordinates == null || coordinates.Count == 0)
             {
                 BehaviorLogger.Write("Entry route has no resolved coordinates. Attempting to re-initialize.", BehaviorDebugEnum.Error);
@@ -398,7 +402,7 @@ namespace ModularEncountersSystems.Behavior
         }
 
         /// <summary>
-        /// Encounter is at a node and now begins pathing to its destination.
+        /// Encounter is at a node and requests the path to its destination.
         /// </summary>
         private void BeginPathFromNode(Node startNode, PathRequest request)
         {
@@ -413,8 +417,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentNode == _destinationNode)
             {
-                // TODO: Is this hooked up to anything? What should happen when the destination is reached?
                 _stage = NavigationStage.AtDestination;
+                _behavior.BehaviorTriggerE = true;
                 return;
             }
 
@@ -433,10 +437,12 @@ namespace ModularEncountersSystems.Behavior
         }
 
         /// <summary>
-        /// The encounter has reached a node after traversing a route and selects the next route in its path.
+        /// The encounter has reached a node and selects the next route in its path.
         /// </summary>
         private void AdvanceAlongPath()
         {
+            _behavior.BehaviorTriggerH = true;
+
             if (_currentPath == null || !_currentPath.Valid)
             {
                 // Recalculate if the cached path became invalid.
@@ -451,8 +457,8 @@ namespace ModularEncountersSystems.Behavior
             {
                 if (_currentNode == _destinationNode)
                 {
-                    // TODO: What happens now?
                     _stage = NavigationStage.AtDestination;
+                    _behavior.BehaviorTriggerE = true;
                     return;
                 }
 
@@ -528,6 +534,7 @@ namespace ModularEncountersSystems.Behavior
             if (_currentNode == _destinationNode)
             {
                 _stage = NavigationStage.AtDestination;
+                _behavior.BehaviorTriggerE = true;
                 return;
             }
 

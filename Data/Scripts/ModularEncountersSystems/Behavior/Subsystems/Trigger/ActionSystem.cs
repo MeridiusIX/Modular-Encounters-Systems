@@ -1934,7 +1934,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                         if (NodeManager.GetNode(actions.SetDestinationNodeId) == null)
                             BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
                         else
-                            state.DestinationNodeId = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, _behavior?.CurrentGrid?.Npc);
+                            state.DestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, _behavior?.CurrentGrid?.Npc);
                     }
 
                     if (actions.SetSpawnNodeId != "")

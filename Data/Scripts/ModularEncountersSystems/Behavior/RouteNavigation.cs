@@ -404,8 +404,8 @@ namespace ModularEncountersSystems.Behavior
         {
             if (startNode == null)
             {
-                // TODO: Figure out what should happen here
-                BehaviorLogger.Write("Cannot calculate a path from a null node.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write("Cannot calculate a path from a null node. Re-initializing.", BehaviorDebugEnum.Error);
+                InitializeNavigation();
                 return;
             }
 
@@ -422,8 +422,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentPath == null || !_currentPath.Valid)
             {
-                // TODO: Figure out what should happen here
                 BehaviorLogger.Write("No valid path exists to the destination node.", BehaviorDebugEnum.AutoPilot);
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
 
@@ -456,8 +456,8 @@ namespace ModularEncountersSystems.Behavior
                     return;
                 }
 
-                // TODO: What happens now?
-                BehaviorLogger.Write("The path did not provide a next route.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write("The path did not provide a next route. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                InitializeNavigation();
                 return;
             }
 
@@ -467,8 +467,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextNode == null)
             {
-                // TODO: What happens now?
-                BehaviorLogger.Write("The next route is not connected to the current node.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write("The next route is not connected to the current node. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                InitializeNavigation();
                 return;
             }
 

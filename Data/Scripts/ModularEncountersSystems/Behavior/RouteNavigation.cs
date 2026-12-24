@@ -233,7 +233,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (entry == null)
             {
-                BehaviorLogger.Write("Could not find an eligible RouteNav network entry point.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Could not find an eligible Route Navigation network entry point. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
@@ -258,7 +258,7 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
-            BehaviorLogger.Write("The selected network entry point is invalid.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The selected network entry point is invalid.", BehaviorDebugEnum.AutoPilot);
         }
 
         /// <summary>
@@ -323,7 +323,7 @@ namespace ModularEncountersSystems.Behavior
             // If no valid entry point exists
             if (_entryEndpoint == null)
             {
-                BehaviorLogger.Write("Could not determine a valid endpoint for the entry route. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Could not determine a valid endpoint node for the entry route. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error);
                 InitializeNavigation();
                 return;
             }
@@ -379,7 +379,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (coordinates == null || coordinates.Count == 0)
             {
-                BehaviorLogger.Write("Entry route has no resolved coordinates. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Entry route '{_entryRoute.RouteId}' has no resolved coordinates. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error);
                 InitializeNavigation();
                 return;
             }
@@ -408,7 +408,7 @@ namespace ModularEncountersSystems.Behavior
         {
             if (startNode == null)
             {
-                BehaviorLogger.Write("Cannot calculate a path from a null node. Re-initializing.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Cannot calculate a path from a null node. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error);
                 InitializeNavigation();
                 return;
             }
@@ -426,7 +426,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentPath == null || !_currentPath.Valid)
             {
-                BehaviorLogger.Write("No valid path exists to the destination node.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: No valid path exists to the destination node '{_destinationNode.NodeId}'. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
@@ -462,7 +462,7 @@ namespace ModularEncountersSystems.Behavior
                     return;
                 }
 
-                BehaviorLogger.Write("The path did not provide a next route. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The path did not provide a next route. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error);
                 InitializeNavigation();
                 return;
             }
@@ -473,7 +473,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextNode == null)
             {
-                BehaviorLogger.Write("The next route is not connected to the current node. Attempting to re-initialize.", BehaviorDebugEnum.Error);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The next route '{_currentRoute.RouteId}' is not connected to the current node '{_currentNode.NodeId}'. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error);
                 InitializeNavigation();
                 return;
             }
@@ -506,7 +506,8 @@ namespace ModularEncountersSystems.Behavior
                 }
                 else
                 {
-                    BehaviorLogger.Write("Route has no coordinates but is not of type CoordinateTransition.", BehaviorDebugEnum.AutoPilot);
+                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Route '{_currentRoute.RouteId}' has no coordinates but is not of type CoordinateTransition. Initiating retreat.", BehaviorDebugEnum.Error);
+                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                     return;
                 }
             }

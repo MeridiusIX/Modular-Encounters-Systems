@@ -65,16 +65,16 @@ The mission profile defines all the custom styling and logic hooks for MES logic
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ContractSubtypeId|
 |:----|:----|
 |Tag Format:|`[ContractSubtypeId:Value]`|
-|Description:|This tag specifies the type of bot that will be spawned.|
-|Allowed Values:|The SubtypeId of a contract definition. If `[MissionType:Value]` is Custom, the first icon defined for the contract definition will be the mission icon, and the second icon defined will be the header.|
+|Description:|The SubtypeId of a contract definition. If `[MissionType:Value]` is Custom, the first icon defined for the contract definition will be the mission icon, and the second icon defined will be the header.|
+|Allowed Values:|Any valid Contract Definition SubtypeId.|
 |Multiple Tag Allowed:|No|
 
 <!--Tags-->
 |Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|Tags|
 |:----|:----|
 |Tag Format:|`[Tags:Value]`|
-|Description:|This tag specifies the type of bot that will be spawned.|
-|Allowed Values:|The tags associated with the contract. These are passed to the function defined in `[CustomApiMapping:Value]`.|
+|Description:|The tags associated with the contract. These are passed to the function defined in `[CustomApiMapping:Value]`.|
+|Allowed Values:|Any text.|
 |Multiple Tag Allowed:|Yes|
 
 <!--Title-->

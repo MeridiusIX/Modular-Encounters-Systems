@@ -42,6 +42,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public bool Bidirectional;
         public bool RequiresFlying;
 
+        public bool PlanetRelative;
         public string PlanetName;
 
         public List<Vector3D> Coordinates = new List<Vector3D>();
@@ -67,6 +68,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Bidirectional = definition.Bidirectional;
             RequiresFlying = definition.RequiresFlying;
             PlanetName = definition.PlanetName ?? "";
+            PlanetRelative = PlanetName != "";
             _tags = new HashSet<string>(definition.Tags ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 
             if (definition.PlanetRelativeCoordinates != null)
@@ -86,7 +88,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             Coordinates.Clear();
 
-            if (string.IsNullOrEmpty(PlanetName))
+            if (!PlanetRelative)
             {
                 if (_worldCoordinates.Count != 0)
                 {
@@ -243,7 +245,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"  - Cost:                     ").Append(Cost).AppendLine();
             sb.Append($"  - Bidirectional:            ").Append(Bidirectional).AppendLine();
             sb.Append($"  - RequiresFlying:           ").Append(RequiresFlying).AppendLine();
-            sb.Append($"  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
+            sb.Append($"  - Planet-Relative:          ").Append(PlanetRelative).AppendLine();
             sb.Append($"  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
 
             sb.Append($"  - Coordinates ({Coordinates.Count}):").AppendLine();

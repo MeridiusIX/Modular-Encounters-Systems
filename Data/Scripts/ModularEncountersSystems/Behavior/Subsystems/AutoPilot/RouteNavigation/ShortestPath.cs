@@ -83,19 +83,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
-        public void GetPathOverview(StringBuilder sb)
+        public void GetPathOverview(StringBuilder sb, string indent = "")
         {
-            sb.Append("- Cache Key:                  ").Append(CacheKey).AppendLine();
-            sb.Append("  - Destination:              ").Append(Endpoint.NodeId).AppendLine();
-            sb.Append("  - Valid:                    ").Append(Valid).AppendLine();
-            sb.Append("  - Graph Revision:           ").Append(GraphRevision).AppendLine();
-            sb.Append("  - Cost:                     ").Append(Cost).AppendLine();
-            sb.Append("  - Cached in Nodes:          ").Append(string.Join(", ", _nodes)).AppendLine();
+            sb.Append($"{indent}- Cache Key:                  ").Append(CacheKey).AppendLine();
+            sb.Append($"{indent}  - Destination:              ").Append(Endpoint.NodeId).AppendLine();
+            sb.Append($"{indent}  - Valid:                    ").Append(Valid).AppendLine();
+            sb.Append($"{indent}  - Graph Revision:           ").Append(GraphRevision).AppendLine();
+            sb.Append($"{indent}  - Cost:                     ").Append(Cost).AppendLine();
+            sb.Append($"{indent}  - Cached in Nodes:          ").Append(string.Join(", ", _nodes)).AppendLine();
 
-            sb.Append($"  - Routes ({_routes.Count}):").AppendLine();
+            sb.Append($"{indent}  - Routes ({_routes.Count}):").AppendLine();
             List<Route> routes = _routes.ToList();
             for (int i = 0; i < _routes.Count; i++)
-                sb.Append($"    - Step {i}: {routes[i].RouteId}").AppendLine();
+                sb.Append($"{indent}    - Step {i}: {routes[i].RouteId}").AppendLine();
         }
     }
 }

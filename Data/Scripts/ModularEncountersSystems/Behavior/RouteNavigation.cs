@@ -601,10 +601,16 @@ namespace ModularEncountersSystems.Behavior
 
             sb.Append("::: Route Navigation Behavior :::").AppendLine();
 
-            sb.Append(" - Stage:             ").Append(_stage).AppendLine();
-            sb.Append(" - Current Node:      ").Append(_currentNode == null ? "None" : _currentNode.NodeId).AppendLine();
-            sb.Append(" - Destination Node:  ").Append(_destinationNode == null ? "None" : _destinationNode.NodeId).AppendLine();
-            sb.Append(" - Current Route:     ").Append(_currentRoute == null ? "None" : _currentRoute.RouteId).AppendLine();
+            sb.Append("- Destination Node:           ").Append(_destinationNode == null ? "N/A" : _destinationNode.NodeId).AppendLine();
+            sb.Append("- Spawn Node:                 ").Append(SpawnNodeId == "" ? "N/A" : SpawnNodeId).AppendLine();
+            sb.Append("- CanNavigateFlyingRoutes:    ").Append(CanNavigateFlyingRoutes).AppendLine();
+            sb.Append("- Stage:                      ").Append(_stage).AppendLine();
+            sb.Append("- Current Node:               ").Append(_currentNode == null ? "N/A" : _currentNode.NodeId).AppendLine();
+            sb.Append("- Current Route:              ").Append(_currentRoute == null ? "N/A" : _currentRoute.RouteId).AppendLine();
+            sb.Append("- Required Tags:              ").Append(string.Join(", ", RequiredTags)).AppendLine();
+            sb.Append("- Excluded Tags:              ").Append(string.Join(", ", ExcludedTags)).AppendLine();
+            sb.Append("- Current Path:").AppendLine();
+            _currentPath.GetPathOverview(sb, "  ");
 
             return sb.ToString();
         }

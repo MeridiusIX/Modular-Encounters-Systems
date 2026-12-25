@@ -164,15 +164,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 };
 
                 var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
-
                 if (planet == null)
                 {
-                    node.PlanetRelative = false;
                     node.WorldCoordinate = msg.PlayerPosition;
                 }
                 else
                 {
-                    node.PlanetRelative = true;
                     node.PlanetName = planet.Planet.Generator.Id.SubtypeName;
                     node.Direction = planet.UpAtPosition(msg.PlayerPosition);
                     node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
@@ -196,16 +193,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 Route route = new Route(id);
 
                 var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
-
-                if (planet == null)
-                {
-                    route.PlanetRelative = false;
-                }
-                else
-                {
-                    route.PlanetRelative = true;
+                if (planet != null)
                     route.PlanetName = planet.Planet.Generator.Id.SubtypeName;
-                }
 
                 RouteManager.Routes[route.RouteId] = route;
 

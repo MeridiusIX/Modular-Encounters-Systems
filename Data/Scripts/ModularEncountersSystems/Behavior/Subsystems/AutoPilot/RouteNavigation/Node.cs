@@ -33,7 +33,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         }
         public double Radius;
 
-        public bool PlanetRelative;
+        public bool PlanetRelative
+        {
+            get { return !string.IsNullOrWhiteSpace(PlanetName); }
+        }
         public string PlanetName;
 
         public Vector3D Position;
@@ -71,7 +74,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Radius = definition.Radius;
 
             PlanetName = definition.PlanetName ?? "";
-            PlanetRelative = PlanetName != "";
             Height = definition.Height;
 
             if (definition.Direction != null)
@@ -90,11 +92,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             Position = Vector3D.Zero;
 
-            if (string.IsNullOrEmpty(PlanetName))
+            if (!PlanetRelative)
             {
-                if (WorldCoordinate != null)
+                if (WorldCoordinate != Vector3D.Zero)
                 {
-                    SpawnLogger.Write($"'{NodeId}' is a planetary node (PlanetName not empty) but defines a WorldCoordinate.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{NodeId}' is a planetary node but defines a WorldCoordinate.", SpawnerDebugEnum.Error);
                     return false;
                 }
 
@@ -109,9 +111,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
             else
             {
-                if (Direction != null || Height != 0)
+                if (Direction != Vector3D.Zero || Height != 0)
                 {
-                    SpawnLogger.Write($"'{NodeId}' is a worldspace node (PlanetName is empty) but defines Direction and / or Height.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{NodeId}' is a worldspace node but defines Direction and/or Height.", SpawnerDebugEnum.Error);
                     return false;
                 }
 
@@ -123,6 +125,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public List<bool> ResolveRoutes()
         {
+            IncomingRoutes.Clear();
+            OutgoingRoutes.Clear();
+
             List<bool> results = new List<bool>();
 
             foreach (var inc in IncomingRouteIds)
@@ -188,6 +193,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public bool HasTag(string tag)
         {
+            if (string.IsNullOrWhiteSpace(tag))
+                return false;
+
             return _tags.Contains(tag);
         }
 
@@ -205,6 +213,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public bool RemoveTag(string tag)
         {
+            if (string.IsNullOrWhiteSpace(tag))
+                return false;
+
             if (!_tags.Remove(tag))
                 return false;
 
@@ -227,22 +238,22 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             InvalidateDependentPaths();
         }
 
-        public void GetNodeOverview(StringBuilder sb)
+        public void GetNodeOverview(StringBuilder sb, string indent = "")
         {
-            sb.Append($"- {NodeId} ({(Active ? "Active" : "Inactive")})").AppendLine();
-            sb.Append($"  - Radius:                   ").Append($"{Radius}m").AppendLine();
-            sb.Append($"  - Resolved Position:        ").Append(VectorHelper.GetGPS(NodeId, Position)).AppendLine();
-            sb.Append($"  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
-            sb.Append($"  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
+            sb.Append($"{indent}- {NodeId} ({(Active ? "Active" : "Inactive")})").AppendLine();
+            sb.Append($"{indent}  - Radius:                   ").Append($"{Radius}m").AppendLine();
+            sb.Append($"{indent}  - Resolved Position:        ").Append(VectorHelper.GetGPS(NodeId, Position)).AppendLine();
+            sb.Append($"{indent}  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
+            sb.Append($"{indent}  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
 
             foreach (var inc in IncomingRoutes)
-                sb.Append($"  - Incoming Routes:          ").Append(string.Join(", ", inc.Active ? inc.RouteId : $"{inc.RouteId} (Inactive)")).AppendLine();
-            foreach (var outg in IncomingRoutes)
-                sb.Append($"  - Outgoing Routes:          ").Append(string.Join(", ", outg.Active ? outg.RouteId : $"{outg.RouteId} (Inactive)")).AppendLine();
+                sb.Append($"{indent}  - Incoming Routes:          ").Append(string.Join(", ", IncomingRoutes.Select(route => route.Active ? route.RouteId : $"{route.RouteId} (Inactive)"))).AppendLine();
+            foreach (var outg in OutgoingRoutes)
+                sb.Append($"{indent}  - Outgoing Routes:          ").Append(string.Join(", ", OutgoingRoutes.Select(route => route.Active ? route.RouteId : $"{route.RouteId} (Inactive)"))).AppendLine();
 
-            sb.Append($"  - Destinations ({Destinations.Count}):").AppendLine();
+            sb.Append($"{indent}  - Destinations ({Destinations.Count}):").AppendLine();
             foreach (var dest in Destinations)
-                sb.Append($"  - {dest.Key.NodeId} ({dest.Value.Count} Paths)").AppendLine();
+                sb.Append($"{indent}  - {dest.Key.NodeId} ({dest.Value.Count} Paths)").AppendLine();
         }
     }
 }

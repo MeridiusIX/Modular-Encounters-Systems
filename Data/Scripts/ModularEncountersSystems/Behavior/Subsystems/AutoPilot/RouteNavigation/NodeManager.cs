@@ -61,7 +61,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     try
                     {
                         Node node = new Node(nodeDefinition);
-                        Nodes.Add(node.NodeId, node);
+                        Nodes[node.NodeId] = node;
                     }
                     catch (Exception exc)
                     {
@@ -105,27 +105,36 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
+        private static bool NodeAllowed(Node node, TravelConditions conditions)
+        {
+            if (node == null || !node.Active)
+                return false;
+
+            if (conditions == null)
+                return true;
+
+            return PathManager.TagsAllowed(node.Tags, conditions.RequiredTags, conditions.ExcludedTags);
+        }
+
         public static Node GetClosestNode(Vector3D position, TravelConditions conditions = null)
         {
             Node closestNode = null;
             double closestDistance = double.MaxValue;
 
-            foreach (var n in Nodes)
+            foreach (var n in Nodes.Values)
             {
-                if (!n.Value.Active)
+                if (!n.Active)
                     continue;
 
-                if (conditions != null &&
-                    !conditions.RequiredTags.All(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)) &&
-                    conditions.ExcludedTags.Any(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+                if (!NodeAllowed(n, conditions))
                     continue;
 
-                double distance = Vector3D.Distance(position, n.Value.Position);
+                double distance = Vector3D.Distance(position, n.Position);
 
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-                    closestNode = n.Value;
+                    closestNode = n;
                 }
             }
 
@@ -136,14 +145,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             List<Node> nodes = new List<Node>();
 
-            foreach (var n in Nodes)
+            foreach (var n in Nodes.Values)
             {
-                if (conditions != null &&
-                    !conditions.RequiredTags.All(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)) &&
-                    conditions.ExcludedTags.Any(tag => n.Value.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+                if (!NodeAllowed(n, conditions))
                     continue;
 
-                nodes.Add(n.Value);
+                nodes.Add(n);
             }
 
             return nodes;

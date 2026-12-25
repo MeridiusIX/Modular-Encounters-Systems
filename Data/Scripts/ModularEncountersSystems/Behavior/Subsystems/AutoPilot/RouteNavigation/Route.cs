@@ -41,8 +41,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public double Cost;
         public bool Bidirectional;
         public bool RequiresFlying;
-
-        public bool PlanetRelative;
+        public bool PlanetRelative
+        {
+            get { return !string.IsNullOrWhiteSpace(PlanetName); }
+        }
         public string PlanetName;
 
         public List<Vector3D> Coordinates = new List<Vector3D>();
@@ -77,7 +79,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Bidirectional = definition.Bidirectional;
             RequiresFlying = definition.RequiresFlying;
             PlanetName = definition.PlanetName ?? "";
-            PlanetRelative = PlanetName != "";
             _tags = new HashSet<string>(definition.Tags ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 
             if (definition.PlanetRelativeCoordinates != null)
@@ -97,11 +98,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             Coordinates.Clear();
 
-            if (!PlanetRelative)
+            if (PlanetRelative)
             {
                 if (WorldCoordinates.Count != 0)
                 {
-                    SpawnLogger.Write($"'{RouteId}' is a planetary route (PlanetName not empty) but defines WorldCoordinates.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{RouteId}' is a planetary route but defines WorldCoordinates.", SpawnerDebugEnum.Error);
                     return false;
                 }
 
@@ -119,7 +120,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             {
                 if (PlanetRelativeCoordinates.Count != 0)
                 {
-                    SpawnLogger.Write($"'{RouteId}' is a worldspace route (PlanetName is empty) but defines PlanetRelativeCoordinates.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{RouteId}' is a worldspace route but defines PlanetRelativeCoordinates.", SpawnerDebugEnum.Error);
                     return false;
                 }
 
@@ -206,6 +207,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public bool HasTag(string tag)
         {
+            if (string.IsNullOrWhiteSpace(tag))
+                return false;
+
             return _tags.Contains(tag);
         }
 
@@ -223,6 +227,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public bool RemoveTag(string tag)
         {
+            if (string.IsNullOrWhiteSpace(tag))
+                return false;
+
             if (!_tags.Remove(tag))
                 return false;
 
@@ -245,21 +252,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             InvalidateDependentPaths();
         }
 
-        public void GetRouteOverview(StringBuilder sb)
+        public void GetRouteOverview(StringBuilder sb, string indent = "")
         {
-            sb.Append($"- {RouteId} ({(Active ? "Active" : "Inactive")})").AppendLine();
-            sb.Append($"  - Start Node:               ").Append(StartNode.NodeId).AppendLine();
-            sb.Append($"  - End Node:                 ").Append(EndNode.NodeId).AppendLine();
-            sb.Append($"  - Route Type:               ").Append(RouteType).AppendLine();
-            sb.Append($"  - Cost:                     ").Append(Cost).AppendLine();
-            sb.Append($"  - Bidirectional:            ").Append(Bidirectional).AppendLine();
-            sb.Append($"  - RequiresFlying:           ").Append(RequiresFlying).AppendLine();
-            sb.Append($"  - Planet-Relative:          ").Append(PlanetRelative).AppendLine();
-            sb.Append($"  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
+            sb.Append($"{indent}- {RouteId} ({(Active ? "Active" : "Inactive")})").AppendLine();
+            sb.Append($"{indent}  - Start Node:               ").Append(StartNode != null ? StartNode.NodeId : "N/A").AppendLine();
+            sb.Append($"{indent}  - End Node:                 ").Append(EndNode != null ? EndNode.NodeId : "N/A").AppendLine();
+            sb.Append($"{indent}  - Route Type:               ").Append(RouteType).AppendLine();
+            sb.Append($"{indent}  - Cost:                     ").Append(Cost).AppendLine();
+            sb.Append($"{indent}  - Bidirectional:            ").Append(Bidirectional).AppendLine();
+            sb.Append($"{indent}  - RequiresFlying:           ").Append(RequiresFlying).AppendLine();
+            sb.Append($"{indent}  - Planet-Relative:          ").Append(PlanetRelative).AppendLine();
+            sb.Append($"{indent}  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
 
-            sb.Append($"  - Coordinates ({Coordinates.Count}):").AppendLine();
+            sb.Append($"{indent}  - Coordinates ({Coordinates.Count}):").AppendLine();
             for (int i = 0; i < Coordinates.Count; i++)
-                sb.Append($"    - {VectorHelper.GetGPS($"Index: {i}", Coordinates[i])}").AppendLine();
+                sb.Append($"{indent}    - {VectorHelper.GetGPS($"Index: {i}", Coordinates[i])}").AppendLine();
         }
     }
 }

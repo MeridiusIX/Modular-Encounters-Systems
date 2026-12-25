@@ -61,7 +61,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     try
                     {
                         Route route = new Route(routeDefinition);
-                        Routes.Add(route.RouteId, route);
+                        Routes[route.RouteId] = route;
                     }
                     catch (Exception exc)
                     {
@@ -74,6 +74,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public static void ResolveNodeReferences()
         {
+            foreach (Route route in Routes.Values)
+            {
+                route.StartNode = null;
+                route.EndNode = null;
+            }
+
+            foreach (Node node in NodeManager.Nodes.Values)
+            {
+                node.IncomingRoutes.Clear();
+                node.OutgoingRoutes.Clear();
+            }
+
             foreach (var node in NodeManager.Nodes.Values)
             {
                 foreach (var routeId in node.IncomingRouteIds)
@@ -120,16 +132,31 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             foreach (Route route in Routes.Values)
             {
-                if (route.RouteType == RouteType.CoordinateTransition)
+                if (route.StartNode == null || route.EndNode == null)
                 {
-                    route.Cost = Vector3D.Distance(route.StartNode.Position, route.EndNode.Position);
-                    continue;
+                    SpawnLogger.Write($"Route '{route.RouteId}' has an unresolved endpoint.", SpawnerDebugEnum.Error);
+                    return false;
+                }
+
+                if (route.StartNode == route.EndNode)
+                {
+                    SpawnLogger.Write($"Route '{route.RouteId}' ends and starts at the same node '{route.StartNode.NodeId}'.", SpawnerDebugEnum.Error);
+                    return false;
                 }
 
                 if (route.Coordinates.Count == 0)
                 {
                     SpawnLogger.Write($"'{route.RouteId}' is RouteType 'Standard' but defines no valid coordinates.", SpawnerDebugEnum.Error);
                     return false;
+                }
+            }
+
+            foreach (Route route in Routes.Values)
+            {
+                if (route.RouteType == RouteType.CoordinateTransition)
+                {
+                    route.Cost = Vector3D.Distance(route.StartNode.Position, route.EndNode.Position);
+                    continue;
                 }
 
                 double cost = 0;
@@ -171,6 +198,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
+        private static bool RouteAllowed(Route route, TravelConditions conditions)
+        {
+            if (route == null || !route.Active)
+                return false;
+
+            if (conditions == null)
+                return true;
+
+            return PathManager.TagsAllowed(route.Tags, conditions.RequiredTags, conditions.ExcludedTags);
+        }
+
         public class RouteClosestPoint
         {
             public Route Route;
@@ -186,15 +224,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             foreach (Route route in Routes.Values)
             {
-                if (!route.Active)
+                if (conditions != null && !conditions.CanNavigateFlyingRoutes && route.RequiresFlying)
                     continue;
 
-                if (conditions != null && conditions.CanNavigateFlyingRoutes && route.RequiresFlying)
-                    continue;
-
-                if (conditions != null &&
-                    !conditions.RequiredTags.All(tag => route.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)) &&
-                    conditions.ExcludedTags.Any(tag => route.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase)))
+                if (!RouteAllowed(route, conditions))
                     continue;
 
                 for (int i = 0; i < route.Coordinates.Count; i++)

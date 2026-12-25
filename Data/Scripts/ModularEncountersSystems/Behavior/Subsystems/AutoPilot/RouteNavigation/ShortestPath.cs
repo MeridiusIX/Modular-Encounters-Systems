@@ -7,26 +7,26 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public class ShortestPath
     {
-        public Node Endpoint;
         public bool Valid = true;
-        public string CacheKey;
-        public long GraphRevision;
+        public readonly Node Endpoint;
+        public readonly string CacheKey;
+        public readonly long GraphRevision;
 
-        public double Cost;
-        public List<Route> RoutesToTake = new List<Route>();
+        public readonly double Cost;
+        private readonly List<Route> _routesToTake = new List<Route>();
+        public IEnumerable<Route> RoutesToTake { get { return _routesToTake; } }
 
-        public Node CacheNode;
+        public readonly Node CacheNode;
 
-        private HashSet<Node> _nodes = new HashSet<Node>();
-
-        private HashSet<Route> _routes = new HashSet<Route>();
+        private readonly HashSet<Node> _nodes = new HashSet<Node>();
+        private readonly HashSet<Route> _routes = new HashSet<Route>();
 
         public ShortestPath(Node cacheNode, Node endpoint, double cost, List<Route> routes, List<Node> nodes, long graphRevision, string cacheKey)
         {
             CacheNode = cacheNode;
             Endpoint = endpoint;
             Cost = cost;
-            RoutesToTake = routes;
+            _routesToTake.AddRange(routes);
             GraphRevision = graphRevision;
             CacheKey = cacheKey;
 
@@ -69,10 +69,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public Route GetNextRoute(Node currentNode)
         {
-            if (currentNode == null || RoutesToTake == null || RoutesToTake.Count == 0)
+            if (!Valid || currentNode == null || _routesToTake == null || _routesToTake.Count == 0)
                 return null;
 
-            foreach (Route route in RoutesToTake)
+            foreach (Route route in _routesToTake)
             {
                 if (route.GetNextNode(currentNode) == null)
                     return null;
@@ -90,12 +90,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Valid:                    ").Append(Valid).AppendLine();
             sb.Append($"{indent}  - Graph Revision:           ").Append(GraphRevision).AppendLine();
             sb.Append($"{indent}  - Cost:                     ").Append(Cost).AppendLine();
-            sb.Append($"{indent}  - Cached in Nodes:          ").Append(string.Join(", ", _nodes)).AppendLine();
+            sb.Append($"{indent}  - Cached in Nodes:          ").Append(string.Join(", ", _nodes.Select(node => node.NodeId))).AppendLine();
 
             sb.Append($"{indent}  - Routes ({_routes.Count}):").AppendLine();
-            List<Route> routes = _routes.ToList();
-            for (int i = 0; i < _routes.Count; i++)
-                sb.Append($"{indent}    - Step {i}: {routes[i].RouteId}").AppendLine();
+
+            int index = 0;
+            foreach (Route route in _routesToTake)
+                sb.Append($"{indent}    - Step {index++}: {route.RouteId}").AppendLine();
         }
     }
 }

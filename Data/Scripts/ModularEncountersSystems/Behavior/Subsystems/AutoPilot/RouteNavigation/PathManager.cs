@@ -19,17 +19,40 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             GraphRevision++;
 
+            HashSet<ShortestPath> paths = new HashSet<ShortestPath>();
+
+            foreach (Node node in NodeManager.Nodes.Values)
+            {
+                foreach (var destination in node.Destinations.Values)
+                {
+                    foreach (ShortestPath path in destination.Values)
+                        paths.Add(path);
+                }
+            }
+
+            foreach (ShortestPath path in paths)
+                path.Invalidate();
+
             foreach (Node node in NodeManager.Nodes.Values)
                 node.Destinations.Clear();
         }
 
         public static ShortestPath GetPath(Node startNode, PathRequest request)
         {
-            if (startNode == null || request == null || request.Destination == null)
+            if (startNode == null || request == null || request.Destination == null || request.Conditions == null)
                 return null;
 
             if (!startNode.Active || !request.Destination.Active)
                 return null;
+
+            if (startNode == request.Destination)
+            {
+                if (!NodeAllowed(startNode, request.Conditions))
+                    return null;
+
+                return new ShortestPath(startNode, request.Destination, 0,
+                    new List<Route>(), new List<Node> { startNode }, GraphRevision, request.GetCacheKey());
+            }
 
             string cacheKey = request.GetCacheKey();
 
@@ -92,33 +115,41 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 openSet.Remove(current);
                 closedSet.Add(current);
 
-                foreach (var route in current.OutgoingRoutes)
+                foreach (Route route in current.OutgoingRoutes)
+                    ProcessRoute(current, route, request.Conditions, closedSet, openSet, gScore, cameFromNode, cameFromRoute);
+
+                foreach (Route route in current.IncomingRoutes)
                 {
-                    if (!RouteAllowed(route, request.Conditions))
-                        continue;
-
-                    Node nextNode = route.GetNextNode(current);
-
-                    if (nextNode == null || !NodeAllowed(nextNode, request.Conditions) || closedSet.Contains(nextNode))
-                        continue;
-
-                    double tentativeGScore = gScore[current] + route.Cost;
-
-                    double existingGScore;
-
-                    if (gScore.TryGetValue(nextNode, out existingGScore) && tentativeGScore >= existingGScore)
-                        continue;
-
-                    cameFromNode[nextNode] = current;
-                    cameFromRoute[nextNode] = route;
-                    gScore[nextNode] = tentativeGScore;
-
-                    if (!openSet.Contains(nextNode))
-                        openSet.Add(nextNode);
+                    if (route.Bidirectional)
+                        ProcessRoute(current, route, request.Conditions, closedSet, openSet, gScore, cameFromNode, cameFromRoute);
                 }
             }
 
             return null;
+        }
+
+        private static void ProcessRoute(Node current, Route route, TravelConditions conditions, HashSet<Node> closedSet, List<Node> openSet, Dictionary<Node, double> gScore, Dictionary<Node, Node> cameFromNode, Dictionary<Node, Route> cameFromRoute)
+        {
+            if (!RouteAllowed(route, conditions))
+                return;
+
+            Node nextNode = route.GetNextNode(current);
+
+            if (nextNode == null || !NodeAllowed(nextNode, conditions) || closedSet.Contains(nextNode))
+                return;
+
+            double tentativeGScore = gScore[current] + route.Cost;
+            double existingGScore;
+
+            if (gScore.TryGetValue(nextNode, out existingGScore) && tentativeGScore >= existingGScore)
+                return;
+
+            cameFromNode[nextNode] = current;
+            cameFromRoute[nextNode] = route;
+            gScore[nextNode] = tentativeGScore;
+
+            if (!openSet.Contains(nextNode))
+                openSet.Add(nextNode);
         }
 
         private static Node GetLowestCostNode(List<Node> openSet, Dictionary<Node, double> gScore, Node destination)

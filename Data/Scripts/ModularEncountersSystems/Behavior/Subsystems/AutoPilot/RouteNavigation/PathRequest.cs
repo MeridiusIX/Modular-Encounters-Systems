@@ -41,9 +41,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 .ToList();
         }
 
-        private static void AppendTags(
-            StringBuilder builder,
-            List<string> tags)
+        private static void AppendTags(StringBuilder builder, List<string> tags)
         {
             foreach (var tag in tags)
             {

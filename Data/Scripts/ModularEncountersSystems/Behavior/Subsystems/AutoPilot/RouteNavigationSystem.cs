@@ -5,6 +5,7 @@ using System.Text;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Sync;
 using Sandbox.Game.Entities;
+using VRageMath;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
@@ -82,6 +83,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     ProcessCreateCommand(msg, array);
                     break;
 
+                case ModeType.Edit:
+                    ProcessEditCommand(msg, array);
+                    break;
+
                 case ModeType.Delete:
                     ProcessDeleteCommand(msg, array);
                     break;
@@ -132,6 +137,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             return sb.ToString();
         }
+
 
         public static void ProcessCreateCommand(ChatMessage msg, string[] array)
         {
@@ -241,6 +247,241 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             msg.ClipboardPayload = sb.ToString();
         }
 
+
+        public static void ProcessEditCommand(ChatMessage msg, string[] array)
+        {
+            if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3]) || array[3].Equals("Info", StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessEditCommandInfo(msg, false);
+                return;
+            }
+
+            if (array.Length < 7 || string.IsNullOrWhiteSpace(array[6]))
+            {
+                ProcessEditCommandInfo(msg);
+                return;
+            }
+
+            string id = array[4];
+            string variable = array[5];
+            string valueText = array[6];
+
+            if (array[3].Equals("Node", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!NodeManager.Nodes.ContainsKey(id))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot edit node '{id}' - a node with this ID doesn't exist.";
+                    return;
+                }
+
+                var node = NodeManager.Nodes[id];
+
+                // Set Active
+                if (variable.Equals("Active", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool value;
+                    if (!bool.TryParse(valueText, out value))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        return;
+                    }
+
+                    node.Active = value;
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
+                }
+
+                // Set PlanetRelative
+                else if (variable.Equals("PlanetRelative", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool value;
+                    if (!bool.TryParse(valueText, out value))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        return;
+                    }
+
+                    if (node.PlanetRelative && !value)
+                    {
+                        node.PlanetName = "";
+                        node.WorldCoordinate = node.Position;
+                        node.Direction = Vector3D.Zero;
+                        node.Height = 0;
+                    }
+                    else if (!node.PlanetRelative && value)
+                    {
+                        var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
+                        if (planet == null)
+                        {
+                            msg.Mode = ChatMsgMode.ReturnMessage;
+                            msg.ReturnMessage = $"Could not make node '{node.NodeId}' planet-relative because it is not near any planet.";
+                            return;
+                        }
+                        else
+                        {
+                            node.PlanetName = planet.Planet.Generator.Id.SubtypeName;
+                            node.Direction = planet.UpAtPosition(msg.PlayerPosition);
+                            node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                            node.WorldCoordinate = Vector3D.Zero;
+                        }
+                    }
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{id}' to '{valueText}'.{(node.PlanetRelative ? $" (Planet: {node.PlanetName})" : "")}";
+                }
+
+                // Set Position
+                if (variable.Equals("Position", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (valueText.Equals("Player", StringComparison.OrdinalIgnoreCase))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        return;
+                    }
+
+                    if (node.PlanetRelative)
+                    {
+                        var planet = PlanetManager.GetPlanetWithName(node.PlanetName);
+                        if (planet == null)
+                        {
+                            msg.Mode = ChatMsgMode.ReturnMessage;
+                            msg.ReturnMessage = $"Node '{node.NodeId}' is planet-relative but planet '{node.PlanetName}' cannot be found.";
+                            return;
+                        }
+
+                        node.Position = msg.PlayerPosition;
+                        node.Direction = planet.UpAtPosition(msg.PlayerPosition);
+                        node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                    }
+                    else
+                    {
+                        node.Position = msg.PlayerPosition;
+                        node.WorldCoordinate = msg.PlayerPosition;
+                    }
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
+                }
+
+                // Set Tags
+                if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (valueText.Equals("Clear", StringComparison.OrdinalIgnoreCase))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Clearing all {node.Tags.Count()} tags saved to node '{node.NodeId}'.";
+                        node.ClearTags();
+                    }
+
+                    else if (valueText.Equals("Add", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (array.Length < 8 || string.IsNullOrWhiteSpace(array[7]))
+                        {
+                            ProcessEditCommandInfo(msg);
+                            return;
+                        }
+
+                        var tags = array[7].Split(",");
+                        foreach (var t in tags)
+                            node.AddTag(t.Trim());
+
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Added all {tags.Count()} tags to node '{node.NodeId}'.";
+                    }
+
+                    else if (valueText.Equals("Remove", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (array.Length < 8 || string.IsNullOrWhiteSpace(array[7]))
+                        {
+                            ProcessEditCommandInfo(msg);
+                            return;
+                        }
+
+                        var tags = array[7].Split(",");
+                        foreach (var t in tags)
+                            node.RemoveTag(t.Trim());
+
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Removed all {tags.Count()} tags from node '{node.NodeId}'.";
+                    }
+                }
+            }
+
+            else if (array[3].Equals("Route", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!RouteManager.Routes.ContainsKey(id))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot edit route '{id}' - a route with this ID doesn't exist.";
+                    return;
+
+                    // TODO: All logic
+                }
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Deleted route '{id}'. Important: If route remains in Routes.xml it will re-appear on load or reset.";
+            }
+
+            else
+            {
+                ProcessEditCommandInfo(msg);
+            }
+        }
+
+        public static void ProcessEditCommandInfo(ChatMessage msg, bool error = true)
+        {
+            msg.Mode = ChatMsgMode.ReturnMessage;
+            if (error)
+                msg.ReturnMessage = "Error: Invalid input. Usage instructions copied to clipboard.";
+            else
+                msg.ReturnMessage = "Usage instructions copied to clipboard.";
+
+            var sb = new StringBuilder();
+
+            sb.Append("::: /MES.RNAV.Edit Usage Instructions :::").AppendLine();
+            sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit                                            ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Info                                       ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Active.[Value]              ").Append("Sets the the Active state of the node. Encounters cannot path through inactive nodes.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Active.false").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].PlanetRelative.[Value]      ").Append("Sets the node to be relative to the closest planet (true) or relative to the worldspace (false).").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.PlanetRelative.false").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Position.Player             ").Append("Updates the position of the node to be on the current location of the player.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Position.Player").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Tags.Clear                  ").Append("Removes all tags from the node.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Clear").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Tags.Add.[Tag1,Tag2,...]    ").Append("Adds the specified tag(s) to the node.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Add.hidden").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Add.hidden,pirate").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Tags.Remove.[Tag1,Tag2,...] ").Append("Removes the specified tag(s) from the node.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Remove.hidden").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Remove.hidden,pirate").AppendLine();
+            sb.AppendLine();
+            sb.AppendLine();
+
+            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+
+            msg.ClipboardPayload = sb.ToString();
+        }
+
+
         public static void ProcessDeleteCommand(ChatMessage msg, string[] array)
         {
             if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3]) || array[3].Equals("Info", StringComparison.OrdinalIgnoreCase))
@@ -325,6 +566,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             msg.ClipboardPayload = sb.ToString();
         }
+
 
         public static void ProcessExportCommand(ChatMessage msg, string[] array)
         {
@@ -426,6 +668,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             msg.ClipboardPayload = sb.ToString();
         }
+
 
         public static void ProcessResetCommand(ChatMessage msg, string[] array)
         {

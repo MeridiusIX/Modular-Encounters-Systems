@@ -33,12 +33,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         }
         public double Radius;
 
+        public bool PlanetRelative;
         public string PlanetName;
 
         public Vector3D Position;
-        private Vector3D _direction;
-        private double _height;
-        private Vector3D _worldCoordinate;
+        public Vector3D Direction;
+        public double Height;
+        public Vector3D WorldCoordinate;
 
         public List<string> IncomingRouteIds = new List<string>();
         public List<Route> IncomingRoutes = new List<Route>();
@@ -56,6 +57,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         private HashSet<ShortestPath> _dependentPaths = new HashSet<ShortestPath>();
 
+        public Node(string nodeId)
+        {
+            NodeId = nodeId;
+            Radius = 200;
+            PlanetName = "";
+        }
+
         public Node(NodeDefinition definition)
         {
             NodeId = definition.NodeId;
@@ -63,13 +71,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Radius = definition.Radius;
 
             PlanetName = definition.PlanetName ?? "";
-            _height = definition.Height;
+            PlanetRelative = PlanetName != "";
+            Height = definition.Height;
 
             if (definition.Direction != null)
-                _direction = new Vector3D(definition.Direction.X, definition.Direction.Y, definition.Direction.Z);
+                Direction = new Vector3D(definition.Direction.X, definition.Direction.Y, definition.Direction.Z);
 
             if (definition.WorldCoordinate != null)
-                _worldCoordinate = new Vector3D(definition.WorldCoordinate.X, definition.WorldCoordinate.Y, definition.WorldCoordinate.Z);
+                WorldCoordinate = new Vector3D(definition.WorldCoordinate.X, definition.WorldCoordinate.Y, definition.WorldCoordinate.Z);
 
             IncomingRouteIds = definition.IncomingRoutes ?? new List<string>();
             OutgoingRouteIds = definition.OutgoingRoutes ?? new List<string>();
@@ -83,7 +92,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             if (string.IsNullOrEmpty(PlanetName))
             {
-                if (_worldCoordinate != null)
+                if (WorldCoordinate != null)
                 {
                     SpawnLogger.Write($"'{NodeId}' is a planetary node (PlanetName not empty) but defines a WorldCoordinate.", SpawnerDebugEnum.Error);
                     return false;
@@ -96,17 +105,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return false;
                 }
 
-                Position = planet.SurfaceCoordsAtPosition(planet.Center() + _direction) + _direction * _height;
+                Position = planet.SurfaceCoordsAtPosition(planet.Center() + Direction) + Direction * Height;
             }
             else
             {
-                if (_direction != null || _height != 0)
+                if (Direction != null || Height != 0)
                 {
                     SpawnLogger.Write($"'{NodeId}' is a worldspace node (PlanetName is empty) but defines Direction and / or Height.", SpawnerDebugEnum.Error);
                     return false;
                 }
 
-                Position = _worldCoordinate;
+                Position = WorldCoordinate;
             }
 
             return true;

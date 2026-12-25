@@ -1,18 +1,34 @@
 
+using System;
 using System.Linq;
 using System.Text;
+using ModularEncountersSystems.Entities;
+using ModularEncountersSystems.Sync;
+using Sandbox.Game.Entities;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 {
     public class RouteNavigationSystem
     {
         public static bool Initialized { get; private set; }
+
+        public enum ModeType
+        {
+            None,
+            Overview,
+            Create,
+            Edit,
+            Delete,
+            Export,
+            Reset,
+            Diagnose,
+        }
         public RouteNavigationSystem()
         {
             Init();
         }
 
-        public void Init()
+        public static void Init()
         {
             Initialized = false;
 
@@ -65,6 +81,309 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.AppendLine();
 
             return sb.ToString();
+        }
+
+        public static bool IsChatCommand(string message)
+        {
+            return message.StartsWith("/MES.RNAV.", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static void ProcessChatCommand(ChatMessage msg, string[] array)
+        {
+            ModeType mode = ModeType.None;
+
+            if (array.Length < 3)
+                mode = ModeType.Overview;
+            else
+                Enum.TryParse(array[2], true, out mode);
+
+            if (mode == ModeType.None)
+            {
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = "Invalid command";
+                return;
+            }
+
+            switch (mode)
+            {
+                case ModeType.Overview:
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Route Navigation network overview copied to clipboard.";
+                    msg.ClipboardPayload = GetRouteNavigationSystemOverview();
+                    break;
+
+                case ModeType.Create:
+                    ProcessCreateCommand(msg, array);
+                    break;
+
+                case ModeType.Delete:
+                    ProcessDeleteCommand(msg, array);
+                    break;
+
+                case ModeType.Reset:
+                    ProcessResetCommand(msg, array);
+                    break;
+            }
+
+        }
+
+        public static void ProcessCreateCommand(ChatMessage msg, string[] array)
+        {
+            if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3]) || array[3].Equals("Info", StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessCreateCommandInfo(msg, false);
+                return;
+            }
+
+            if (array.Length < 5 || string.IsNullOrWhiteSpace(array[4]))
+            {
+                ProcessCreateCommandInfo(msg);
+                return;
+            }
+
+            string id = array[4];
+
+            if (array[3].Equals("Node", StringComparison.OrdinalIgnoreCase))
+            {
+                if (NodeManager.Nodes.ContainsKey(id))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot create node '{id}' - a node with this ID already exists.";
+                    return;
+                }
+
+                Node node = new Node(id)
+                {
+                    Position = msg.PlayerPosition,
+                };
+
+                var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
+
+                if (planet == null)
+                {
+                    node.PlanetRelative = false;
+                    node.WorldCoordinate = msg.PlayerPosition;
+                }
+                else
+                {
+                    node.PlanetRelative = true;
+                    node.PlanetName = planet.Planet.Generator.Id.SubtypeName;
+                    node.Direction = planet.UpAtPosition(msg.PlayerPosition);
+                    node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                }
+
+                NodeManager.Nodes[node.NodeId] = node;
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Created node '{node.NodeId}' at player position. {(node.PlanetRelative ? $"(Planet-relative to: {node.PlanetName})" : "(Worldspace-relative)")}";
+            }
+
+            else if (array[3].Equals("Route", StringComparison.OrdinalIgnoreCase))
+            {
+                if (RouteManager.Routes.ContainsKey(id))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot create route '{id}' - a route with this ID already exists.";
+                    return;
+                }
+
+                Route route = new Route(id);
+
+                var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
+
+                if (planet == null)
+                {
+                    route.PlanetRelative = false;
+                }
+                else
+                {
+                    route.PlanetRelative = true;
+                    route.PlanetName = planet.Planet.Generator.Id.SubtypeName;
+                }
+
+                RouteManager.Routes[route.RouteId] = route;
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Created route '{route.RouteId}'. {(route.PlanetRelative ? $"(Planet-relative to: {route.PlanetName})" : "(Worldspace-relative)")}";
+            }
+
+            else
+            {
+                ProcessCreateCommandInfo(msg);
+            }
+        }
+
+        public static void ProcessCreateCommandInfo(ChatMessage msg, bool error = true)
+        {
+            msg.Mode = ChatMsgMode.ReturnMessage;
+            if (error)
+                msg.ReturnMessage = "Error: Invalid input. Usage instructions copied to clipboard.";
+            else
+                msg.ReturnMessage = "Usage instructions copied to clipboard.";
+
+            var sb = new StringBuilder();
+
+            sb.Append("::: /MES.RNAV.Create Usage Instructions :::").AppendLine();
+            sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+
+            sb.Append("- /MES.RNAV.Create                      ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Create.Node.[Node ID]       ").Append("Creates a new node at the current player position. If in range of a planet, it will be planet-relative.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Create.Node.Node_01").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Create.Route.[Route ID]     ").Append("Creates a new route. If in range of a planet, it will be planet-relative.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Create.Route.Route_01").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+
+            msg.ClipboardPayload = sb.ToString();
+        }
+
+        public static void ProcessDeleteCommand(ChatMessage msg, string[] array)
+        {
+            if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3]) || array[3].Equals("Info", StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessDeleteCommandInfo(msg, false);
+                return;
+            }
+
+            if (array.Length < 5 || string.IsNullOrWhiteSpace(array[4]))
+            {
+                ProcessDeleteCommandInfo(msg);
+                return;
+            }
+
+            string id = array[4];
+
+            if (array[3].Equals("Node", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!NodeManager.Nodes.ContainsKey(id))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot delete node '{id}' - a node with this ID doesn't exist.";
+                    return;
+                }
+
+                NodeManager.Nodes.Remove(id);
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Deleted node '{id}'. Important: If node remains in Nodes.xml it will re-appear on load or reset.";
+            }
+
+            else if (array[3].Equals("Route", StringComparison.OrdinalIgnoreCase))
+            {
+                if (!RouteManager.Routes.ContainsKey(id))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot delete route '{id}' - a route with this ID doesn't exist.";
+                    return;
+                }
+
+                RouteManager.Routes.Remove(id);
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Deleted route '{id}'. Important: If route remains in Routes.xml it will re-appear on load or reset.";
+            }
+
+            else
+            {
+                ProcessDeleteCommandInfo(msg);
+            }
+        }
+
+        public static void ProcessDeleteCommandInfo(ChatMessage msg, bool error = true)
+        {
+            msg.Mode = ChatMsgMode.ReturnMessage;
+            if (error)
+                msg.ReturnMessage = "Error: Invalid input. Usage instructions copied to clipboard.";
+            else
+                msg.ReturnMessage = "Usage instructions copied to clipboard.";
+
+            var sb = new StringBuilder();
+
+            sb.Append("::: /MES.RNAV.Delete Usage Instructions :::").AppendLine();
+            sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+
+            sb.Append("- /MES.RNAV.Delete                      ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Delete.Node.[Node ID]       ").Append("Deletes the specified node. Important: If node is not also removed from Nodes.xml, it will re-appear on load or reset.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Delete.Node.Node_01").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Delete.Route.[Route ID]     ").Append("Deletes the specified route. Important: If node is not also removed from Nodes.xml, it will re-appear on load or reset.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Delete.Route.Route_01").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+
+            msg.ClipboardPayload = sb.ToString();
+        }
+
+        public static void ProcessResetCommand(ChatMessage msg, string[] array)
+        {
+            if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3]) || array[3].Equals("Info", StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessResetCommandInfo(msg, false);
+                return;
+            }
+
+            if (array.Length < 5 || string.IsNullOrWhiteSpace(array[4]))
+            {
+                ProcessResetCommandInfo(msg);
+                return;
+            }
+
+            string id = array[4];
+
+            if (array[3].Equals("All", StringComparison.OrdinalIgnoreCase))
+            {
+                Init();
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Reloading all routes and nodes from XMl files.";
+            }
+
+            else
+            {
+                ProcessResetCommandInfo(msg);
+            }
+        }
+
+        public static void ProcessResetCommandInfo(ChatMessage msg, bool error = true)
+        {
+            msg.Mode = ChatMsgMode.ReturnMessage;
+            if (error)
+                msg.ReturnMessage = "Error: Invalid input. Usage instructions copied to clipboard.";
+            else
+                msg.ReturnMessage = "Usage instructions copied to clipboard.";
+
+            var sb = new StringBuilder();
+
+            sb.Append("::: /MES.RNAV.Reset Usage Instructions :::").AppendLine();
+            sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+
+            sb.Append("- /MES.RNAV.Reset                      ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Reset.All                  ").Append("Reloads all routes and nodes from XML files - all adjustments made while ingame are lost unless exported and then manually added to XML files first.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+
+            msg.ClipboardPayload = sb.ToString();
         }
     }
 }

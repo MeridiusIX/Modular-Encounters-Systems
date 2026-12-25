@@ -46,8 +46,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public string PlanetName;
 
         public List<Vector3D> Coordinates = new List<Vector3D>();
-        private List<PlanetRelativeCoordinate> _planetRelativeCoordinates = new List<PlanetRelativeCoordinate>();
-        private List<Vector3D> _worldCoordinates = new List<Vector3D>();
+        public List<PlanetRelativeCoordinate> PlanetRelativeCoordinates = new List<PlanetRelativeCoordinate>();
+        public List<Vector3D> WorldCoordinates = new List<Vector3D>();
 
         private HashSet<string> _tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public IEnumerable<string> Tags
@@ -59,6 +59,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public Node EndNode;
 
         private HashSet<ShortestPath> _dependentPaths = new HashSet<ShortestPath>();
+
+        public Route(string routeId)
+        {
+            RouteId = routeId;
+            RouteType = RouteType.CoordinateTransition;
+            Bidirectional = true;
+            RequiresFlying = false;
+            PlanetName = "";
+        }
 
         public Route(RouteDefinition definition)
         {
@@ -73,7 +82,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             if (definition.PlanetRelativeCoordinates != null)
                 foreach (var coordinate in definition.PlanetRelativeCoordinates)
-                    _planetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
+                    PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
                     {
                         Direction = new Vector3D(coordinate.X, coordinate.Y, coordinate.Z),
                         Height = coordinate.Height
@@ -81,7 +90,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             if (definition.WorldCoordinates != null)
                 foreach (var coordinate in definition.WorldCoordinates)
-                    _worldCoordinates.Add(new Vector3D(coordinate.X, coordinate.Y, coordinate.Z));
+                    WorldCoordinates.Add(new Vector3D(coordinate.X, coordinate.Y, coordinate.Z));
         }
 
         public bool CalculateCoordinates()
@@ -90,7 +99,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             if (!PlanetRelative)
             {
-                if (_worldCoordinates.Count != 0)
+                if (WorldCoordinates.Count != 0)
                 {
                     SpawnLogger.Write($"'{RouteId}' is a planetary route (PlanetName not empty) but defines WorldCoordinates.", SpawnerDebugEnum.Error);
                     return false;
@@ -103,18 +112,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return false;
                 }
 
-                foreach (var c in _planetRelativeCoordinates)
+                foreach (var c in PlanetRelativeCoordinates)
                     Coordinates.Add(planet.SurfaceCoordsAtPosition(planet.Center() + c.Direction) + c.Direction * c.Height);
             }
             else
             {
-                if (_planetRelativeCoordinates.Count != 0)
+                if (PlanetRelativeCoordinates.Count != 0)
                 {
                     SpawnLogger.Write($"'{RouteId}' is a worldspace route (PlanetName is empty) but defines PlanetRelativeCoordinates.", SpawnerDebugEnum.Error);
                     return false;
                 }
 
-                foreach (var c in _worldCoordinates)
+                foreach (var c in WorldCoordinates)
                     Coordinates.Add(c);
             }
 

@@ -364,6 +364,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         node.WorldCoordinate = msg.PlayerPosition;
                     }
 
+                    PathManager.IncrementGraphRevision();
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
                 }
@@ -408,6 +409,61 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Removed all {tags.Count()} tags from node '{node.NodeId}'.";
+                    }
+                }
+
+                // Set Routes
+                if (variable.Equals("Routes", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (valueText.Equals("Clear", StringComparison.OrdinalIgnoreCase))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Clearing all route connections saved to node '{node.NodeId}'.";
+                        node.ClearRoutes(true);
+                        node.ClearRoutes(false);
+                    }
+
+                    else if (valueText.Equals("Add", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (array.Length < 8 || string.IsNullOrWhiteSpace(array[7]))
+                        {
+                            ProcessEditCommandInfo(msg);
+                            return;
+                        }
+
+                        Route route = RouteManager.GetRoute(valueText);
+                        if (route == null)
+                        {
+                            msg.Mode = ChatMsgMode.ReturnMessage;
+                            msg.ReturnMessage = $"Route '{valueText}' does not exist. Cannot be assigned to node.";
+                            return;
+                        }
+
+                        route.ConnectToClosestAvailableEndpoint(node);
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Connected node '{node.NodeId}' to closest available endpoint of route '{route.RouteId}'.";
+                    }
+
+                    else if (valueText.Equals("Remove", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (array.Length < 8 || string.IsNullOrWhiteSpace(array[7]))
+                        {
+                            ProcessEditCommandInfo(msg);
+                            return;
+                        }
+
+                        Route route = RouteManager.GetRoute(valueText);
+                        if (route == null)
+                        {
+                            msg.Mode = ChatMsgMode.ReturnMessage;
+                            msg.ReturnMessage = $"Route '{valueText}' does not exist. Cannot be disconnected from node.";
+                            return;
+                        }
+
+                        node.RemoveRoute(route.RouteId, true);
+                        node.RemoveRoute(route.RouteId, false);
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Disconnected node '{node.NodeId}' from route '{route.RouteId}'.";
                     }
                 }
             }
@@ -471,6 +527,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Remove.hidden").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Remove.hidden,pirate").AppendLine();
             sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Routes.Clear                ").Append("Clears all routes connected to the specified node.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Routes.Clear").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Routes.Add.[Route ID]       ").Append("Connects the closest available endpoint of the specified route to the specified node.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Routes.Add.Route_01").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Routes.Remove.[Route ID]    ").Append("Disconnects the specified route from the specified node.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Routes.Remove.Route_01").AppendLine();
+            sb.AppendLine();
+
             sb.AppendLine();
 
             sb.Append("Other Route Navigation Command Info:").AppendLine();

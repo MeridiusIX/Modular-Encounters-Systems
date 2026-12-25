@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using System.Text;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
@@ -233,6 +234,82 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         }
 
         private void OnTagsChanged()
+        {
+            PathManager.IncrementGraphRevision();
+            InvalidateDependentPaths();
+        }
+
+        public bool AddRoute(string routeId, bool incoming = true)
+        {
+            if (string.IsNullOrWhiteSpace(routeId))
+                return false;
+
+            Route route = RouteManager.GetRoute(routeId);
+            if (route == null)
+                return false;
+
+            if (IncomingRouteIds.Contains(routeId) || OutgoingRouteIds.Contains(routeId))
+                return false;
+
+            if (incoming)
+            {
+                IncomingRouteIds.Add(routeId);
+                IncomingRoutes.Add(route);
+            }
+            else
+            {
+                OutgoingRouteIds.Add(routeId);
+                OutgoingRoutes.Add(route);
+            }
+
+            OnRoutesChanged();
+            return true;
+        }
+
+        public bool RemoveRoute(string routeId, bool incoming = true)
+        {
+            if (string.IsNullOrWhiteSpace(routeId))
+                return false;
+
+            Route route = RouteManager.GetRoute(routeId);
+            if (route == null)
+                return false;
+
+            if (incoming && IncomingRouteIds.Contains(routeId))
+            {
+                IncomingRouteIds.Remove(routeId);
+                IncomingRoutes.Remove(route);
+                OnTagsChanged();
+                return true;
+            }
+            else if (!incoming && OutgoingRouteIds.Contains(routeId))
+            {
+                OutgoingRouteIds.Remove(routeId);
+                OutgoingRoutes.Remove(route);
+                OnTagsChanged();
+                return true;
+            }
+
+            return false;
+        }
+
+        public void ClearRoutes(bool incoming)
+        {
+            if (incoming)
+            {
+                IncomingRouteIds.Clear();
+                IncomingRoutes.Clear();
+            }
+            else
+            {
+                OutgoingRouteIds.Clear();
+                OutgoingRoutes.Clear();
+            }
+
+            OnRoutesChanged();
+        }
+
+        private void OnRoutesChanged()
         {
             PathManager.IncrementGraphRevision();
             InvalidateDependentPaths();

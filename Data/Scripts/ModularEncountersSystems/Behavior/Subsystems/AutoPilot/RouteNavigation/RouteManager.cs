@@ -152,25 +152,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             foreach (Route route in Routes.Values)
-            {
-                if (route.RouteType == RouteType.CoordinateTransition)
-                {
-                    route.Cost = Vector3D.Distance(route.StartNode.Position, route.EndNode.Position);
-                    continue;
-                }
-
-                double cost = 0;
-                Vector3D previousPosition = route.StartNode.Position;
-
-                foreach (Vector3D coord in route.Coordinates)
-                {
-                    cost += Vector3D.Distance(previousPosition, coord);
-                    previousPosition = coord;
-                }
-
-                cost += Vector3D.Distance(previousPosition, route.EndNode.Position);
-                route.Cost = cost;
-            }
+                route.CalculateCost();
 
             return true;
         }

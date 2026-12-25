@@ -55,11 +55,37 @@ namespace ModularEncountersSystems.Behavior
 
         // MES Logic Tags
         private string _destinationNodeId;
-        public string DestinationNodeId { get { return _behavior.AutoPilot.State.DestinationNodeIdOverride != "" ? _behavior.AutoPilot.State.DestinationNodeIdOverride : _destinationNodeId; } }
+        public string DestinationNodeId
+        {
+            get
+            {
+                return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.DestinationNodeIdOverride) ? _behavior.AutoPilot.State.DestinationNodeIdOverride : _destinationNodeId;
+            }
+        }
         public string SpawnNodeId { get { return _behavior.AutoPilot.State.SpawnNodeId; } }
         public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? (bool)_behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
-        public List<string> RequiredTags { get { return _behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Active ? (List<string>)_behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Value : _behavior.AutoPilot.Data.RequiredTags; } }
-        public List<string> ExcludedTags { get { return _behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Active ? (List<string>)_behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Value : _behavior.AutoPilot.Data.ExcludedTags; } }
+        public List<string> RequiredTags
+        {
+            get
+            {
+                List<string> tags = _behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Active
+                    ? (List<string>)_behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Value
+                    : _behavior.AutoPilot.Data.RequiredTags;
+
+                return tags ?? new List<string>();
+            }
+        }
+        public List<string> ExcludedTags
+        {
+            get
+            {
+                List<string> tags = _behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Active
+                    ? (List<string>)_behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Value
+                    : _behavior.AutoPilot.Data.ExcludedTags;
+
+                return tags ?? new List<string>();
+            }
+        }
 
         public RouteNavigation(IBehavior behavior)
         {
@@ -193,7 +219,7 @@ namespace ModularEncountersSystems.Behavior
                 }
             }
 
-            if (_behavior.BehaviorActionA)
+            if (_behavior.BehaviorActionA && _behavior.Mode != BehaviorMode.Retreat)
             {
                 _behavior.BehaviorActionA = false;
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.WaitAtWaypoint);
@@ -208,13 +234,23 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private void InitializeNavigation()
         {
-            PathRequest request = CreatePathRequest();
+            _currentNode = null;
+            _destinationNode = null;
+            _entryRoute = null;
+            _entryEndpoint = null;
+            _currentPath = null;
+            _currentRoute = null;
+            _routeCoordinateIndex = -1;
+            _entryCoordinateIndex = -1;
+            _stage = NavigationStage.Uninitialized;
 
             _destinationNode = NodeManager.GetNode(DestinationNodeId);
 
             // If the behavior is initialized before the destination has been set, hold.
             if (_destinationNode == null)
                 return;
+
+            PathRequest request = CreatePathRequest();
 
             // An explicitly configured spawn node takes priority over finding the closest network entry point.
             if (!string.IsNullOrWhiteSpace(SpawnNodeId))
@@ -287,7 +323,11 @@ namespace ModularEncountersSystems.Behavior
 
                     // An encounter traversing the network reaches a node and proceeds to the next step of its path.
                     case NavigationStage.FollowingPath:
-                        AdvanceAlongPath();
+                        if (_currentRoute != null && _currentRoute.RouteType == Files.RouteType.CoordinateTransition &&
+                            (_currentRoute.Coordinates == null || _currentRoute.Coordinates.Count == 0))
+                            ReachNextPathNode();
+                        else
+                            AdvanceAlongPath();
                         break;
                 }
             }
@@ -323,8 +363,8 @@ namespace ModularEncountersSystems.Behavior
             // If no valid entry point exists
             if (_entryEndpoint == null)
             {
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Could not determine a valid endpoint node for the entry route. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error);
-                InitializeNavigation();
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Could not determine a valid endpoint node for the entry route. Initiating retreat.", BehaviorDebugEnum.Error);
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
 
@@ -342,7 +382,7 @@ namespace ModularEncountersSystems.Behavior
         {
             if (!_entryRoute.Bidirectional)
             {
-                ShortestPath path = GetPath(_entryRoute.EndNode, CreatePathRequest());
+                ShortestPath path = GetPath(_entryRoute.EndNode, request);
                 _entryEndpoint = path != null && path.Valid ? _entryRoute.EndNode : null;
                 return;
             }
@@ -501,7 +541,7 @@ namespace ModularEncountersSystems.Behavior
             {
                 if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition)
                 {
-                    ReachNextPathNode();
+                    ActivateWaypoint(_entryEndpoint.Position);
                     return;
                 }
                 else
@@ -610,7 +650,11 @@ namespace ModularEncountersSystems.Behavior
             sb.Append("- Required Tags:              ").Append(string.Join(", ", RequiredTags)).AppendLine();
             sb.Append("- Excluded Tags:              ").Append(string.Join(", ", ExcludedTags)).AppendLine();
             sb.Append("- Current Path:").AppendLine();
-            _currentPath.GetPathOverview(sb, "  ");
+
+            if (_currentPath != null)
+                _currentPath.GetPathOverview(sb, "  ");
+            else
+                sb.Append("  N/A").AppendLine();
 
             return sb.ToString();
         }

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Xml.Serialization;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
@@ -215,6 +217,59 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             return closest;
+        }
+
+        public static string SerializeToXml(string id = null)
+        {
+            RoutesDefinition definition = new RoutesDefinition();
+
+            foreach (Route route in Routes.Values)
+            {
+                if (id != null && !route.RouteId.Equals(id))
+                    continue;
+
+                RouteDefinition routeDefinition = new RouteDefinition()
+                {
+                    RouteId = route.RouteId,
+                    Active = route.Active,
+                    Type = route.RouteType,
+                    Bidirectional = route.Bidirectional,
+                    RequiresFlying = route.RequiresFlying,
+                    PlanetName = route.PlanetName,
+                    Tags = route.Tags.ToList()
+                };
+
+                foreach (var coordinate in route.PlanetRelativeCoordinates)
+                {
+                    routeDefinition.PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinateDefinition()
+                    {
+                        X = coordinate.Direction.X,
+                        Y = coordinate.Direction.Y,
+                        Z = coordinate.Direction.Z,
+                        Height = coordinate.Height
+                    });
+                }
+
+                foreach (var coordinate in route.WorldCoordinates)
+                {
+                    routeDefinition.WorldCoordinates.Add(new WorldCoordinateDefinition()
+                    {
+                        X = coordinate.X,
+                        Y = coordinate.Y,
+                        Z = coordinate.Z
+                    });
+                }
+
+                definition.Routes.Add(routeDefinition);
+            }
+
+            XmlSerializer serializer = new XmlSerializer(typeof(RoutesDefinition));
+
+            using (StringWriter writer = new StringWriter())
+            {
+                serializer.Serialize(writer, definition);
+                return writer.ToString();
+            }
         }
     }
 }

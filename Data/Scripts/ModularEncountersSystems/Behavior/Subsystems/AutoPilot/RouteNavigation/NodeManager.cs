@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Xml.Serialization;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
@@ -145,6 +147,58 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             return nodes;
+        }
+
+        public static string SerializeToXml(string id = null)
+        {
+            NodesDefinition definition = new NodesDefinition();
+
+            foreach (Node node in Nodes.Values)
+            {
+                if (id != null && !node.NodeId.Equals(id))
+                    continue;
+
+                NodeDefinition nodeDefinition = new NodeDefinition()
+                {
+                    NodeId = node.NodeId,
+                    Active = node.Active,
+                    Radius = node.Radius,
+                    PlanetName = node.PlanetName,
+                    Height = node.Height,
+                    IncomingRoutes = node.IncomingRoutes.Select(route => route.RouteId).ToList(),
+                    OutgoingRoutes = node.OutgoingRoutes.Select(route => route.RouteId).ToList(),
+                    Tags = node.Tags.ToList()
+                };
+
+                if (node.PlanetRelative)
+                {
+                    nodeDefinition.Direction = new DirectionDefinition()
+                    {
+                        X = node.Direction.X,
+                        Y = node.Direction.Y,
+                        Z = node.Direction.Z
+                    };
+                }
+                else
+                {
+                    nodeDefinition.WorldCoordinate = new WorldCoordinateDefinition()
+                    {
+                        X = node.WorldCoordinate.X,
+                        Y = node.WorldCoordinate.Y,
+                        Z = node.WorldCoordinate.Z
+                    };
+                }
+
+                definition.Nodes.Add(nodeDefinition);
+            }
+
+            XmlSerializer serializer = new XmlSerializer(typeof(NodesDefinition));
+
+            using (StringWriter writer = new StringWriter())
+            {
+                serializer.Serialize(writer, definition);
+                return writer.ToString();
+            }
         }
     }
 }

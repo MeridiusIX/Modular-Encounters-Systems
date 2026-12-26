@@ -119,6 +119,9 @@ namespace ModularEncountersSystems.Behavior
             if (!MES_SessionCore.IsServer)
                 return;
 
+            if (_nextDestinationNode == null && NextDestinationNodeId != "" || _nextDestinationNode != null && _nextDestinationNode.NodeId != NextDestinationNodeId)
+                _nextDestinationNode = NodeManager.GetNode(NextDestinationNodeId);
+
             if (_behavior.Mode != BehaviorMode.Retreat && _behavior.BehaviorSettings.DoRetreat)
             {
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
@@ -511,6 +514,9 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentNode == _destinationNode)
             {
+                if (TrySetNextDestination())
+                    return;
+
                 _stage = NavigationStage.AtDestination;
                 _behavior.BehaviorTriggerE = true;
                 return;
@@ -628,6 +634,9 @@ namespace ModularEncountersSystems.Behavior
 
             if (_currentNode == _destinationNode)
             {
+                if (TrySetNextDestination())
+                    return;
+
                 _stage = NavigationStage.AtDestination;
                 _behavior.BehaviorTriggerE = true;
                 return;
@@ -664,6 +673,25 @@ namespace ModularEncountersSystems.Behavior
                     ExcludedTags = ExcludedTags
                 }
             };
+        }
+
+        /// <summary>
+        /// Attempts to set the NextDestinationNode as the current DestinationNode once the current DestinationNode has been reached.
+        /// </summary>
+        private bool TrySetNextDestination()
+        {
+            if (_nextDestinationNode == null)
+                return false;
+
+            if (_nextDestinationNode == _destinationNode)
+                return false;
+
+            _destinationNodeId = _nextDestinationNodeId;
+            _destinationNode = _nextDestinationNode;
+
+            _behavior.BehaviorTriggerE = true;
+            InitializeNavigation();
+            return true;
         }
 
         public void SetDefaultTags()

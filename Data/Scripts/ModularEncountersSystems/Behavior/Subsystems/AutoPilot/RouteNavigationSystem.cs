@@ -103,6 +103,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 case ModeType.Diagnose:
                     ProcessDiagnoseCommand(msg, array);
                     break;
+
+                // TODO: Visualization
             }
 
         }
@@ -339,6 +341,24 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'.{(node.PlanetRelative ? $" (Planet: {node.PlanetName})" : "")}";
+                    return;
+                }
+
+                // Set Radius
+                if (variable.Equals("Radius", StringComparison.OrdinalIgnoreCase))
+                {
+                    int value;
+                    if (!int.TryParse(valueText, out value))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        return;
+                    }
+
+                    node.Radius = value;
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
                     return;
                 }
 
@@ -582,6 +602,42 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return;
                 }
 
+                // Set Bidirectional
+                if (variable.Equals("Bidirectional", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool value;
+                    if (!bool.TryParse(valueText, out value))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        return;
+                    }
+
+                    route.Bidirectional = value;
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'";
+                    return;
+                }
+
+                // Set RequiresFlying
+                if (variable.Equals("RequiresFlying", StringComparison.OrdinalIgnoreCase))
+                {
+                    bool value;
+                    if (!bool.TryParse(valueText, out value))
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        return;
+                    }
+
+                    route.RequiresFlying = value;
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'";
+                    return;
+                }
+
                 // Set Tags
                 if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
                 {
@@ -644,10 +700,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Clearing all {route.Coordinates.Count} Coordinates saved to route '{route.RouteId}'.";
 
-                        route.PlanetRelativeCoordinates.Clear();
-                        route.WorldCoordinates.Clear();
-                        route.Coordinates.Clear();
-                        route.CalculateCost();
+                        route.ClearAllCoordinates();
                         return;
                     }
 
@@ -684,35 +737,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                                 msg.ReturnMessage = $"Route '{route.RouteId}' is planet-relative but planet '{route.PlanetName}' cannot be found.";
                                 return;
                             }
-
-                            if (append)
-                            {
-                                route.PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
-                                {
-                                    Direction = planet.UpAtPosition(msg.PlayerPosition),
-                                    Height = planet.AltitudeAtPosition(msg.PlayerPosition, true),
-                                });
-                            }
-                            else
-                            {
-                                route.PlanetRelativeCoordinates[index].Direction = planet.UpAtPosition(msg.PlayerPosition);
-                                route.PlanetRelativeCoordinates[index].Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
-                            }
-                        }
-                        else
-                        {
-                            if (append)
-                                route.WorldCoordinates.Add(msg.PlayerPosition);
-                            else
-                                route.WorldCoordinates[index] = msg.PlayerPosition;
                         }
 
                         if (append)
-                            route.Coordinates.Add(msg.PlayerPosition);
+                            route.AppendCoordinate(msg.PlayerPosition);
                         else
-                            route.Coordinates[index] = msg.PlayerPosition;
+                            route.SetCoordinateAtIndex(index, msg.PlayerPosition);
 
-                        route.CalculateCost();
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Changed coordinate at index {index} of route '{route.RouteId}' to player position.";
                         return;
@@ -727,13 +758,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        if (route.PlanetRelative)
-                            route.PlanetRelativeCoordinates.RemoveAt(index);
-                        else
-                            route.WorldCoordinates.RemoveAt(index);
+                        route.RemoveLastCoordinate();
 
-                        route.Coordinates.RemoveAt(index);
-                        route.CalculateCost();
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Removed coordinate at index {index} of route '{route.RouteId}'.";
                         return;

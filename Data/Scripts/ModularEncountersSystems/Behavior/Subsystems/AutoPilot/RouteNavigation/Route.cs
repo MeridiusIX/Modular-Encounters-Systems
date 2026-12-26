@@ -142,6 +142,84 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
+        public bool AppendCoordinate(Vector3D position)
+        {
+            if (PlanetRelative)
+            {
+                PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+                if (planet == null)
+                    return false;
+
+                Coordinates.Add(position);
+                PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
+                {
+                    Direction = planet.UpAtPosition(position),
+                    Height = planet.AltitudeAtPosition(position, true),
+                });
+            }
+            else
+            {
+                Coordinates.Add(position);
+                WorldCoordinates.Add(position);
+            }
+
+            CalculateCost();
+            return true;
+        }
+
+        public bool RemoveLastCoordinate()
+        {
+            if (Coordinates.Count == 0)
+                return false;
+
+            Coordinates.RemoveAt(Coordinates.Count - 1);
+
+            if (PlanetRelative)
+                PlanetRelativeCoordinates.RemoveAt(PlanetRelativeCoordinates.Count - 1);
+            else
+                WorldCoordinates.RemoveAt(WorldCoordinates.Count - 1);
+
+            CalculateCost();
+            return true;
+        }
+
+        public bool SetCoordinateAtIndex(int index, Vector3D position)
+        {
+            if (index < 0 || index >= Coordinates.Count)
+                return false;
+
+            if (PlanetRelative)
+            {
+                PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+                if (planet == null)
+                    return false;
+
+                Coordinates[index] = position;
+                PlanetRelativeCoordinates[index] = new PlanetRelativeCoordinate()
+                {
+                    Direction = planet.UpAtPosition(position),
+                    Height = planet.AltitudeAtPosition(position, true),
+                };
+            }
+            else
+            {
+                Coordinates[index] = position;
+                WorldCoordinates[index] = position;
+            }
+
+            CalculateCost();
+            return true;
+        }
+
+        public void ClearAllCoordinates()
+        {
+            Coordinates.Clear();
+            PlanetRelativeCoordinates.Clear();
+            WorldCoordinates.Clear();
+
+            CalculateCost();
+        }
+
         public bool CalculateCost()
         {
             if (StartNode == null || EndNode == null)

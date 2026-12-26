@@ -1106,8 +1106,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 return;
             }
 
-            string id = array[4];
-
             if (array[3].Equals("All", StringComparison.OrdinalIgnoreCase))
             {
                 int errors = 0;
@@ -1123,11 +1121,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     var currentCount = errors + issues;
                     sbNodes.Append($"- {node.NodeId}:").AppendLine();
 
-                    if (node.IncomingRoutes.Count + node.OutgoingRoutes.Count == 0)
-                    {
-                        sbNodes.Append("  - Error:          ").Append($"Node has no connected routes.").AppendLine();
-                        errors++;
-                    }
+                    foreach (var inc in node.IncomingRoutes)
+                        if (inc.EndNode != node)
+                        {
+                            sbNodes.Append("  - Error:          ").Append($"Node lists '{inc.RouteId}' as an incoming route but its EndNode is '{(inc.EndNode != null ? inc.EndNode.NodeId : "null")}'.").AppendLine();
+                            errors++;
+                        }
+
+                    foreach (var outg in node.OutgoingRoutes)
+                        if (outg.EndNode != node)
+                        {
+                            sbNodes.Append("  - Error:          ").Append($"Node lists '{outg.RouteId}' as an incoming route but its StartNode is '{(outg.StartNode != null ? outg.StartNode.NodeId : "null")}'.").AppendLine();
+                            errors++;
+                        }
 
                     if (!node.Active)
                     {
@@ -1150,6 +1156,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     if (node.OutgoingRoutes.Count == 0 && node.IncomingRoutes.Count > 0)
                     {
                         sbNodes.Append("  - Possible Issue: ").Append($"Node has no outgoing routes.").AppendLine();
+                        issues++;
+                    }
+
+                    if (node.IncomingRoutes.Count + node.OutgoingRoutes.Count == 0)
+                    {
+                        sbNodes.Append("  - Error:          ").Append($"Node has no connected routes.").AppendLine();
                         issues++;
                     }
 
@@ -1176,7 +1188,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         errors++;
                     }
 
-                    if (route.Cost <= 0)
+                    if (route.StartNode != null && !route.StartNode.OutgoingRoutes.Contains(route))
+                    {
+                        sbRoutes.Append("  - Error:          ").Append("StartNode does not reference this route in its OutgoingRoutes list.").AppendLine();
+                        errors++;
+                    }
+
+                    if (route.EndNode != null && !route.EndNode.IncomingRoutes.Contains(route))
+                    {
+                        sbRoutes.Append("  - Error:          ").Append("EndNode does not reference this route in its IncomingRoutes list.").AppendLine();
+                        errors++;
+                    }
+
+                    if (double.IsNaN(route.Cost) || double.IsInfinity(route.Cost) || route.Cost < 0)
                     {
                         sbRoutes.Append("  - Error:          ").Append($"Route has no valid Cost.").AppendLine();
                         errors++;
@@ -1188,15 +1212,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         errors++;
                     }
 
-                    if (route.RouteType == Files.RouteType.CoordinateTransition && (route.StartNode == null || route.EndNode == null))
+                    if (route.RouteType == Files.RouteType.CoordinateTransition && route.Coordinates.Count > 0)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route is of CoordinateTransition type but has no StartNode and/or no EndNode.").AppendLine();
+                        sbRoutes.Append("  - Error:          ").Append($"Route is of CoordinateTransition type but has Coordinates defined.").AppendLine();
                         errors++;
                     }
 
-                    if (route.RouteType == Files.RouteType.CoordinateTransition && route.Coordinates != null)
+                    if (route.RouteType == Files.RouteType.Standard && route.Coordinates == null)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route is of CoordinateTransition type but has Coordinates defined.").AppendLine();
+                        sbRoutes.Append("  - Error:          ").Append("Route is of Standard type but has null Coordinates collection.").AppendLine();
                         errors++;
                     }
 
@@ -1212,7 +1236,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         issues++;
                     }
 
-                    if (!route.RequiresFlying)
+                    if (route.RequiresFlying)
                     {
                         sbRoutes.Append("  - Possible Issue: ").Append($"Route requires encounters to have set [CanNavigateFlyingRoutes:true] in their Autopilot Profiles.").AppendLine();
                         issues++;
@@ -1266,10 +1290,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
 
             sb.Append("- /MES.RNAV.Diagnose                   ").Append("Copy usage instructions to clipboard.").AppendLine();
-            sb.Append("- /MES.RNAV.Diangose.Info              ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.Append("- /MES.RNAV.Diagnose.Info              ").Append("Copy usage instructions to clipboard.").AppendLine();
             sb.AppendLine();
 
-            sb.Append("- /MES.RNAV.Diagnose.All               ").Append("").AppendLine();
+            sb.Append("- /MES.RNAV.Diagnose.All               ").Append("Copy diagnosis information to clipboard.").AppendLine();
             sb.AppendLine();
             sb.AppendLine();
 

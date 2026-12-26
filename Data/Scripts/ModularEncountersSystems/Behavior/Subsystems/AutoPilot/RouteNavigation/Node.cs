@@ -239,6 +239,50 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             InvalidateDependentPaths();
         }
 
+        public bool ConvertToPlanetRelative()
+        {
+            var planet = PlanetManager.GetNearestPlanet(Position);
+            if (planet == null)
+                return false;
+
+            PlanetName = planet.Planet.Generator.Id.SubtypeName;
+            Direction = planet.UpAtPosition(Position);
+            Height = planet.AltitudeAtPosition(Position, true);
+            WorldCoordinate = Vector3D.Zero;
+
+            return true;
+        }
+
+        public void ConvertToWorldspace()
+        {
+            PlanetName = "";
+            WorldCoordinate = Position;
+            Direction = Vector3D.Zero;
+            Height = 0;
+        }
+
+        public bool SetPosition(Vector3D position)
+        {
+            if (PlanetRelative)
+            {
+                PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+                if (planet == null)
+                    return false;
+
+                Position = position;
+                Direction = planet.UpAtPosition(position);
+                Height = planet.AltitudeAtPosition(position, true);
+            }
+            else
+            {
+                Position = position;
+                WorldCoordinate = position;
+            }
+
+            RecalculateConnectedRouteCosts();
+            return true;
+        }
+
         public bool AddRoute(string routeId, bool incoming = true)
         {
             if (string.IsNullOrWhiteSpace(routeId))
@@ -325,6 +369,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             OnRoutesChanged();
+        }
+
+        public void RecalculateConnectedRouteCosts()
+        {
+            foreach (var inc in IncomingRoutes)
+                inc.CalculateCost();
+            foreach (var outg in OutgoingRoutes)
+                outg.CalculateCost();
         }
 
         private void OnRoutesChanged()

@@ -104,7 +104,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     ProcessDiagnoseCommand(msg, array);
                     break;
 
-                // TODO: Visualization
+                    // TODO: Visualization
             }
 
         }
@@ -316,10 +316,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     if (node.PlanetRelative && !value)
                     {
-                        node.PlanetName = "";
-                        node.WorldCoordinate = node.Position;
-                        node.Direction = Vector3D.Zero;
-                        node.Height = 0;
+                        node.ConvertToWorldspace();
                     }
                     else if (!node.PlanetRelative && value)
                     {
@@ -332,11 +329,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         }
                         else
                         {
-                            node.PlanetName = planet.Planet.Generator.Id.SubtypeName;
-                            node.Direction = planet.UpAtPosition(node.Position);
-                            node.Height = planet.AltitudeAtPosition(node.Position, true);
-                            node.WorldCoordinate = Vector3D.Zero;
+                            node.ConvertToPlanetRelative();
                         }
+                    }
+                    else
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Node '{node.NodeId}' is already {(node.PlanetRelative ? "planet-relative" : "worldspace-relative")}.";
+                        return;
                     }
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
@@ -435,18 +435,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             msg.ReturnMessage = $"Node '{node.NodeId}' is planet-relative but planet '{node.PlanetName}' cannot be found.";
                             return;
                         }
-
-                        node.Position = msg.PlayerPosition;
-                        node.Direction = planet.UpAtPosition(msg.PlayerPosition);
-                        node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
-                    }
-                    else
-                    {
-                        node.Position = msg.PlayerPosition;
-                        node.WorldCoordinate = msg.PlayerPosition;
                     }
 
-                    NodeManager.RecalculateConnectedRouteCosts(node.NodeId);
+                    node.SetPosition(msg.PlayerPosition);
+
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
                     return;
@@ -510,6 +502,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                         node.RemoveRoute(route.RouteId, true);
                         node.RemoveRoute(route.RouteId, false);
+
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Disconnected node '{node.NodeId}' from route '{route.RouteId}'.";
                         return;

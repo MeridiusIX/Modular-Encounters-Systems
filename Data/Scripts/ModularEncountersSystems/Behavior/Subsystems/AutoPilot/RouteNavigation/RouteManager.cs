@@ -234,6 +234,22 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return closest;
         }
 
+        public static void RemoveRoute(string routeId)
+        {
+            Route route = GetRoute(routeId);
+
+            if (route == null)
+                return;
+
+            if (route.StartNode != null)
+                route.StartNode.RemoveRoute(route.RouteId, false);
+
+            if (route.EndNode != null)
+                route.EndNode.RemoveRoute(route.RouteId, true);
+
+            Routes.Remove(route.RouteId);
+        }
+
         public static string SerializeToXml(string id = null)
         {
             RoutesDefinition definition = new RoutesDefinition();

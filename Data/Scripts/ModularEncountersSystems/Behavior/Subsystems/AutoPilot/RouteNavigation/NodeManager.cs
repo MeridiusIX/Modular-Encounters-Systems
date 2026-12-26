@@ -156,6 +156,32 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return nodes;
         }
 
+        public static void RecalculateConnectedRouteCosts(string nodeId)
+        {
+            Node node = GetNode(nodeId);
+
+            if (node == null)
+                return;
+
+            foreach (var inc in node.IncomingRoutes)
+                inc.CalculateCost();
+            foreach (var outg in node.OutgoingRoutes)
+                outg.CalculateCost();
+        }
+
+        public static void RemoveNode(string nodeId)
+        {
+            Node node = GetNode(nodeId);
+
+            if (node == null)
+                return;
+
+            node.ClearRoutes(true);
+            node.ClearRoutes(false);
+
+            Nodes.Remove(node.NodeId);
+        }
+
         public static string SerializeToXml(string id = null)
         {
             NodesDefinition definition = new NodesDefinition();

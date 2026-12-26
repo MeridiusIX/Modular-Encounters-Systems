@@ -114,7 +114,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append(Initialized ? "- Initialized:                true" : "!!!!! NOT INITIALIZED !!!!!").AppendLine();
             sb.Append("- Total Node Count:           ").Append(nodes.Count).AppendLine();
             sb.Append("- Total Route Count:          ").Append(routes.Count).AppendLine();
-            sb.Append("- Total Cached Path Count:    ").Append(nodes.Sum(x => x.Value.Destinations.Count)).AppendLine();
+            sb.Append("- Total Cached Path Count:    ").Append(nodes.Sum(x => x.Value.Destinations.Values.Sum(paths => paths.Count))).AppendLine();
             sb.Append("- Current Graph Revision:     ").Append(PathManager.GraphRevision).AppendLine();
             sb.AppendLine();
 
@@ -315,7 +315,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     }
                     else if (!node.PlanetRelative && value)
                     {
-                        var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
+                        var planet = PlanetManager.GetNearestPlanet(node.Position);
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -325,8 +325,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         else
                         {
                             node.PlanetName = planet.Planet.Generator.Id.SubtypeName;
-                            node.Direction = planet.UpAtPosition(msg.PlayerPosition);
-                            node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                            node.Direction = planet.UpAtPosition(node.Position);
+                            node.Height = planet.AltitudeAtPosition(node.Position, true);
                             node.WorldCoordinate = Vector3D.Zero;
                         }
                     }
@@ -408,7 +408,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         node.WorldCoordinate = msg.PlayerPosition;
                     }
 
-                    PathManager.IncrementGraphRevision();
+                    NodeManager.RecalculateConnectedRouteCosts(node.NodeId);
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
                 }
@@ -433,15 +433,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        Route route = RouteManager.GetRoute(valueText);
+                        Route route = RouteManager.GetRoute(array[7]);
                         if (route == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
-                            msg.ReturnMessage = $"Route '{valueText}' does not exist. Cannot be assigned to node.";
+                            msg.ReturnMessage = $"Route '{array[7]}' does not exist. Cannot be assigned to node.";
                             return;
                         }
 
-                        route.ConnectToClosestAvailableEndpoint(node);
+                        if (!route.ConnectToClosestAvailableEndpoint(node))
+                        {
+                            msg.Mode = ChatMsgMode.ReturnMessage;
+                            msg.ReturnMessage = $"Could not connect node '{node.NodeId}' to route '{route.RouteId}'.";
+                            return;
+                        }
+
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Connected node '{node.NodeId}' to closest available endpoint of route '{route.RouteId}'.";
                     }
@@ -454,11 +460,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        Route route = RouteManager.GetRoute(valueText);
+                        Route route = RouteManager.GetRoute(array[7]);
                         if (route == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
-                            msg.ReturnMessage = $"Route '{valueText}' does not exist. Cannot be disconnected from node.";
+                            msg.ReturnMessage = $"Route '{array[7]}' does not exist. Cannot be disconnected from node.";
                             return;
                         }
 
@@ -509,17 +515,24 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         return;
                     }
 
+                    if (route.Coordinates.Count < 1)
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot change a route's PlanetRelative setting if the route has no Coordinates.";
+                        return;
+                    }
+
                     if (route.PlanetRelative && !value)
                     {
                         route.PlanetName = "";
                         route.WorldCoordinates.Clear();
                         route.PlanetRelativeCoordinates.Clear();
                         for (int i = 0; i < route.Coordinates.Count; i++)
-                            route.WorldCoordinates[i] = route.Coordinates[i];
+                            route.WorldCoordinates.Add(route.Coordinates[i]);
                     }
                     else if (!route.PlanetRelative && value)
                     {
-                        var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
+                        var planet = PlanetManager.GetNearestPlanet(route.Coordinates[0]);
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -533,11 +546,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             route.PlanetRelativeCoordinates.Clear();
                             for (int i = 0; i < route.Coordinates.Count; i++)
                             {
-                                route.PlanetRelativeCoordinates[i] = new PlanetRelativeCoordinate()
+                                route.PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
                                 {
                                     Direction = planet.UpAtPosition(route.Coordinates[i]),
                                     Height = planet.AltitudeAtPosition(route.Coordinates[i], true),
-                                };
+                                });
                             }
                         }
                     }
@@ -601,25 +614,20 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         route.WorldCoordinates.Clear();
                         route.Coordinates.Clear();
                         route.CalculateCost();
-                        PathManager.IncrementGraphRevision();
                         return;
                     }
 
                     int index = -1;
-                    if (!valueText.Equals("Next", StringComparison.OrdinalIgnoreCase) && !valueText.Equals("N", StringComparison.OrdinalIgnoreCase) && !int.TryParse(valueText, out index))
-                    {
-                        msg.Mode = ChatMsgMode.ReturnMessage;
-                        msg.ReturnMessage = $"Cannot resolve '{variable}.{valueText}' to a valid value.";
-                        return;
-                    }
+                    bool append = valueText.Equals("Next", StringComparison.OrdinalIgnoreCase) || valueText.Equals("N", StringComparison.OrdinalIgnoreCase);
 
-                    if (valueText.Equals("Next", StringComparison.OrdinalIgnoreCase) || valueText.Equals("N", StringComparison.OrdinalIgnoreCase))
+                    if (append)
                         index = route.Coordinates.Count;
-
-                    if (index != -1 && route.Coordinates.Count > index)
+                    else if (index == route.Coordinates.Count)
+                        append = true;
+                    else if (!int.TryParse(valueText, out index) || index < 0 || index >= route.Coordinates.Count)
                     {
                         msg.Mode = ChatMsgMode.ReturnMessage;
-                        msg.ReturnMessage = $"Index is not valid. Must be a number from 0 to {route.Coordinates.Count} .";
+                        msg.ReturnMessage = $"Index '{valueText}' is not valid. Must be between 0 and {route.Coordinates.Count - 1}.";
                         return;
                     }
 
@@ -642,17 +650,30 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                                 return;
                             }
 
-                            route.PlanetRelativeCoordinates[index].Direction = planet.UpAtPosition(msg.PlayerPosition);
-                            route.PlanetRelativeCoordinates[index].Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                            if (append)
+                            {
+                                route.PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
+                                {
+                                    Direction = planet.UpAtPosition(msg.PlayerPosition),
+                                    Height = planet.AltitudeAtPosition(msg.PlayerPosition, true),
+                                });
+                            }
+                            else
+                            {
+                                route.PlanetRelativeCoordinates[index].Direction = planet.UpAtPosition(msg.PlayerPosition);
+                                route.PlanetRelativeCoordinates[index].Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                            }
                         }
                         else
                         {
-                            route.WorldCoordinates[index] = msg.PlayerPosition;
+                            if (append)
+                                route.WorldCoordinates.Add(msg.PlayerPosition);
+                            else
+                                route.WorldCoordinates[index] = msg.PlayerPosition;
                         }
 
                         route.Coordinates[index] = msg.PlayerPosition;
                         route.CalculateCost();
-                        PathManager.IncrementGraphRevision();
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Changed coordinate at index {index} of route '{route.RouteId}' to player position.";
                     }
@@ -673,7 +694,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                         route.Coordinates.RemoveAt(index);
                         route.CalculateCost();
-                        PathManager.IncrementGraphRevision();
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Removed coordinate at index {index} of route '{route.RouteId}'.";
                     }
@@ -807,7 +827,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return;
                 }
 
-                NodeManager.Nodes.Remove(id);
+                NodeManager.RemoveNode(id);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Deleted node '{id}'. Important: If node remains in Nodes.xml it will re-appear on load or reset.";
@@ -822,7 +842,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return;
                 }
 
-                RouteManager.Routes.Remove(id);
+                RouteManager.RemoveRoute(id);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Deleted route '{id}'. Important: If route remains in Routes.xml it will re-appear on load or reset.";

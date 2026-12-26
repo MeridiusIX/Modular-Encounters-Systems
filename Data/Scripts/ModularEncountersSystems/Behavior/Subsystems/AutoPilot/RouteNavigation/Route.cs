@@ -167,6 +167,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             cost += Vector3D.Distance(previousPosition, EndNode.Position);
             Cost = cost;
+
+            PathManager.IncrementGraphRevision();
+
             return true;
         }
 

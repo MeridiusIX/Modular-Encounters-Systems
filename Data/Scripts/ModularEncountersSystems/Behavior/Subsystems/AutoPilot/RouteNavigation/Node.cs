@@ -268,40 +268,58 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public bool RemoveRoute(string routeId, bool incoming = true)
         {
-            if (string.IsNullOrWhiteSpace(routeId))
-                return false;
-
             Route route = RouteManager.GetRoute(routeId);
             if (route == null)
                 return false;
 
-            if (incoming && IncomingRouteIds.Contains(routeId))
+            bool removed;
+
+            if (incoming)
             {
-                IncomingRouteIds.Remove(routeId);
-                IncomingRoutes.Remove(route);
-                OnTagsChanged();
-                return true;
+                removed = IncomingRouteIds.Remove(routeId);
+                removed |= IncomingRoutes.Remove(route);
+
+                if (route.EndNode == this)
+                    route.EndNode = null;
             }
-            else if (!incoming && OutgoingRouteIds.Contains(routeId))
+            else
             {
-                OutgoingRouteIds.Remove(routeId);
-                OutgoingRoutes.Remove(route);
-                OnTagsChanged();
-                return true;
+                removed = OutgoingRouteIds.Remove(routeId);
+                removed |= OutgoingRoutes.Remove(route);
+
+                if (route.StartNode == this)
+                    route.StartNode = null;
             }
 
-            return false;
+            if (removed)
+                OnRoutesChanged();
+
+            return removed;
         }
 
         public void ClearRoutes(bool incoming)
         {
             if (incoming)
             {
+                if (IncomingRoutes.Count == 0 && IncomingRouteIds.Count == 0)
+                    return;
+
+                foreach (Route route in IncomingRoutes)
+                    if (route.EndNode == this)
+                        route.EndNode = null;
+
                 IncomingRouteIds.Clear();
                 IncomingRoutes.Clear();
             }
             else
             {
+                if (OutgoingRoutes.Count == 0 && OutgoingRouteIds.Count == 0)
+                    return;
+
+                foreach (Route route in OutgoingRoutes)
+                    if (route.StartNode == this)
+                        route.StartNode = null;
+
                 OutgoingRouteIds.Clear();
                 OutgoingRoutes.Clear();
             }

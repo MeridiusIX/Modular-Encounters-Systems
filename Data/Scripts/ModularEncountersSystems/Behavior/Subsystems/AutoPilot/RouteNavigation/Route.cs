@@ -68,7 +68,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             RouteId = routeId;
             RouteType = RouteType.CoordinateTransition;
             Bidirectional = true;
-            RequiresFlying = false;
+            RequiresFlying = true;
             PlanetName = "";
         }
 

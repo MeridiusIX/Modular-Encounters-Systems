@@ -56,20 +56,18 @@ namespace ModularEncountersSystems.Behavior
         }
 
         // MES Logic Tags
-        private string _destinationNodeId;
         public string DestinationNodeId
         {
             get
             {
-                return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.DestinationNodeIdOverride) ? _behavior.AutoPilot.State.DestinationNodeIdOverride : _destinationNodeId;
+                return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.DestinationNodeIdOverride) ? _behavior.AutoPilot.State.DestinationNodeIdOverride : _behavior.CurrentGrid.Npc.DestinationNodeId;
             }
         }
-        private string _nextDestinationNodeId;
         public string NextDestinationNodeId
         {
             get
             {
-                return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.NextDestinationNodeIdOverride) ? _behavior.AutoPilot.State.NextDestinationNodeIdOverride : _nextDestinationNodeId;
+                return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.NextDestinationNodeIdOverride) ? _behavior.AutoPilot.State.NextDestinationNodeIdOverride : _behavior.CurrentGrid.Npc.NextDestinationNodeId;
             }
         }
         public string SpawnNodeId { get { return _behavior.CurrentGrid.Npc.SpawnNodeId; } }
@@ -101,9 +99,6 @@ namespace ModularEncountersSystems.Behavior
         {
             _subClass = BehaviorSubclass.RouteNavigation;
             _behavior = behavior;
-
-            _destinationNodeId = "";
-            _nextDestinationNodeId = "";
 
             _defaultWeaponProfile = "MES-Weapons-GenericStandard";
 
@@ -686,7 +681,6 @@ namespace ModularEncountersSystems.Behavior
             if (_nextDestinationNode == _destinationNode)
                 return false;
 
-            _destinationNodeId = _nextDestinationNodeId;
             _destinationNode = _nextDestinationNode;
 
             _behavior.BehaviorTriggerE = true;
@@ -706,16 +700,7 @@ namespace ModularEncountersSystems.Behavior
 
         public void InitTags()
         {
-            if (string.IsNullOrWhiteSpace(_behavior.RemoteControl?.CustomData) == false)
-            {
-                var descSplit = _behavior.RemoteControl.CustomData.Split('\n');
 
-                foreach (var tag in descSplit)
-                {
-                    if (tag.Contains("[DestinationNodeId:") == true) { TagParse.TagStringCheck(tag, ref _destinationNodeId); }
-                    if (tag.Contains("[NextDestinationNodeId:") == true) { TagParse.TagStringCheck(tag, ref _nextDestinationNodeId); }
-                }
-            }
         }
 
         public override string ToString()

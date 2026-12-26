@@ -452,6 +452,12 @@ namespace ModularEncountersSystems.World {
         public List<long> VoxelMapIds;
 
         [ProtoMember(52)]
+        public string DestinationNodeId;
+
+        [ProtoMember(53)]
+        public string NextDestinationNodeId;
+
+        [ProtoMember(54)]
         public string SpawnNodeId;
 
         //Non-Serialized Data
@@ -1272,43 +1278,45 @@ namespace ModularEncountersSystems.World {
 
 			var sb = new StringBuilder();
 
-			sb.Append(" - Attributes:          ").Append(Attributes.ToString()).AppendLine();
-			sb.Append(" - AppliedAttributes:   ").Append(AppliedAttributes.ToString()).AppendLine();
-			sb.Append(" - SpawnType:           ").Append(SpawnType.ToString()).AppendLine();
-			sb.Append(" - OriginalSpawnType:   ").Append(OriginalSpawnType.ToString()).AppendLine();
-			sb.Append(" - SpawnGroupName:      ").Append(!string.IsNullOrWhiteSpace(SpawnGroupName) ? SpawnGroupName : "N/A").AppendLine();
-			sb.Append(" - Mod Name:            ").Append(SpawnGroup?.SpawnGroup?.Context?.ModName ?? "Unknown or Vanilla").AppendLine();
-			sb.Append(" - Mod ID:              ").Append(SpawnGroup?.SpawnGroup?.Context?.ModId ?? "0").AppendLine();
-			sb.Append(" - ConditionIndex:      ").Append(ConditionIndex.ToString()).AppendLine();
-			sb.Append(" - ZoneIndex:           ").Append(ZoneIndex.ToString()).AppendLine();
-			sb.Append(" - ZoneCondition:       ").Append(ZoneIndex >= 0 ? (!string.IsNullOrWhiteSpace(ZoneConditions?.ProfileSubtypeId) ? ZoneConditions.ProfileSubtypeId : "Profile Id Null or Empty") : "N/A").AppendLine();
-			sb.Append(" - OriginalPrefabId:    ").Append(!string.IsNullOrWhiteSpace(OriginalPrefabId) ? OriginalPrefabId : "N/A").AppendLine();
-			sb.Append(" - SpawnerPrefabId:     ").Append(!string.IsNullOrWhiteSpace(SpawnerPrefabId) ? SpawnerPrefabId : "N/A").AppendLine();
-			sb.Append(" - BehaviorName:        ").Append(!string.IsNullOrWhiteSpace(BehaviorName) ? BehaviorName : "N/A").AppendLine();
-			sb.Append(" - BehaviorTriggerDist: ").Append(BehaviorTriggerDist.ToString()).AppendLine();
-			sb.Append(" - StartCoords:         ").Append(GetGPS("StartCoords",StartCoords)).AppendLine();
-			sb.Append(" - Start Coords Dist:   ").Append(Vector3D.Distance(StartCoords, Grid.GetPosition())).AppendLine();
+			sb.Append(" - Attributes:                ").Append(Attributes.ToString()).AppendLine();
+			sb.Append(" - AppliedAttributes:         ").Append(AppliedAttributes.ToString()).AppendLine();
+			sb.Append(" - SpawnType:                 ").Append(SpawnType.ToString()).AppendLine();
+			sb.Append(" - OriginalSpawnType:         ").Append(OriginalSpawnType.ToString()).AppendLine();
+			sb.Append(" - SpawnGroupName:            ").Append(!string.IsNullOrWhiteSpace(SpawnGroupName) ? SpawnGroupName : "N/A").AppendLine();
+			sb.Append(" - Mod Name:                  ").Append(SpawnGroup?.SpawnGroup?.Context?.ModName ?? "Unknown or Vanilla").AppendLine();
+			sb.Append(" - Mod ID:                    ").Append(SpawnGroup?.SpawnGroup?.Context?.ModId ?? "0").AppendLine();
+			sb.Append(" - ConditionIndex:            ").Append(ConditionIndex.ToString()).AppendLine();
+			sb.Append(" - ZoneIndex:                 ").Append(ZoneIndex.ToString()).AppendLine();
+			sb.Append(" - ZoneCondition:             ").Append(ZoneIndex >= 0 ? (!string.IsNullOrWhiteSpace(ZoneConditions?.ProfileSubtypeId) ? ZoneConditions.ProfileSubtypeId : "Profile Id Null or Empty") : "N/A").AppendLine();
+			sb.Append(" - OriginalPrefabId:          ").Append(!string.IsNullOrWhiteSpace(OriginalPrefabId) ? OriginalPrefabId : "N/A").AppendLine();
+			sb.Append(" - SpawnerPrefabId:           ").Append(!string.IsNullOrWhiteSpace(SpawnerPrefabId) ? SpawnerPrefabId : "N/A").AppendLine();
+			sb.Append(" - BehaviorName:              ").Append(!string.IsNullOrWhiteSpace(BehaviorName) ? BehaviorName : "N/A").AppendLine();
+			sb.Append(" - BehaviorTriggerDist:       ").Append(BehaviorTriggerDist.ToString()).AppendLine();
+			sb.Append(" - StartCoords:               ").Append(GetGPS("StartCoords",StartCoords)).AppendLine();
+			sb.Append(" - Start Coords Dist:         ").Append(Vector3D.Distance(StartCoords, Grid.GetPosition())).AppendLine();
 			var startEndDir = Vector3D.Normalize(EndCoords - StartCoords);
 			var startPosDir = Vector3D.Normalize(Grid.GetPosition() - StartCoords);
-			sb.Append(" - Start/End Angle:     ").Append(VectorHelper.GetAngleBetweenDirections(startEndDir, startPosDir)).AppendLine();
-			sb.Append(" - EndCoords:           ").Append(GetGPS("EndCoords", EndCoords)).AppendLine();
-			sb.Append(" - End Coords Dist      ").Append(Vector3D.Distance(EndCoords, Grid.GetPosition())).AppendLine();
+			sb.Append(" - Start/End Angle:           ").Append(VectorHelper.GetAngleBetweenDirections(startEndDir, startPosDir)).AppendLine();
+			sb.Append(" - EndCoords:                 ").Append(GetGPS("EndCoords", EndCoords)).AppendLine();
+			sb.Append(" - End Coords Dist            ").Append(Vector3D.Distance(EndCoords, Grid.GetPosition())).AppendLine();
 			var endStartDir = Vector3D.Normalize(StartCoords - EndCoords);
 			var endPosDir = Vector3D.Normalize(Grid.GetPosition() - EndCoords);
-			sb.Append(" - Start/End Angle:     ").Append(VectorHelper.GetAngleBetweenDirections(endStartDir, endPosDir)).AppendLine();
-			sb.Append(" - SpawnTime:           ").Append(SpawnTime != null ? SpawnTime.ToString() : "N/A").AppendLine();
-			sb.Append(" - LastChangeToData:    ").Append(LastChangeToData != null ? LastChangeToData.ToString() : "N/A").AppendLine();
-			sb.Append(" - InitialFaction:      ").Append(!string.IsNullOrWhiteSpace(InitialFaction) ? InitialFaction : "N/A").AppendLine();
+			sb.Append(" - Start/End Angle:           ").Append(VectorHelper.GetAngleBetweenDirections(endStartDir, endPosDir)).AppendLine();
+			sb.Append(" - SpawnTime:                 ").Append(SpawnTime != null ? SpawnTime.ToString() : "N/A").AppendLine();
+			sb.Append(" - LastChangeToData:          ").Append(LastChangeToData != null ? LastChangeToData.ToString() : "N/A").AppendLine();
+			sb.Append(" - InitialFaction:            ").Append(!string.IsNullOrWhiteSpace(InitialFaction) ? InitialFaction : "N/A").AppendLine();
 			foreach (var grid in Grid.LinkedGrids) sb.Append(" - DespawnAttempts:     ").Append(grid.CubeGrid?.CustomName + " (").Append(grid.DespawnAttempts + ")").AppendLine();
-			sb.Append(" - PrefabSpeed:         ").Append(PrefabSpeed.ToString()).AppendLine();
-			sb.Append(" - DespawnSource:       ").Append(!string.IsNullOrWhiteSpace(DespawnSource) ? DespawnSource : "N/A").AppendLine();
-			sb.Append(" - SpawnedByMES:        ").Append(SpawnedByMES.ToString()).AppendLine();
-			sb.Append(" - OriginalFaction:     ").Append(OriginalOwnerFaction).AppendLine();
-			sb.Append(" - OriginalOwnerId:     ").Append(OriginalOwnerId).AppendLine();
-			sb.Append(" - OriginalName:        ").Append(FriendlyName).AppendLine();
-			sb.Append(" - Score (WIP):         ").Append(Score).AppendLine();
-			sb.Append(" - EventInstanceId:     ").Append(EventInstanceId).AppendLine();
-			sb.Append(" - SpawnNodeId:         ").Append(SpawnNodeId).AppendLine();
+			sb.Append(" - PrefabSpeed:               ").Append(PrefabSpeed.ToString()).AppendLine();
+			sb.Append(" - DespawnSource:             ").Append(!string.IsNullOrWhiteSpace(DespawnSource) ? DespawnSource : "N/A").AppendLine();
+			sb.Append(" - SpawnedByMES:              ").Append(SpawnedByMES.ToString()).AppendLine();
+			sb.Append(" - OriginalFaction:           ").Append(OriginalOwnerFaction).AppendLine();
+			sb.Append(" - OriginalOwnerId:           ").Append(OriginalOwnerId).AppendLine();
+			sb.Append(" - OriginalName:              ").Append(FriendlyName).AppendLine();
+			sb.Append(" - Score (WIP):               ").Append(Score).AppendLine();
+			sb.Append(" - EventInstanceId:           ").Append(EventInstanceId).AppendLine();
+			sb.Append(" - DestinationNodeId:         ").Append(DestinationNodeId).AppendLine();
+			sb.Append(" - NextDestinationNodeId:     ").Append(NextDestinationNodeId).AppendLine();
+			sb.Append(" - SpawnNodeId:               ").Append(SpawnNodeId).AppendLine();
 
             List<string> voxelMaps = new List<string>();
             if (VoxelMapIds != null)

@@ -365,6 +365,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 
         public bool EnableItemTriggeredContracts;
 
+        public string DestinationNodeId;
+        public string NextDestinationNodeId;
         public string SpawnNodeId;
 
 		public Dictionary<string, Action<string, object>> EditorReference;
@@ -713,6 +715,8 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 
             EnableItemTriggeredContracts = false;
 
+            DestinationNodeId = "";
+            NextDestinationNodeId = "";
             SpawnNodeId = "";
 
 			EditorReference = new Dictionary<string, Action<string, object>> {
@@ -993,6 +997,9 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				{"RequiredBlockCheckRange", (s, o) => TagParse.TagDoubleCheck(s, ref RequiredBlockCheckRange) },
 				{"RequiredBlockIncludeNPCGrids", (s, o) => TagParse.TagBoolCheck(s, ref RequiredBlockIncludeNPCGrids) },
 				{"EnableItemTriggeredContracts", (s, o) => TagParse.TagBoolCheck(s, ref EnableItemTriggeredContracts) },
+
+				{"DestinationNodeId", (s, o) => TagParse.TagStringCheck(s, ref DestinationNodeId) },
+				{"NextDestinationNodeId", (s, o) => TagParse.TagStringCheck(s, ref NextDestinationNodeId) },
 				{"SpawnNodeId", (s, o) => TagParse.TagStringCheck(s, ref SpawnNodeId) },
 
 				};

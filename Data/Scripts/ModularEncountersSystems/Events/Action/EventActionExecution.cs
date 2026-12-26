@@ -1,4 +1,5 @@
 ﻿using ModularEncountersSystems.API;
+using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 using ModularEncountersSystems.Behavior.Subsystems.Trigger;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Events.Condition;
@@ -771,6 +772,106 @@ namespace ModularEncountersSystems.Events.Action
                                 }
                             }
                         }
+                    }
+                }
+
+
+                lastAction = "ChangeNodeActive";
+                if (actions.ChangeNodeActive)
+                {
+                    foreach (var id in actions.AffectNodes)
+                    {
+                        Node node = NodeManager.GetNode(id);
+                        if (node == null)
+                            continue;
+
+                        node.Active = actions.NodeActive;
+                    }
+
+                    foreach (var node in NodeManager.GetNodesByTags(actions.AffectNodesByTags))
+                        node.Active = actions.NodeActive;
+                }
+
+
+                lastAction = "ChangeNodeTags";
+                if (actions.ChangeNodeTags)
+                {
+                    foreach (var id in actions.AffectNodes)
+                    {
+                        Node node = NodeManager.GetNode(id);
+                        if (node == null)
+                            continue;
+
+                        if (actions.ClearNodeTags)
+                            node.ClearTags();
+
+                        foreach (var tag in actions.AddNodeTags)
+                            node.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveNodeTags)
+                            node.RemoveTag(tag);
+                    }
+
+                    foreach (var node in NodeManager.GetNodesByTags(actions.AffectNodesByTags))
+                    {
+                        if (actions.ClearNodeTags)
+                            node.ClearTags();
+
+                        foreach (var tag in actions.AddNodeTags)
+                            node.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveNodeTags)
+                            node.RemoveTag(tag);
+                    }
+                }
+
+
+                lastAction = "ChangeRouteActive";
+                if (actions.ChangeRouteActive)
+                {
+                    foreach (var id in actions.AffectRoutes)
+                    {
+                        Behavior.Subsystems.AutoPilot.Route Route = RouteManager.GetRoute(id);
+                        if (Route == null)
+                            continue;
+
+                        Route.Active = actions.RouteActive;
+                    }
+
+                    foreach (var Route in RouteManager.GetRoutesByTags(actions.AffectRoutesByTags))
+                        Route.Active = actions.RouteActive;
+                }
+
+
+                lastAction = "ChangeRouteTags";
+                if (actions.ChangeRouteTags)
+                {
+                    foreach (var id in actions.AffectRoutes)
+                    {
+                        Behavior.Subsystems.AutoPilot.Route Route = RouteManager.GetRoute(id);
+                        if (Route == null)
+                            continue;
+
+                        if (actions.ClearRouteTags)
+                            Route.ClearTags();
+
+                        foreach (var tag in actions.AddRouteTags)
+                            Route.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveRouteTags)
+                            Route.RemoveTag(tag);
+                    }
+
+                    foreach (var Route in RouteManager.GetRoutesByTags(actions.AffectRoutesByTags))
+                    {
+                        if (actions.ClearRouteTags)
+                            Route.ClearTags();
+
+                        foreach (var tag in actions.AddRouteTags)
+                            Route.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveRouteTags)
+                            Route.RemoveTag(tag);
                     }
                 }
 

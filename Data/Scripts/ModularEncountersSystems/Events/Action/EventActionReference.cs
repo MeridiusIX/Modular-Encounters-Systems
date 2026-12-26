@@ -213,6 +213,24 @@ namespace ModularEncountersSystems.Events.Action {
 
 		public bool EditFaction;
 
+        // Route Navigation
+        public List<string> AffectNodes;
+        public List<string> AffectNodesByTags;
+        public bool ChangeNodeActive;
+        public bool NodeActive;
+        public bool ChangeNodeTags;
+        public bool ClearNodeTags;
+        public List<string> AddNodeTags;
+        public List<string> RemoveNodeTags;
+
+        public List<string> AffectRoutes;
+        public List<string> AffectRoutesByTags;
+        public bool ChangeRouteActive;
+        public bool RouteActive;
+        public bool ChangeRouteTags;
+        public bool ClearRouteTags;
+        public List<string> AddRouteTags;
+        public List<string> RemoveRouteTags;
 
 
 		public string DebugHudMessage;
@@ -414,6 +432,25 @@ namespace ModularEncountersSystems.Events.Action {
 			ResetUniqueSpawnGroup = false;
 			ResetUniqueSpawnGroupName= "";
 
+            // Route Navigation
+            AffectNodes = new List<string>();
+            AffectNodesByTags = new List<string>();
+            ChangeNodeActive = false;
+            NodeActive = false;
+            ChangeNodeTags = false;
+            ClearNodeTags = false;
+            AddNodeTags = new List<string>();
+            RemoveNodeTags = new List<string>();
+
+            AffectRoutes = new List<string>();
+            AffectRoutesByTags = new List<string>();
+            ChangeRouteActive = false;
+            RouteActive = false;
+            ChangeRouteTags = false;
+            ClearRouteTags = false;
+            AddRouteTags = new List<string>();
+            RemoveRouteTags = new List<string>();
+
 
 
 			EditorReference = new Dictionary<string, Action<string, object>> {
@@ -592,6 +629,24 @@ namespace ModularEncountersSystems.Events.Action {
 				{"EventControllersSetCurrentTime", (s, o) => TagParse.TagBoolListCheck(s, ref EventControllersSetCurrentTime) },
 				{ "ResetUniqueSpawnGroup", (s, o) => TagParse.TagBoolCheck(s, ref ResetUniqueSpawnGroup) },
 				{ "ResetUniqueSpawnGroupName", (s, o) => TagParse.TagStringCheck(s, ref ResetUniqueSpawnGroupName) },
+
+                {"AffectNodes", (s, o) => TagParse.TagStringListCheck(s, ref AffectNodes) },
+                {"AffectNodesByTags", (s, o) => TagParse.TagStringListCheck(s, ref AffectNodesByTags) },
+                {"ChangeNodeActive", (s, o) => TagParse.TagBoolCheck(s, ref ChangeNodeActive) },
+                {"NodeActive", (s, o) => TagParse.TagBoolCheck(s, ref NodeActive) },
+                {"ChangeNodeTags", (s, o) => TagParse.TagBoolCheck(s, ref ChangeNodeTags) },
+                {"ClearNodeTags", (s, o) => TagParse.TagBoolCheck(s, ref ClearNodeTags) },
+                {"AddNodeTags", (s, o) => TagParse.TagStringListCheck(s, ref AddNodeTags) },
+                {"RemoveNodeTags", (s, o) => TagParse.TagStringListCheck(s, ref RemoveNodeTags) },
+
+                {"AffectRoutes", (s, o) => TagParse.TagStringListCheck(s, ref AffectRoutes) },
+                {"AffectRoutesByTags", (s, o) => TagParse.TagStringListCheck(s, ref AffectRoutesByTags) },
+                {"ChangeRouteActive", (s, o) => TagParse.TagBoolCheck(s, ref ChangeRouteActive) },
+                {"RouteActive", (s, o) => TagParse.TagBoolCheck(s, ref RouteActive) },
+                {"ChangeRouteTags", (s, o) => TagParse.TagBoolCheck(s, ref ChangeRouteTags) },
+                {"ClearRouteTags", (s, o) => TagParse.TagBoolCheck(s, ref ClearRouteTags) },
+                {"AddRouteTags", (s, o) => TagParse.TagStringListCheck(s, ref AddRouteTags) },
+                {"RemoveRouteTags", (s, o) => TagParse.TagStringListCheck(s, ref RemoveRouteTags) },
 			};
 
 		}

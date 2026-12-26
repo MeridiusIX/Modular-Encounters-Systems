@@ -105,6 +105,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
+        public static List<Node> GetNodesByTags(List<string> tags)
+        {
+            List<Node> nodes = new List<Node>();
+
+            foreach (var node in Nodes.Values)
+                foreach (var tag in tags)
+                    if (node.Tags.Contains(tag))
+                    {
+                        nodes.Add(node);
+                        continue;
+                    }
+
+            return nodes;
+        }
+
         private static bool NodeAllowed(Node node, TravelConditions conditions)
         {
             if (node == null || !node.Active)

@@ -15,6 +15,7 @@ using Sandbox.Game;
 using ModularEncountersSystems.Spawning;
 using ModularEncountersSystems.Missions;
 using ModularEncountersSystems.World;
+using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 {
@@ -2147,6 +2148,68 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                 }
                             }
                         }
+                    }
+                }
+
+
+                lastCondition = "CheckNodeActive";
+                if (ConditionReference.CheckNodeActive)
+                {
+                    usedConditions++;
+
+                    Node node = NodeManager.GetNode(ConditionReference.NodeToCheck);
+                    if (node != null)
+                    {
+                        if (node.Active == ConditionReference.NodeActive)
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckNodeTags";
+                if (ConditionReference.CheckNodeTags)
+                {
+                    usedConditions++;
+
+                    Node node = NodeManager.GetNode(ConditionReference.NodeToCheck);
+                    if (node != null)
+                    {
+                        if (ConditionReference.NodeRequiredTags.Count > 0 && ConditionReference.NodeRequiredTags.Any(tag => node.HasTag(tag)))
+                            satisfiedConditions++;
+
+                        else if (ConditionReference.NodeExcludedTags.Count > 0 && !ConditionReference.NodeExcludedTags.Any(tag => node.HasTag(tag)))
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckRouteActive";
+                if (ConditionReference.CheckRouteActive)
+                {
+                    usedConditions++;
+
+                    Route Route = RouteManager.GetRoute(ConditionReference.RouteToCheck);
+                    if (Route != null)
+                    {
+                        if (Route.Active == ConditionReference.RouteActive)
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckRouteTags";
+                if (ConditionReference.CheckRouteTags)
+                {
+                    usedConditions++;
+
+                    Route Route = RouteManager.GetRoute(ConditionReference.RouteToCheck);
+                    if (Route != null)
+                    {
+                        if (ConditionReference.RouteRequiredTags.Count > 0 && ConditionReference.RouteRequiredTags.Any(tag => Route.HasTag(tag)))
+                            satisfiedConditions++;
+
+                        else if (ConditionReference.RouteExcludedTags.Count > 0 && !ConditionReference.RouteExcludedTags.Any(tag => Route.HasTag(tag)))
+                            satisfiedConditions++;
                     }
                 }
 

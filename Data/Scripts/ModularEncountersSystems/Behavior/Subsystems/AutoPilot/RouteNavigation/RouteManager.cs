@@ -180,6 +180,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
+        public static List<Route> GetRoutesByTags(List<string> tags)
+        {
+            List<Route> routes = new List<Route>();
+
+            foreach (var route in Routes.Values)
+                foreach (var tag in tags)
+                    if (route.Tags.Contains(tag))
+                    {
+                        routes.Add(route);
+                        continue;
+                    }
+
+            return routes;
+        }
+
         private static bool RouteAllowed(Route route, TravelConditions conditions)
         {
             if (route == null || !route.Active)

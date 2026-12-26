@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Xml.Serialization;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
@@ -309,13 +307,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 definition.Routes.Add(routeDefinition);
             }
 
-            XmlSerializer serializer = new XmlSerializer(typeof(RoutesDefinition));
-
-            using (StringWriter writer = new StringWriter())
-            {
-                serializer.Serialize(writer, definition);
-                return writer.ToString();
-            }
+            return MyAPIGateway.Utilities.SerializeToXML(definition);
         }
     }
 }

@@ -26,10 +26,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Diagnose,
             Visualize,
         }
-        public RouteNavigationSystem()
-        {
-            Init();
-        }
 
         public static void Init()
         {
@@ -53,17 +49,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public static bool IsChatCommand(string message)
         {
-            return message.StartsWith("/MES.RNAV.", StringComparison.OrdinalIgnoreCase);
+            return message.StartsWith("/MES.Debug.RNAV", StringComparison.OrdinalIgnoreCase);
         }
 
         public static void ProcessChatCommand(ChatMessage msg, string[] array)
         {
+            string[] cappedArray = array.Skip(2).ToArray();
             ModeType mode = ModeType.None;
 
-            if (array.Length < 3)
+            if (cappedArray.Length < 2)
                 mode = ModeType.Overview;
             else
-                Enum.TryParse(array[2], true, out mode);
+                Enum.TryParse(cappedArray[1], true, out mode);
 
             if (mode == ModeType.None)
             {
@@ -81,27 +78,27 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     break;
 
                 case ModeType.Create:
-                    ProcessCreateCommand(msg, array);
+                    ProcessCreateCommand(msg, cappedArray);
                     break;
 
                 case ModeType.Edit:
-                    ProcessEditCommand(msg, array);
+                    ProcessEditCommand(msg, cappedArray);
                     break;
 
                 case ModeType.Delete:
-                    ProcessDeleteCommand(msg, array);
+                    ProcessDeleteCommand(msg, cappedArray);
                     break;
 
                 case ModeType.Export:
-                    ProcessExportCommand(msg, array);
+                    ProcessExportCommand(msg, cappedArray);
                     break;
 
                 case ModeType.Reset:
-                    ProcessResetCommand(msg, array);
+                    ProcessResetCommand(msg, cappedArray);
                     break;
 
                 case ModeType.Diagnose:
-                    ProcessDiagnoseCommand(msg, array);
+                    ProcessDiagnoseCommand(msg, cappedArray);
                     break;
 
                     // TODO: Visualization
@@ -123,15 +120,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("- Total Cached Path Count:    ").Append(nodes.Sum(x => x.Value.Destinations.Values.Sum(paths => paths.Count))).AppendLine();
             sb.Append("- Current Graph Revision:     ").Append(PathManager.GraphRevision).AppendLine();
             sb.AppendLine();
+            sb.AppendLine();
 
             sb.Append("::: Nodes :::").AppendLine();
             foreach (var node in nodes.Values)
                 node.GetNodeOverview(sb);
             sb.AppendLine();
+            sb.AppendLine();
 
             sb.Append("::: Routes :::").AppendLine();
             foreach (var route in routes.Values)
                 route.GetRouteOverview(sb);
+            sb.AppendLine();
             sb.AppendLine();
 
             sb.Append("::: Cached Paths :::").AppendLine();
@@ -141,6 +141,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         p.Value.GetPathOverview(sb);
 
             sb.AppendLine();
+            sb.AppendLine();
+
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             return sb.ToString();
         }
@@ -233,6 +239,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("::: /MES.RNAV.Create Usage Instructions :::").AppendLine();
             sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+            sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Create                      ").Append("Copy usage instructions to clipboard.").AppendLine();
             sb.Append("- /MES.RNAV.Create.Info                 ").Append("Copy usage instructions to clipboard.").AppendLine();
@@ -250,7 +257,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
-                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             msg.ClipboardPayload = sb.ToString();
         }
@@ -785,6 +792,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("::: /MES.RNAV.Edit Usage Instructions :::").AppendLine();
             sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+            sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Edit                                                 ").Append("Copy usage instructions to clipboard.").AppendLine();
             sb.Append("- /MES.RNAV.Edit.Info                                            ").Append("Copy usage instructions to clipboard.").AppendLine();
@@ -856,7 +864,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
-                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             msg.ClipboardPayload = sb.ToString();
         }
@@ -926,6 +934,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("::: /MES.RNAV.Delete Usage Instructions :::").AppendLine();
             sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+            sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Delete                      ").Append("Copy usage instructions to clipboard.").AppendLine();
             sb.Append("- /MES.RNAV.Delete.Info                 ").Append("Copy usage instructions to clipboard.").AppendLine();
@@ -943,7 +952,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
-                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             msg.ClipboardPayload = sb.ToString();
         }
@@ -1027,6 +1036,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("::: /MES.RNAV.Export Usage Instructions :::").AppendLine();
             sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+            sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Export                      ").Append("Copy usage instructions to clipboard.").AppendLine();
             sb.Append("- /MES.RNAV.Export.Info                 ").Append("Copy usage instructions to clipboard.").AppendLine();
@@ -1046,7 +1056,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
-                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             msg.ClipboardPayload = sb.ToString();
         }
@@ -1094,6 +1104,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("::: /MES.RNAV.Reset Usage Instructions :::").AppendLine();
             sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+            sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Reset                      ").Append("Copy usage instructions to clipboard.").AppendLine();
             sb.Append("- /MES.RNAV.Reset.Info                 ").Append("Copy usage instructions to clipboard.").AppendLine();
@@ -1106,7 +1117,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
-                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             msg.ClipboardPayload = sb.ToString();
         }
@@ -1319,7 +1330,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
-                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
 
             msg.ClipboardPayload = sb.ToString();
         }

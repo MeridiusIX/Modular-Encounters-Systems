@@ -1,6 +1,7 @@
 ﻿using ModularEncountersSystems.Admin;
 using ModularEncountersSystems.API;
 using ModularEncountersSystems.Behavior;
+using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 using ModularEncountersSystems.BlockLogic;
 using ModularEncountersSystems.Configuration;
 using ModularEncountersSystems.Entities;
@@ -91,6 +92,7 @@ namespace ModularEncountersSystems.Core {
                 BlockManager.Setup(); //Build Lists of Special Blocks
                 PlayerSpawnWatcher.Setup();
                 PrefabSpawner.Setup();
+                RouteNavigationSystem.Init();
             }
             catch (Exception e)
             {

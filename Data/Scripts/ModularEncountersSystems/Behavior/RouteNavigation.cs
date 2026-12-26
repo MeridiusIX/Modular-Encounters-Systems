@@ -304,8 +304,7 @@ namespace ModularEncountersSystems.Behavior
         {
             Vector3D position = _behavior.RemoteControl.GetPosition();
 
-            // TODO: Possibly tune this distance.
-            double arrivalDistance = 150 + _behavior.AutoPilot.Data.WaypointTolerance;
+            double arrivalDistance = _currentNode.Radius + _behavior.AutoPilot.Data.WaypointTolerance;
 
             if (Vector3D.Distance(_behavior.AutoPilot.State.CurrentWaypoint, position) <= arrivalDistance)
             {

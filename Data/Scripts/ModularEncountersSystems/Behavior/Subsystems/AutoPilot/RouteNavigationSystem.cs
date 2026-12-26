@@ -99,6 +99,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 case ModeType.Reset:
                     ProcessResetCommand(msg, array);
                     break;
+
+                case ModeType.Diagnose:
+                    ProcessDiagnoseCommand(msg, array);
+                    break;
             }
 
         }
@@ -239,8 +243,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("- /MES.RNAV.Create.Route.[Route ID]     ").Append("Creates a new route. If in range of a planet, it will be planet-relative.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Create.Route.Route_01").AppendLine();
             sb.AppendLine();
+            sb.AppendLine();
 
-            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
                     sb.Append($"/MES.RNAV.{e}").AppendLine();
@@ -827,10 +832,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("- /MES.RNAV.Edit.Route.[Route ID].Coordinates.[index].Clear      ").Append("Removes the coordinate at the given index.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.Coordinates.0.Clear").AppendLine();
             sb.AppendLine();
-
             sb.AppendLine();
 
-            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
                     sb.Append($"/MES.RNAV.{e}").AppendLine();
@@ -915,8 +919,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("- /MES.RNAV.Delete.Route.[Route ID]     ").Append("Deletes the specified route. Important: If node is not also removed from Nodes.xml, it will re-appear on load or reset.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Delete.Route.Route_01").AppendLine();
             sb.AppendLine();
+            sb.AppendLine();
 
-            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
                     sb.Append($"/MES.RNAV.{e}").AppendLine();
@@ -1017,8 +1022,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("- /MES.RNAV.Export.Route.[Route ID]     ").Append("Exports the specified route to the clipboard.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Export.Route.Route_01").AppendLine();
             sb.AppendLine();
+            sb.AppendLine();
 
-            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
                     sb.Append($"/MES.RNAV.{e}").AppendLine();
@@ -1048,7 +1054,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 Init();
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
-                msg.ReturnMessage = $"Reloading all routes and nodes from XMl files.";
+                msg.ReturnMessage = $"Reloading all routes and nodes from XML files.";
             }
 
             else
@@ -1076,8 +1082,198 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("- /MES.RNAV.Reset.All                  ").Append("Reloads all routes and nodes from XML files - all adjustments made while ingame are lost unless exported and then manually added to XML files first.").AppendLine();
             sb.AppendLine();
+            sb.AppendLine();
 
-            sb.Append("Other Route Navigation Command Info:").AppendLine();
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"/MES.RNAV.{e}").AppendLine();
+
+            msg.ClipboardPayload = sb.ToString();
+        }
+
+        public static void ProcessDiagnoseCommand(ChatMessage msg, string[] array)
+        {
+            if (array.Length < 4 || string.IsNullOrWhiteSpace(array[3]) || array[3].Equals("Info", StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessDiagnoseCommandInfo(msg, false);
+                return;
+            }
+
+            if (array.Length < 5 || string.IsNullOrWhiteSpace(array[4]))
+            {
+                ProcessDiagnoseCommandInfo(msg);
+                return;
+            }
+
+            string id = array[4];
+
+            if (array[3].Equals("All", StringComparison.OrdinalIgnoreCase))
+            {
+                int errors = 0;
+                int issues = 0;
+
+                var nodes = NodeManager.Nodes;
+                var routes = RouteManager.Routes;
+
+                var sbNodes = new StringBuilder();
+                sbNodes.Append("::: Nodes :::").AppendLine();
+                foreach (var node in nodes.Values)
+                {
+                    var currentCount = errors + issues;
+                    sbNodes.Append($"- {node.NodeId}:").AppendLine();
+
+                    if (node.IncomingRoutes.Count + node.OutgoingRoutes.Count == 0)
+                    {
+                        sbNodes.Append("  - Error:          ").Append($"Node has no connected routes.").AppendLine();
+                        errors++;
+                    }
+
+                    if (!node.Active)
+                    {
+                        sbNodes.Append("  - Possible Issue: ").Append($"Node is inactive.").AppendLine();
+                        issues++;
+                    }
+
+                    if (node.Radius < 25)
+                    {
+                        sbNodes.Append("  - Possible Issue: ").Append($"Node radius is small ({node.Radius}).").AppendLine();
+                        issues++;
+                    }
+
+                    if (node.IncomingRoutes.Count == 0 && node.OutgoingRoutes.Count > 0)
+                    {
+                        sbNodes.Append("  - Possible Issue: ").Append($"Node has no incoming routes.").AppendLine();
+                        issues++;
+                    }
+
+                    if (node.OutgoingRoutes.Count == 0 && node.IncomingRoutes.Count > 0)
+                    {
+                        sbNodes.Append("  - Possible Issue: ").Append($"Node has no outgoing routes.").AppendLine();
+                        issues++;
+                    }
+
+                    if (errors + issues == currentCount)
+                        sbNodes.Append($"  - No problems found.").AppendLine();
+                }
+
+                var sbRoutes = new StringBuilder();
+                sbRoutes.Append("::: Routes :::").AppendLine();
+                foreach (var route in routes.Values)
+                {
+                    var currentCount = errors + issues;
+                    sbRoutes.Append($"- {route.RouteId}:").AppendLine();
+
+                    if (route.StartNode == null)
+                    {
+                        sbRoutes.Append("  - Error:          ").Append($"Route has no StartNode.").AppendLine();
+                        errors++;
+                    }
+
+                    if (route.EndNode == null)
+                    {
+                        sbRoutes.Append("  - Error:          ").Append($"Route has no EndNode.").AppendLine();
+                        errors++;
+                    }
+
+                    if (route.Cost <= 0)
+                    {
+                        sbRoutes.Append("  - Error:          ").Append($"Route has no valid Cost.").AppendLine();
+                        errors++;
+                    }
+
+                    if (route.RouteType == Files.RouteType.Standard && route.Coordinates.Count == 0)
+                    {
+                        sbRoutes.Append("  - Error:          ").Append($"Route is of Standard type but has no coordinates.").AppendLine();
+                        errors++;
+                    }
+
+                    if (route.RouteType == Files.RouteType.CoordinateTransition && (route.StartNode == null || route.EndNode == null))
+                    {
+                        sbRoutes.Append("  - Error:          ").Append($"Route is of CoordinateTransition type but has no StartNode and/or no EndNode.").AppendLine();
+                        errors++;
+                    }
+
+                    if (route.RouteType == Files.RouteType.CoordinateTransition && route.Coordinates != null)
+                    {
+                        sbRoutes.Append("  - Error:          ").Append($"Route is of CoordinateTransition type but has Coordinates defined.").AppendLine();
+                        errors++;
+                    }
+
+                    if (!route.Active)
+                    {
+                        sbRoutes.Append("  - Possible Issue: ").Append($"Route is inactive.").AppendLine();
+                        issues++;
+                    }
+
+                    if (!route.Bidirectional)
+                    {
+                        sbRoutes.Append("  - Possible Issue: ").Append($"Route is not bidirectional.").AppendLine();
+                        issues++;
+                    }
+
+                    if (!route.RequiresFlying)
+                    {
+                        sbRoutes.Append("  - Possible Issue: ").Append($"Route requires encounters to have set [CanNavigateFlyingRoutes:true] in their Autopilot Profiles.").AppendLine();
+                        issues++;
+                    }
+
+                    if (errors + issues == currentCount)
+                        sbRoutes.Append($"  - No problems found.").AppendLine();
+                }
+
+                var sb = new StringBuilder();
+                sb.Append("::: Route Navigation Diagnosis Information :::").AppendLine();
+                sb.Append("- Total Errors:          ").Append(errors).AppendLine();
+                sb.Append("- Total Possible Issues: ").Append(issues).AppendLine();
+                sb.AppendLine();
+
+                sb.Append("::: Route Navigation System Information :::").AppendLine();
+                sb.Append("For a complete overview including full information on each node and route, use the /MES.RNAV command.").AppendLine();
+                sb.Append(Initialized ? "- Initialized:                true" : "!!!!! NOT INITIALIZED !!!!!").AppendLine();
+                sb.Append("- Total Node Count:           ").Append(nodes.Count).AppendLine();
+                sb.Append("- Total Route Count:          ").Append(routes.Count).AppendLine();
+                sb.Append("- Total Cached Path Count:    ").Append(nodes.Sum(x => x.Value.Destinations.Values.Sum(paths => paths.Count))).AppendLine();
+                sb.Append("- Current Graph Revision:     ").Append(PathManager.GraphRevision).AppendLine();
+                sb.AppendLine();
+
+                sb.Append(sbNodes);
+                sb.AppendLine();
+                sb.Append(sbRoutes);
+
+                msg.ClipboardPayload = sb.ToString();
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Diagnosis information pasted to clipboard. Found {errors} errors and {issues} possible issues.";
+            }
+
+            else
+            {
+                ProcessDiagnoseCommandInfo(msg);
+            }
+        }
+
+        public static void ProcessDiagnoseCommandInfo(ChatMessage msg, bool error = true)
+        {
+            msg.Mode = ChatMsgMode.ReturnMessage;
+            if (error)
+                msg.ReturnMessage = "Error: Invalid input. Usage instructions copied to clipboard.";
+            else
+                msg.ReturnMessage = "Usage instructions copied to clipboard.";
+
+            var sb = new StringBuilder();
+
+            sb.Append("::: /MES.RNAV.Diagnose Usage Instructions :::").AppendLine();
+            sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+
+            sb.Append("- /MES.RNAV.Diagnose                   ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.Append("- /MES.RNAV.Diangose.Info              ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Diagnose.All               ").Append("").AppendLine();
+            sb.AppendLine();
+            sb.AppendLine();
+
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
             foreach (var e in Enum.GetNames(typeof(ModeType)))
                 if (e != "None")
                     sb.Append($"/MES.RNAV.{e}").AppendLine();

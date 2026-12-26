@@ -393,10 +393,18 @@ namespace ModularEncountersSystems.Behavior
             double costToStart = double.MaxValue;
 
             if (pathFromEndNode != null && pathFromEndNode.Valid)
-                costToEnd = _entryRoute.CalculateCostFromIndexToEnd(_entryCoordinateIndex, false) + pathFromEndNode.Cost;
+            {
+                double entryCost = _entryRoute.CalculateCostFromIndexToEnd(_entryCoordinateIndex, false);
+                if (entryCost >= 0)
+                    costToEnd = entryCost + pathFromEndNode.Cost;
+            }
 
             if (pathFromStartNode != null && pathFromStartNode.Valid)
-                costToStart = _entryRoute.CalculateCostFromIndexToEnd(_entryCoordinateIndex, true) + pathFromStartNode.Cost;
+            {
+                double entryCost = _entryRoute.CalculateCostFromIndexToEnd(_entryCoordinateIndex, true);
+                if (entryCost >= 0)
+                    costToStart = entryCost + pathFromStartNode.Cost;
+            }
 
             if (costToEnd == double.MaxValue && costToStart == double.MaxValue)
             {

@@ -41,6 +41,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public string PlanetName;
 
         public Vector3D Position;
+        public Vector3D SurfacePosition;
         public Vector3D Direction;
         public double Height;
         public Vector3D WorldCoordinate;
@@ -71,7 +72,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public Node(NodeDefinition definition)
         {
             NodeId = definition.NodeId;
-            Active = definition.Active;
+            _active = definition.Active;
             Radius = definition.Radius;
 
             PlanetName = definition.PlanetName ?? "";
@@ -92,8 +93,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public bool CalculatePosition()
         {
             Position = Vector3D.Zero;
+            SurfacePosition = Vector3D.Zero;
 
-            if (!PlanetRelative)
+            if (PlanetRelative)
             {
                 if (WorldCoordinate != Vector3D.Zero)
                 {
@@ -108,7 +110,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return false;
                 }
 
-                Position = planet.SurfaceCoordsAtPosition(planet.Center() + Direction) + Direction * Height;
+                var surfaceCoord = planet.SurfaceCoordsAtPosition(planet.Center() + Direction);
+                Position = surfaceCoord + Direction * Height;
+                SurfacePosition = surfaceCoord;
             }
             else
             {
@@ -248,6 +252,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             PlanetName = planet.Planet.Generator.Id.SubtypeName;
             Direction = planet.UpAtPosition(Position);
             Height = planet.AltitudeAtPosition(Position, true);
+            SurfacePosition = planet.SurfaceCoordsAtPosition(planet.Center() + Direction);
             WorldCoordinate = Vector3D.Zero;
 
             return true;
@@ -259,10 +264,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             WorldCoordinate = Position;
             Direction = Vector3D.Zero;
             Height = 0;
+            SurfacePosition = Vector3D.Zero;
         }
 
         public bool SetPosition(Vector3D position)
         {
+            if (Position == position)
+                return true;
+
             if (PlanetRelative)
             {
                 PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
@@ -272,6 +281,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 Position = position;
                 Direction = planet.UpAtPosition(position);
                 Height = planet.AltitudeAtPosition(position, true);
+                SurfacePosition = planet.SurfaceCoordsAtPosition(planet.Center() + Direction);
             }
             else
             {
@@ -374,9 +384,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public void RecalculateConnectedRouteCosts()
         {
             foreach (var inc in IncomingRoutes)
-                inc.CalculateCost();
+                inc.CalculateCost(false);
             foreach (var outg in OutgoingRoutes)
-                outg.CalculateCost();
+                outg.CalculateCost(false);
+
+            OnRoutesChanged();
         }
 
         private void OnRoutesChanged()
@@ -393,9 +405,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
             sb.Append($"{indent}  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
 
-            foreach (var inc in IncomingRoutes)
+            if (IncomingRoutes.Count > 0)
                 sb.Append($"{indent}  - Incoming Routes:          ").Append(string.Join(", ", IncomingRoutes.Select(route => route.Active ? route.RouteId : $"{route.RouteId} (Inactive)"))).AppendLine();
-            foreach (var outg in OutgoingRoutes)
+
+            if (OutgoingRoutes.Count > 0)
                 sb.Append($"{indent}  - Outgoing Routes:          ").Append(string.Join(", ", OutgoingRoutes.Select(route => route.Active ? route.RouteId : $"{route.RouteId} (Inactive)"))).AppendLine();
 
             sb.Append($"{indent}  - Destinations ({Destinations.Count}):").AppendLine();

@@ -48,6 +48,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public string PlanetName;
 
         public List<Vector3D> Coordinates = new List<Vector3D>();
+        public List<Vector3D> SurfaceCoordinates = new List<Vector3D>();
         public List<PlanetRelativeCoordinate> PlanetRelativeCoordinates = new List<PlanetRelativeCoordinate>();
         public List<Vector3D> WorldCoordinates = new List<Vector3D>();
 
@@ -74,7 +75,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public Route(RouteDefinition definition)
         {
             RouteId = definition.RouteId;
-            Active = definition.Active;
+            _active = definition.Active;
             RouteType = definition.Type;
             Bidirectional = definition.Bidirectional;
             RequiresFlying = definition.RequiresFlying;
@@ -94,9 +95,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     WorldCoordinates.Add(new Vector3D(coordinate.X, coordinate.Y, coordinate.Z));
         }
 
+        /// <summary>
+        /// Calculates absolute Coordinates from Worldspace and Planet-relative ones. Actual in-world locations stay the same.
+        /// </summary>
         public bool CalculateCoordinates()
         {
             Coordinates.Clear();
+            SurfaceCoordinates.Clear();
 
             if (PlanetRelative)
             {
@@ -114,7 +119,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 foreach (var c in PlanetRelativeCoordinates)
-                    Coordinates.Add(planet.SurfaceCoordsAtPosition(planet.Center() + c.Direction) + c.Direction * c.Height);
+                {
+                    var surfaceCoord = planet.SurfaceCoordsAtPosition(planet.Center() + c.Direction);
+                    Coordinates.Add(surfaceCoord + c.Direction * c.Height);
+                    SurfaceCoordinates.Add(surfaceCoord);
+                }
             }
             else
             {
@@ -151,11 +160,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return false;
 
                 Coordinates.Add(position);
+                var direction = planet.UpAtPosition(position);
                 PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
                 {
-                    Direction = planet.UpAtPosition(position),
+                    Direction = direction,
                     Height = planet.AltitudeAtPosition(position, true),
                 });
+                SurfaceCoordinates.Add(planet.SurfaceCoordsAtPosition(planet.Center() + direction));
             }
             else
             {
@@ -172,12 +183,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             if (Coordinates.Count == 0)
                 return false;
 
-            Coordinates.RemoveAt(Coordinates.Count - 1);
+            var index = Coordinates.Count - 1;
+
+            Coordinates.RemoveAt(index);
 
             if (PlanetRelative)
-                PlanetRelativeCoordinates.RemoveAt(PlanetRelativeCoordinates.Count - 1);
+            {
+                PlanetRelativeCoordinates.RemoveAt(index);
+                SurfaceCoordinates.RemoveAt(index);
+            }
             else
-                WorldCoordinates.RemoveAt(WorldCoordinates.Count - 1);
+                WorldCoordinates.RemoveAt(index);
 
             CalculateCost();
             return true;
@@ -195,11 +211,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return false;
 
                 Coordinates[index] = position;
+                var direction = planet.UpAtPosition(position);
                 PlanetRelativeCoordinates[index] = new PlanetRelativeCoordinate()
                 {
-                    Direction = planet.UpAtPosition(position),
+                    Direction = direction,
                     Height = planet.AltitudeAtPosition(position, true),
                 };
+                SurfaceCoordinates[index] = planet.SurfaceCoordsAtPosition(planet.Center() + direction);
             }
             else
             {
@@ -215,19 +233,29 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             Coordinates.Clear();
             PlanetRelativeCoordinates.Clear();
+            SurfaceCoordinates.Clear();
             WorldCoordinates.Clear();
 
             CalculateCost();
         }
 
-        public bool CalculateCost()
+        private void OnRouteChanged(bool increment = true)
+        {
+            if (increment)
+                PathManager.IncrementGraphRevision();
+            InvalidateDependentPaths();
+        }
+
+        public bool CalculateCost(bool increment = true)
         {
             if (StartNode == null || EndNode == null)
                 return false;
 
+            double _cost = Cost;
             if (RouteType == RouteType.CoordinateTransition)
             {
                 Cost = Vector3D.Distance(StartNode.Position, EndNode.Position);
+                OnRouteChanged(increment);
                 return true;
             }
 
@@ -246,13 +274,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             cost += Vector3D.Distance(previousPosition, EndNode.Position);
             Cost = cost;
 
-            PathManager.IncrementGraphRevision();
-
+            OnRouteChanged(increment);
             return true;
         }
 
         public double CalculateCostFromIndexToEnd(int index, bool invertDirection = false)
         {
+            if (index < 0 || index >= Coordinates.Count || StartNode == null || EndNode == null)
+                return -1;
+
             double cost = 0;
             Vector3D previousPosition = Coordinates[index];
 
@@ -374,13 +404,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 if (StartNode == null && node.AddRoute(RouteId, false))
                 {
                     StartNode = node;
-                    OnNodesChanged();
+                    CalculateCost();
                     return true;
                 }
                 else if (EndNode == null && node.AddRoute(RouteId, true))
                 {
                     EndNode = node;
-                    OnNodesChanged();
+                    CalculateCost();
                     return true;
                 }
                 else
@@ -396,25 +426,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             if (StartNode == null && (EndNode != null || distanceStart <= distanceEnd) && node.AddRoute(RouteId, false))
             {
                 StartNode = node;
-                OnNodesChanged();
+                CalculateCost();
                 return true;
             }
 
             if (EndNode == null && node.AddRoute(RouteId, true))
             {
                 EndNode = node;
-                OnNodesChanged();
+                CalculateCost();
                 return true;
             }
 
             return false;
-        }
-
-        private void OnNodesChanged()
-        {
-            CalculateCost();
-            PathManager.IncrementGraphRevision();
-            InvalidateDependentPaths();
         }
 
         public void GetRouteOverview(StringBuilder sb, string indent = "")

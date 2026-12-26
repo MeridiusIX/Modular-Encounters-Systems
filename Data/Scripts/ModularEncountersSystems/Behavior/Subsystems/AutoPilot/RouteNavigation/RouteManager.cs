@@ -152,7 +152,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             foreach (Route route in Routes.Values)
-                route.CalculateCost();
+                route.CalculateCost(false);
 
             return true;
         }

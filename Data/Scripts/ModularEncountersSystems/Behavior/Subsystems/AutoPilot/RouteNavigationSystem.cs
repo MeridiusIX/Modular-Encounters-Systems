@@ -293,6 +293,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
+                    return;
                 }
 
                 // Set PlanetRelative
@@ -333,6 +334,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'.{(node.PlanetRelative ? $" (Planet: {node.PlanetName})" : "")}";
+                    return;
                 }
 
                 // Set Tags
@@ -343,6 +345,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Clearing all {node.Tags.Count()} tags saved to node '{node.NodeId}'.";
                         node.ClearTags();
+                        return;
                     }
 
                     else if (valueText.Equals("Add", StringComparison.OrdinalIgnoreCase))
@@ -353,12 +356,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        var tags = array[7].Split(",");
+                        var tags = array[7].Split(',')
+                            .Select(t => t.Trim())
+                            .Where(t => !string.IsNullOrWhiteSpace(t))
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .ToList();
                         foreach (var t in tags)
                             node.AddTag(t.Trim());
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Added all {tags.Count()} tags to node '{node.NodeId}'.";
+                        return;
                     }
 
                     else if (valueText.Equals("Remove", StringComparison.OrdinalIgnoreCase))
@@ -369,12 +377,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        var tags = array[7].Split(",");
+                        var tags = array[7].Split(',')
+                            .Select(t => t.Trim())
+                            .Where(t => !string.IsNullOrWhiteSpace(t))
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .ToList();
                         foreach (var t in tags)
                             node.RemoveTag(t.Trim());
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Removed all {tags.Count()} tags from node '{node.NodeId}'.";
+                        return;
                     }
                 }
 
@@ -411,6 +424,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     NodeManager.RecalculateConnectedRouteCosts(node.NodeId);
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'";
+                    return;
                 }
 
                 // Set Routes
@@ -450,6 +464,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Connected node '{node.NodeId}' to closest available endpoint of route '{route.RouteId}'.";
+                        return;
                     }
 
                     else if (valueText.Equals("Remove", StringComparison.OrdinalIgnoreCase))
@@ -472,6 +487,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         node.RemoveRoute(route.RouteId, false);
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Disconnected node '{node.NodeId}' from route '{route.RouteId}'.";
+                        return;
                     }
                 }
             }
@@ -502,6 +518,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'";
+                    return;
                 }
 
                 // Set PlanetRelative
@@ -557,6 +574,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.{(route.PlanetRelative ? $" (Planet: {route.PlanetName})" : "")}";
+                    return;
                 }
 
                 // Set Tags
@@ -567,6 +585,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Clearing all {route.Tags.Count()} tags saved to route '{route.RouteId}'.";
                         route.ClearTags();
+                        return;
                     }
 
                     else if (valueText.Equals("Add", StringComparison.OrdinalIgnoreCase))
@@ -577,12 +596,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        var tags = array[7].Split(",");
+                        var tags = array[7].Split(',')
+                            .Select(t => t.Trim())
+                            .Where(t => !string.IsNullOrWhiteSpace(t))
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .ToList();
                         foreach (var t in tags)
                             route.AddTag(t.Trim());
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Added all {tags.Count()} tags to route '{route.RouteId}'.";
+                        return;
                     }
 
                     else if (valueText.Equals("Remove", StringComparison.OrdinalIgnoreCase))
@@ -593,12 +617,17 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             return;
                         }
 
-                        var tags = array[7].Split(",");
+                        var tags = array[7].Split(',')
+                            .Select(t => t.Trim())
+                            .Where(t => !string.IsNullOrWhiteSpace(t))
+                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                            .ToList();
                         foreach (var t in tags)
                             route.RemoveTag(t.Trim());
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Removed all {tags.Count()} tags from route '{route.RouteId}'.";
+                        return;
                     }
                 }
 
@@ -620,11 +649,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     int index = -1;
                     bool append = valueText.Equals("Next", StringComparison.OrdinalIgnoreCase) || valueText.Equals("N", StringComparison.OrdinalIgnoreCase);
 
+                    bool succeeded = int.TryParse(valueText, out index);
                     if (append)
                         index = route.Coordinates.Count;
-                    else if (index == route.Coordinates.Count)
+                    else if (succeeded && index == route.Coordinates.Count)
                         append = true;
-                    else if (!int.TryParse(valueText, out index) || index < 0 || index >= route.Coordinates.Count)
+                    else if (!succeeded || index < 0 || index >= route.Coordinates.Count)
                     {
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Index '{valueText}' is not valid. Must be between 0 and {route.Coordinates.Count - 1}.";
@@ -672,10 +702,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                                 route.WorldCoordinates[index] = msg.PlayerPosition;
                         }
 
-                        route.Coordinates[index] = msg.PlayerPosition;
+                        if (append)
+                            route.Coordinates.Add(msg.PlayerPosition);
+                        else
+                            route.Coordinates[index] = msg.PlayerPosition;
+
                         route.CalculateCost();
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Changed coordinate at index {index} of route '{route.RouteId}' to player position.";
+                        return;
                     }
 
                     else if (operation.Equals("Clear", StringComparison.OrdinalIgnoreCase))
@@ -696,6 +731,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         route.CalculateCost();
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Removed coordinate at index {index} of route '{route.RouteId}'.";
+                        return;
                     }
 
                     else
@@ -709,6 +745,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             else
             {
                 ProcessEditCommandInfo(msg);
+                return;
             }
         }
 

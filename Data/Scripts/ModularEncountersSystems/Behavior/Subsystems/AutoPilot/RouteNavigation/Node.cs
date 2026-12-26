@@ -128,6 +128,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return true;
         }
 
+        public bool IsWithinDistance(Vector3D position, double tolerance)
+        {
+            if (PlanetRelative)
+            {
+                PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+                if (planet == null)
+                    return false;
+
+                var surfacePos = planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(position));
+                return Vector3D.Distance(surfacePos, SurfacePosition) <= tolerance;
+            }
+
+            return Vector3D.Distance(position, Position) <= tolerance;
+        }
+
         public List<bool> ResolveRoutes()
         {
             IncomingRoutes.Clear();

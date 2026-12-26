@@ -140,6 +140,27 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return true;
         }
 
+        public bool IsWithinDistanceOfIndex(Vector3D position, int index, double tolerance)
+        {
+            if (PlanetRelative)
+            {
+                if (index < 0 || index >= SurfaceCoordinates.Count)
+                    return false;
+
+                PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+                if (planet == null)
+                    return false;
+
+                Vector3D surfacePos = planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(position));
+                return Vector3D.Distance(surfacePos, SurfaceCoordinates[index]) <= tolerance;
+            }
+
+            if (index < 0 || index >= Coordinates.Count)
+                return false;
+
+            return Vector3D.Distance(position, Coordinates[index]) <= tolerance;
+        }
+
         public Node GetNextNode(Node currentNode)
         {
             if (StartNode == currentNode)

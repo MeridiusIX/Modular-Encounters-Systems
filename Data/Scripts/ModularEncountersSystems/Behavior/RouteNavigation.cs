@@ -1,5 +1,6 @@
 using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 using ModularEncountersSystems.Core;
+using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using Sandbox.ModAPI;
@@ -304,9 +305,7 @@ namespace ModularEncountersSystems.Behavior
         {
             Vector3D position = _behavior.RemoteControl.GetPosition();
 
-            double arrivalDistance = _currentNode.Radius + _behavior.AutoPilot.Data.WaypointTolerance;
-
-            if (Vector3D.Distance(_behavior.AutoPilot.State.CurrentWaypoint, position) <= arrivalDistance)
+            if (HasReachedCurrentWaypoint(position))
             {
                 switch (_stage)
                 {
@@ -326,7 +325,7 @@ namespace ModularEncountersSystems.Behavior
                             (_currentRoute.Coordinates == null || _currentRoute.Coordinates.Count == 0))
                             ReachNextPathNode();
                         else
-                            AdvanceAlongPath();
+                            ActivateNextPathCoordinate();
                         break;
                 }
             }
@@ -341,6 +340,43 @@ namespace ModularEncountersSystems.Behavior
                     NewAutoPilotMode.WaypointFromTarget
                 );
             }
+        }
+
+        private bool HasReachedCurrentWaypoint(Vector3D position)
+        {
+            double tolerance = _behavior.AutoPilot.Data.WaypointTolerance;
+
+            switch (_stage)
+            {
+                case NavigationStage.ApproachingNetwork:
+                    if (_entryRoute != null)
+                        return _entryRoute.IsWithinDistanceOfIndex(position, _entryCoordinateIndex, tolerance);
+
+                    if (_currentNode != null)
+                        return _currentNode.IsWithinDistance(position, _currentNode.Radius + tolerance);
+
+                    break;
+
+                case NavigationStage.FollowingRoute:
+                    if (_entryRoute != null)
+                        return _entryRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance);
+
+                    break;
+
+                case NavigationStage.FollowingPath:
+                    if (_currentRoute == null)
+                        return false;
+
+                    if (_currentRoute.Coordinates != null && _currentRoute.Coordinates.Count > 0)
+                        return _currentRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance);
+
+                    if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition && _entryEndpoint != null)
+                        return _entryEndpoint.IsWithinDistance(position, _entryEndpoint.Radius + tolerance);
+
+                    break;
+            }
+
+            return false;
         }
 
         /// <summary>

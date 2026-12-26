@@ -451,6 +451,9 @@ namespace ModularEncountersSystems.World {
 		[ProtoMember(51)]
         public List<long> VoxelMapIds;
 
+        [ProtoMember(52)]
+        public string SpawnNodeId;
+
         //Non-Serialized Data
         [ProtoIgnore]
 		public Dictionary<string, Vector3D> CustomVector3Ds;
@@ -628,6 +631,7 @@ namespace ModularEncountersSystems.World {
 			CustomCountersVariables = new Dictionary<string, int>();
 			Bots = new List<BotEntity>();
 			VoxelMapIds = new List<long>();
+            SpawnNodeId = "";
 			CustomVector3Ds = new Dictionary<string, Vector3D>();
 			CustomVector3DsSerializeable = new List<KeyValuePair<string, Vector3D>>();
 
@@ -1304,6 +1308,7 @@ namespace ModularEncountersSystems.World {
 			sb.Append(" - OriginalName:        ").Append(FriendlyName).AppendLine();
 			sb.Append(" - Score (WIP):         ").Append(Score).AppendLine();
 			sb.Append(" - EventInstanceId:     ").Append(EventInstanceId).AppendLine();
+			sb.Append(" - SpawnNodeId:         ").Append(SpawnNodeId).AppendLine();
 
             List<string> voxelMaps = new List<string>();
             if (VoxelMapIds != null)

@@ -220,6 +220,7 @@ namespace ModularEncountersSystems.Spawning {
 				npcData.Up = path.SpawnMatrix.Up;
                 npcData.Context = context;
                 npcData.VoxelMapIds = voxelmaps;
+                npcData.SpawnNodeId = spawnCollection.Conditions.SpawnNodeId;
 
                 npcData.ParentId = spawnCollection.ParentId;
 

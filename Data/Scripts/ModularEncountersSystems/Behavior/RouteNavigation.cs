@@ -31,6 +31,7 @@ namespace ModularEncountersSystems.Behavior
 
         private Node _currentNode;
         private Node _destinationNode;
+        private Node _nextDestinationNode;
 
         private Route _entryRoute;
         private int _entryCoordinateIndex;
@@ -63,7 +64,15 @@ namespace ModularEncountersSystems.Behavior
                 return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.DestinationNodeIdOverride) ? _behavior.AutoPilot.State.DestinationNodeIdOverride : _destinationNodeId;
             }
         }
-        public string SpawnNodeId { get { return _behavior.AutoPilot.State.SpawnNodeId; } }
+        private string _nextDestinationNodeId;
+        public string NextDestinationNodeId
+        {
+            get
+            {
+                return !string.IsNullOrWhiteSpace(_behavior.AutoPilot.State.NextDestinationNodeIdOverride) ? _behavior.AutoPilot.State.NextDestinationNodeIdOverride : _nextDestinationNodeId;
+            }
+        }
+        public string SpawnNodeId { get { return _behavior.CurrentGrid.Npc.SpawnNodeId; } }
         public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? (bool)_behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
         public List<string> RequiredTags
         {
@@ -94,6 +103,7 @@ namespace ModularEncountersSystems.Behavior
             _behavior = behavior;
 
             _destinationNodeId = "";
+            _nextDestinationNodeId = "";
 
             _defaultWeaponProfile = "MES-Weapons-GenericStandard";
 
@@ -246,6 +256,7 @@ namespace ModularEncountersSystems.Behavior
             _stage = NavigationStage.Uninitialized;
 
             _destinationNode = NodeManager.GetNode(DestinationNodeId);
+            _nextDestinationNode = NodeManager.GetNode(NextDestinationNodeId);
 
             // If the behavior is initialized before the destination has been set, hold.
             if (_destinationNode == null)
@@ -674,6 +685,7 @@ namespace ModularEncountersSystems.Behavior
                 foreach (var tag in descSplit)
                 {
                     if (tag.Contains("[DestinationNodeId:") == true) { TagParse.TagStringCheck(tag, ref _destinationNodeId); }
+                    if (tag.Contains("[NextDestinationNodeId:") == true) { TagParse.TagStringCheck(tag, ref _nextDestinationNodeId); }
                 }
             }
         }

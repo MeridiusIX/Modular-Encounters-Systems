@@ -55,6 +55,11 @@ namespace ModularEncountersSystems.Behavior
             get { return _defaultWeaponProfile; }
         }
 
+        public double RouteCoordinateTolerance
+        {
+            get { return RouteNavigationSystem.RouteCoordinateTolerance; }
+        }
+
         // MES Logic Tags
         public string DestinationNodeId
         {
@@ -359,7 +364,7 @@ namespace ModularEncountersSystems.Behavior
             {
                 case NavigationStage.ApproachingNetwork:
                     if (_entryRoute != null)
-                        return _entryRoute.IsWithinDistanceOfIndex(position, _entryCoordinateIndex, tolerance);
+                        return _entryRoute.IsWithinDistanceOfIndex(position, _entryCoordinateIndex, tolerance + RouteCoordinateTolerance);
 
                     if (_currentNode != null)
                         return _currentNode.IsWithinDistance(position, _currentNode.Radius + tolerance);
@@ -368,7 +373,7 @@ namespace ModularEncountersSystems.Behavior
 
                 case NavigationStage.FollowingRoute:
                     if (_entryRoute != null)
-                        return _entryRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance);
+                        return _entryRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance + RouteCoordinateTolerance);
 
                     break;
 
@@ -377,7 +382,7 @@ namespace ModularEncountersSystems.Behavior
                         return false;
 
                     if (_currentRoute.Coordinates != null && _currentRoute.Coordinates.Count > 0)
-                        return _currentRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance);
+                        return _currentRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance + RouteCoordinateTolerance);
 
                     if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition && _entryEndpoint != null)
                         return _entryEndpoint.IsWithinDistance(position, _entryEndpoint.Radius + tolerance);

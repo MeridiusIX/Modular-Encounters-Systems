@@ -16,6 +16,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
     public class RouteNavigationSystem
     {
         public static bool Initialized { get; private set; }
+        public readonly static double RouteCoordinateTolerance = 10;
 
         // Visualization
         public static Color NodeColor = new Color(0, 255, 123, 255);

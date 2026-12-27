@@ -19,12 +19,18 @@ namespace ModularEncountersSystems.Tasks
 {
     public class RouteNavigationVisualizer : TaskItem, ITaskItem
     {
-        internal double _maxDistance = 2000;
-        internal float _nodeConnectionThicknessMin = 0.1f;
-        internal float _nodeConnectionThicknessMax = 50.0f;
-        internal float _routeConnectionThicknessMin = 0.1f;
-        internal float _routeConnectionThicknessMax = 50.0f;
+        internal double _maxDistance = 10000;
+        internal float _nodeConnectionThicknessMin = 0.25f;
+        internal float _nodeConnectionThicknessMax = 25.0f;
+        internal float _routeConnectionThicknessMin = 0.25f;
+        internal float _routeConnectionThicknessMax = 25.0f;
+        internal float _waypointWireframeThicknessMin = 0.25f;
+        internal float _waypointWireframeThicknessMax = 15.0f;
         internal PlayerEntity _player;
+        internal double RouteCoordinateTolerance
+        {
+            get { return RouteNavigationSystem.RouteCoordinateTolerance; }
+        }
 
         public RouteNavigationVisualizer(PlayerEntity player)
         {
@@ -70,21 +76,24 @@ namespace ModularEncountersSystems.Tasks
                 var color = (VRageMath.Vector4)colorTmp;
 
                 float t = MathHelper.Clamp((float)((distance - 10) / (_maxDistance - 10)), 0f, 1f);
-                float thickness = MathHelper.Lerp(_nodeConnectionThicknessMin, _nodeConnectionThicknessMax, t);
+                float thicknessConnection = MathHelper.Lerp(_nodeConnectionThicknessMin, _nodeConnectionThicknessMax, t);
+                float thicknessWaypoint = MathHelper.Lerp(_waypointWireframeThicknessMin, _waypointWireframeThicknessMax, t);
 
                 // Node Radius
                 if (node.PlanetRelative)
                 {
-                    MatrixD sphereMatrix = MatrixD.CreateTranslation(node.Position);
-                    MySimpleObjectDraw.DrawTransparentSphere(
+                    var position = Vector3D.Lerp(node.Position, node.SurfacePosition, 0.5);
+                    MatrixD sphereMatrix = MatrixD.CreateWorld(position, Vector3D.CalculatePerpendicularVector(node.Direction), node.Direction);
+                    MySimpleObjectDraw.DrawTransparentCylinder(
                         worldMatrix: ref sphereMatrix,
-                        radius: (float)node.Radius,
-                        color: ref colorTmp,
-                        rasterization: MySimpleObjectRasterizer.Wireframe,
+                        radius1: (float)node.Radius,
+                        radius2: (float)node.Radius,
+                        length: (float)node.Height * 2.05f,
+                        vctColor: ref color,
+                        bWireFramed: true,
                         wireDivideRatio: 8,
-                        faceMaterial: null,
-                        lineMaterial: MyStringId.GetOrCompute("WeaponLaser"),
-                        lineThickness: thickness
+                        thickness: thicknessWaypoint,
+                        lineMaterial: MyStringId.GetOrCompute("WeaponLaser")
                     );
                 }
                 else
@@ -98,7 +107,7 @@ namespace ModularEncountersSystems.Tasks
                         wireDivideRatio: 8,
                         faceMaterial: null,
                         lineMaterial: MyStringId.GetOrCompute("WeaponLaser"),
-                        lineThickness: thickness
+                        lineThickness: thicknessWaypoint
                     );
                 }
 
@@ -118,7 +127,7 @@ namespace ModularEncountersSystems.Tasks
                     Vector3D start = node.Position + direction * node.Radius;
                     Vector3D pos = Vector3D.Lerp(node.Position, target, 0.5);
 
-                    MySimpleObjectDraw.DrawLine(start, pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thickness);
+                    MySimpleObjectDraw.DrawLine(start, pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessConnection);
                 }
 
                 foreach (var outg in node.OutgoingRoutes)
@@ -136,7 +145,7 @@ namespace ModularEncountersSystems.Tasks
                     Vector3D start = node.Position + direction * node.Radius;
                     Vector3D pos = Vector3D.Lerp(node.Position, target, 0.5);
 
-                    MySimpleObjectDraw.DrawLine(start, pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thickness);
+                    MySimpleObjectDraw.DrawLine(start, pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessConnection);
                 }
             }
         }
@@ -157,35 +166,58 @@ namespace ModularEncountersSystems.Tasks
                 var color = (VRageMath.Vector4)colorTmp;
 
                 float t = MathHelper.Clamp((float)((distance - 10) / (_maxDistance - 10)), 0f, 1f);
-                float thickness = MathHelper.Lerp(_routeConnectionThicknessMin, _routeConnectionThicknessMax, t);
+                float thicknessRoute = MathHelper.Lerp(_routeConnectionThicknessMin, _routeConnectionThicknessMax, t);
+                float thicknessWaypoint = MathHelper.Lerp(_waypointWireframeThicknessMin, _waypointWireframeThicknessMax, t);
 
                 for (int i = 0; i < route.Coordinates.Count; i++)
                 {
                     // Coord Tolerance
                     if (route.PlanetRelative)
                     {
-
+                        var position = Vector3D.Lerp(route.Coordinates[i], route.SurfaceCoordinates[i], 0.5);
+                        MatrixD sphereMatrix = MatrixD.CreateWorld(position, Vector3D.CalculatePerpendicularVector(route.PlanetRelativeCoordinates[i].Direction), route.PlanetRelativeCoordinates[i].Direction);
+                        MySimpleObjectDraw.DrawTransparentCylinder(
+                            worldMatrix: ref sphereMatrix,
+                            radius1: (float)RouteCoordinateTolerance,
+                            radius2: (float)RouteCoordinateTolerance,
+                            length: (float)route.PlanetRelativeCoordinates[i].Height * 2.05f,
+                            vctColor: ref color,
+                            bWireFramed: true,
+                            wireDivideRatio: 8,
+                            thickness: thicknessWaypoint,
+                            lineMaterial: MyStringId.GetOrCompute("WeaponLaser")
+                        );
                     }
                     else
                     {
-
+                        MatrixD sphereMatrix = MatrixD.CreateTranslation(route.Coordinates[i]);
+                        MySimpleObjectDraw.DrawTransparentSphere(
+                            worldMatrix: ref sphereMatrix,
+                            radius: (float)RouteCoordinateTolerance,
+                            color: ref colorTmp,
+                            rasterization: MySimpleObjectRasterizer.Wireframe,
+                            wireDivideRatio: 8,
+                            faceMaterial: null,
+                            lineMaterial: MyStringId.GetOrCompute("WeaponLaser"),
+                            lineThickness: thicknessWaypoint
+                        );
                     }
 
                     // Coord connection to next index
                     if (route.Coordinates.Count > i + 1)
-                        MySimpleObjectDraw.DrawLine(route.Coordinates[i], route.Coordinates[i + 1], MyStringId.GetOrCompute("WeaponLaser"), ref color, thickness);
+                        MySimpleObjectDraw.DrawLine(route.Coordinates[i], route.Coordinates[i + 1], MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
                 }
 
                 // Coord connection to Nodes (halfway)
                 if (route.StartNode != null)
                 {
                     var pos = Vector3D.Lerp(route.Coordinates[0], route.StartNode.Position, 0.5);
-                    MySimpleObjectDraw.DrawLine(route.Coordinates[0], pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thickness);
+                    MySimpleObjectDraw.DrawLine(route.Coordinates[0], pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
                 }
                 if (route.EndNode != null)
                 {
                     var pos = Vector3D.Lerp(route.Coordinates[route.Coordinates.Count - 1], route.EndNode.Position, 0.5);
-                    MySimpleObjectDraw.DrawLine(route.Coordinates[route.Coordinates.Count - 1], pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thickness);
+                    MySimpleObjectDraw.DrawLine(route.Coordinates[route.Coordinates.Count - 1], pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
                 }
             }
         }

@@ -162,8 +162,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             List<bool> results = new List<bool>();
 
-            foreach (var r in Routes)
-                results.Add(r.Value.CalculateCoordinates());
+            foreach (var r in Routes.Values)
+                results.Add(r.CalculateCoordinates());
 
             return results;
         }

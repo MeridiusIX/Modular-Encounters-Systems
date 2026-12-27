@@ -7,6 +7,9 @@ using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using Sandbox.Game;
+using Sandbox.Game.Entities;
+using Sandbox.ModAPI;
+using VRage.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
@@ -460,17 +463,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             if (RouteType == RouteType.CoordinateTransition)
             {
-                if (StartNode == null && node.AddRoute(RouteId, false))
+                if (StartNode == null)
                 {
-                    StartNode = node;
-                    CalculateCost();
-                    return true;
+                    if (node.AddRoute(RouteId, false))
+                        return true;
                 }
-                else if (EndNode == null && node.AddRoute(RouteId, true))
+                else if (EndNode == null)
                 {
-                    EndNode = node;
-                    CalculateCost();
-                    return true;
+                    if (node.AddRoute(RouteId, true))
+                        return true;
                 }
                 else
                     return false;
@@ -482,18 +483,16 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             double distanceStart = Vector3D.Distance(Coordinates[0], node.Position);
             double distanceEnd = Vector3D.Distance(Coordinates[Coordinates.Count - 1], node.Position);
 
-            if (StartNode == null && (EndNode != null || distanceStart <= distanceEnd) && node.AddRoute(RouteId, false))
+            if (StartNode == null && (EndNode != null || distanceStart <= distanceEnd))
             {
-                StartNode = node;
-                CalculateCost();
-                return true;
+                if (node.AddRoute(RouteId, false))
+                    return true;
             }
 
-            if (EndNode == null && node.AddRoute(RouteId, true))
+            else if (EndNode == null)
             {
-                EndNode = node;
-                CalculateCost();
-                return true;
+                if (node.AddRoute(RouteId, true))
+                    return true;
             }
 
             return false;

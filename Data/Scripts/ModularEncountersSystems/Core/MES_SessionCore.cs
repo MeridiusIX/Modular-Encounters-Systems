@@ -92,7 +92,6 @@ namespace ModularEncountersSystems.Core {
                 BlockManager.Setup(); //Build Lists of Special Blocks
                 PlayerSpawnWatcher.Setup();
                 PrefabSpawner.Setup();
-                RouteNavigationSystem.Init();
             }
             catch (Exception e)
             {
@@ -161,6 +160,7 @@ namespace ModularEncountersSystems.Core {
 			EventManager.Setup();
 			InGameContractManager.Setup();
 			FactionIconProfile.ProcessFactionIcons();
+            RouteNavigationSystem.Init();
 
 			SessionStartTime = MyAPIGateway.Session.GameDateTime;
 			//AttributeApplication

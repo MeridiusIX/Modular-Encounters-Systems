@@ -18,10 +18,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public static bool Initialized { get; private set; }
 
         // Visualization
-        public static Color NodeColor = new Color(0, 255, 123, 128);
-        public static Color NodeColorInactive = new Color(255, 0, 60, 128);
-        public static Color RouteColor = new Color(0, 255, 255, 128);
-        public static Color RouteColorInactive = new Color(255, 34, 0, 128);
+        public static Color NodeColor = new Color(0, 255, 123, 255);
+        public static Color NodeColorInactive = new Color(255, 0, 60, 255);
+        public static Color RouteColor = new Color(0, 255, 255, 255);
+        public static Color RouteColorInactive = new Color(255, 34, 0, 255);
 
         public enum ModeType
         {
@@ -60,7 +60,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public static void UpdateVisualizations()
         {
-            VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> here");
             foreach (var player in PlayerManager.Players)
             {
                 NodeManager.UpdateVisualization(player);
@@ -746,6 +745,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         return;
                     }
 
+                    PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
                     int index = -1;
                     bool append = valueText.Equals("Next", StringComparison.OrdinalIgnoreCase) || valueText.Equals("N", StringComparison.OrdinalIgnoreCase);
 
@@ -786,6 +786,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             route.AppendCoordinate(msg.PlayerPosition);
                         else
                             route.SetCoordinateAtIndex(index, msg.PlayerPosition);
+
+                        route.UpdateVisualization(player);
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Changed coordinate at index {index} of route '{route.RouteId}' to player position.";
@@ -934,6 +936,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             string id = array[2];
+            PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
 
             if (array[1].Equals("Node", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Nodes", StringComparison.OrdinalIgnoreCase))
             {
@@ -945,6 +948,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 NodeManager.RemoveNode(id);
+                NodeManager.UpdateVisualization(player);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Deleted node '{id}'. Important: If node remains in Nodes.xml it will re-appear on load or reset.";
@@ -960,6 +964,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 RouteManager.RemoveRoute(id);
+                RouteManager.UpdateVisualization(player);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Deleted route '{id}'. Important: If route remains in Routes.xml it will re-appear on load or reset.";

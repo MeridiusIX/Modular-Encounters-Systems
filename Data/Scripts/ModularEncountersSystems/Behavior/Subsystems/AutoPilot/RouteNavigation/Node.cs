@@ -69,7 +69,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public Node(string nodeId)
         {
             NodeId = nodeId;
-            Radius = 200;
+            Radius = 20;
             PlanetName = "";
         }
 
@@ -326,6 +326,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             Route route = RouteManager.GetRoute(routeId);
             if (route == null)
+                return false;
+
+            if (route.StartNode == this || route.EndNode == this)
                 return false;
 
             if (IncomingRouteIds.Contains(routeId) || OutgoingRouteIds.Contains(routeId))

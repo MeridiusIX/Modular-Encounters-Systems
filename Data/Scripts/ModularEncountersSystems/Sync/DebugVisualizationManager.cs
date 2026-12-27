@@ -24,7 +24,6 @@ namespace ModularEncountersSystems.Sync
 
             var syncData = new SyncContainer(signal);
             SyncManager.SendSyncMesage(syncData, player.Player.SteamUserId);
-            VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> DebugVisualizationManager SendSignal");
         }
 
         public static void ClientReceiveSignal(DebugVisualizationSignal signal)
@@ -34,7 +33,6 @@ namespace ModularEncountersSystems.Sync
             if (signal.Mode == SignalMode.RouteNavigation)
             {
                 TaskProcessor.Tasks.Add(new RouteNavigationVisualizer(player));
-                VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> DebugVisualizationManager ClientReceiveSignal");
             }
         }
     }

@@ -50,8 +50,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 if (!NodeAllowed(startNode, request.Conditions))
                     return null;
 
-                return new ShortestPath(startNode, request.Destination, 0,
-                    new List<Route>(), new List<Node> { startNode }, GraphRevision, request.GetCacheKey());
+                return new ShortestPath(startNode, request.Destination, 0, new List<Route>(), new List<Node> { startNode }, GraphRevision, request.GetCacheKey());
             }
 
             string cacheKey = request.GetCacheKey();

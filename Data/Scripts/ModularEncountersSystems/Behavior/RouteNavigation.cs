@@ -30,6 +30,7 @@ namespace ModularEncountersSystems.Behavior
         private NavigationStage _stage;
 
         private Node _currentNode;
+        private bool _approachingNode;
         private Node _destinationNode;
         private Node _nextDestinationNode;
 
@@ -229,7 +230,9 @@ namespace ModularEncountersSystems.Behavior
                         if (_currentRoute != null)
                             ActivateNextPathCoordinate();
                         else
+                        {
                             AdvanceAlongPath();
+                        }
 
                         break;
                 }
@@ -255,6 +258,7 @@ namespace ModularEncountersSystems.Behavior
 
             _currentNode = null;
             _destinationNode = null;
+            _approachingNode = false;
             _entryRoute = null;
             _entryEndpoint = null;
             _currentPath = null;
@@ -266,7 +270,7 @@ namespace ModularEncountersSystems.Behavior
             _destinationNode = NodeManager.GetNode(DestinationNodeId);
             _behavior.CurrentGrid.Npc.DestinationNodeId = _destinationNode?.NodeId; // This is done in case the destination is a variable
             _nextDestinationNode = NodeManager.GetNode(NextDestinationNodeId);
-            _behavior.CurrentGrid.Npc.NextDestinationNodeId = _nextDestinationNode?.NodeId;
+            _behavior.CurrentGrid.Npc.NextDestinationNodeId = _nextDestinationNode?.NodeId != null ? _nextDestinationNode.NodeId : "";
 
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Set destination to '{_destinationNode?.NodeId}' and next destination to '{_nextDestinationNode?.NodeId}'.", BehaviorDebugEnum.AutoPilot);
 
@@ -304,7 +308,7 @@ namespace ModularEncountersSystems.Behavior
                 _currentNode = entry.Node;
                 _stage = NavigationStage.ApproachingNetwork;
 
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network - node '{entry.Node.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network: Node '{entry.Node.NodeId}'.", BehaviorDebugEnum.AutoPilot);
                 ActivateWaypoint(entry.Position);
                 return;
             }
@@ -315,7 +319,7 @@ namespace ModularEncountersSystems.Behavior
                 _entryCoordinateIndex = entry.CoordinateIndex;
                 _stage = NavigationStage.ApproachingNetwork;
 
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network - route '{entry.Route.RouteId}' at index '{_entryCoordinateIndex}'.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network: Route '{entry.Route.RouteId}' at index '{_entryCoordinateIndex} / {entry.Route.Coordinates.Count}'.", BehaviorDebugEnum.AutoPilot);
 
                 ActivateWaypoint(entry.Position);
                 return;
@@ -342,18 +346,26 @@ namespace ModularEncountersSystems.Behavior
 
                     // An encounter traversing a route reaches a coordinate and proceeds to the next coordinate of the route.
                     case NavigationStage.FollowingRoute:
-                        ActivateNextRouteCoordinate();
+                        if (_approachingNode)
+                        {
+                            _approachingNode = false;
+                            _currentNode = _entryEndpoint;
+                            _entryRoute = null;
+                            _routeCoordinateIndex = -1;
+                            BeginPathFromNode(_currentNode, CreatePathRequest());
+                        }
+                        else
+                            ActivateNextRouteCoordinate();
+
                         break;
 
                     // An encounter traversing the network reaches a node and proceeds to the next step of its path.
                     case NavigationStage.FollowingPath:
-                        if (_currentRoute != null && _currentRoute.RouteType == Files.RouteType.CoordinateTransition &&
-                            (_currentRoute.Coordinates == null || _currentRoute.Coordinates.Count == 0))
-                        {
+                        if (_approachingNode)
                             ReachNextPathNode();
-                        }
                         else
                             ActivateNextPathCoordinate();
+
                         break;
                 }
             }
@@ -387,20 +399,23 @@ namespace ModularEncountersSystems.Behavior
                     break;
 
                 case NavigationStage.FollowingRoute:
+                    if (_approachingNode && _entryEndpoint != null)
+                        return _entryEndpoint.IsWithinDistance(position, _entryEndpoint.Radius + tolerance);
+
                     if (_entryRoute != null)
                         return _entryRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance + RouteCoordinateTolerance);
 
                     break;
 
                 case NavigationStage.FollowingPath:
+                    if (_approachingNode && _entryEndpoint != null)
+                        return _entryEndpoint.IsWithinDistance(position, _entryEndpoint.Radius + tolerance);
+
                     if (_currentRoute == null)
                         return false;
 
                     if (_currentRoute.Coordinates != null && _currentRoute.Coordinates.Count > 0)
                         return _currentRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance + RouteCoordinateTolerance);
-
-                    if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition && _entryEndpoint != null)
-                        return _entryEndpoint.IsWithinDistance(position, _entryEndpoint.Radius + tolerance);
 
                     break;
             }
@@ -482,7 +497,7 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private void ActivateNextRouteCoordinate()
         {
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached coordinate at index '{_routeCoordinateIndex} / {_currentRoute?.Coordinates?.Count}' in route '{_currentRoute?.RouteId}', proceeding to next.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached coordinate at index '{_routeCoordinateIndex} / {_entryRoute?.Coordinates?.Count}' in route '{_entryRoute?.RouteId}', proceeding to next.", BehaviorDebugEnum.AutoPilot);
             List<Vector3D> coordinates = _entryRoute.Coordinates;
 
             _behavior.BehaviorTriggerG = true;
@@ -498,11 +513,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextIndex < 0)
             {
-                // Reached the route endpoint.
-                _currentNode = _entryEndpoint;
-                _entryRoute = null;
-
-                BeginPathFromNode(_currentNode, CreatePathRequest());
+                _approachingNode = true;
+                ActivateWaypoint(_entryEndpoint.Position);
                 return;
             }
 
@@ -533,6 +545,7 @@ namespace ModularEncountersSystems.Behavior
 
                 _stage = NavigationStage.AtDestination;
                 _behavior.BehaviorTriggerE = true;
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
 
@@ -546,7 +559,6 @@ namespace ModularEncountersSystems.Behavior
             }
 
             _stage = NavigationStage.FollowingPath;
-
             AdvanceAlongPath();
         }
 
@@ -557,10 +569,13 @@ namespace ModularEncountersSystems.Behavior
         {
             _behavior.BehaviorTriggerH = true;
 
+            _currentPath = PathManager.GetPath(_currentNode, CreatePathRequest());
+
             if (_currentPath == null || !_currentPath.Valid)
             {
                 // Recalculate if the cached path became invalid.
-                BeginPathFromNode(_currentNode, CreatePathRequest());
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Unable to find a valid path from '{_currentNode.NodeId}' to '{_destinationNode.NodeId}'.", BehaviorDebugEnum.Error, true);
+                InitializeNavigation();
                 return;
             }
 
@@ -577,6 +592,7 @@ namespace ModularEncountersSystems.Behavior
 
                     _stage = NavigationStage.AtDestination;
                     _behavior.BehaviorTriggerE = true;
+                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                     return;
                 }
 
@@ -598,6 +614,7 @@ namespace ModularEncountersSystems.Behavior
 
             _entryEndpoint = nextNode;
             _routeCoordinateIndex = -1;
+            _approachingNode = false;
 
             _stage = NavigationStage.FollowingPath;
 
@@ -619,6 +636,7 @@ namespace ModularEncountersSystems.Behavior
             {
                 if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition)
                 {
+                    _approachingNode = true;
                     ActivateWaypoint(_entryEndpoint.Position);
                     return;
                 }
@@ -634,7 +652,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (_routeCoordinateIndex >= coordinates.Count)
             {
-                ReachNextPathNode();
+                _approachingNode = true;
+                ActivateWaypoint(_entryEndpoint.Position);
                 return;
             }
 
@@ -647,10 +666,12 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private void ReachNextPathNode()
         {
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached node '{_currentNode.NodeId}' on path to '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+            _approachingNode = false;
             _currentNode = _entryEndpoint;
             _currentRoute = null;
             _routeCoordinateIndex = -1;
+
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached node '{_currentNode.NodeId}' on path to '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
 
             if (_currentNode == _destinationNode)
             {
@@ -660,6 +681,7 @@ namespace ModularEncountersSystems.Behavior
 
                 _stage = NavigationStage.AtDestination;
                 _behavior.BehaviorTriggerE = true;
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
                 return;
             }
 
@@ -708,13 +730,14 @@ namespace ModularEncountersSystems.Behavior
                 if (_nextDestinationNode == null)
                     return false;
 
-                _behavior.CurrentGrid.Npc.NextDestinationNodeId = _nextDestinationNode?.NodeId;
+                _behavior.CurrentGrid.Npc.NextDestinationNodeId = _nextDestinationNode?.NodeId != null ? _nextDestinationNode.NodeId : "";
             }
 
             if (_nextDestinationNode == _destinationNode)
                 return false;
 
             _destinationNode = _nextDestinationNode;
+            _behavior.CurrentGrid.Npc.DestinationNodeId = _destinationNode.NodeId;
             _behavior.CurrentGrid.Npc.NextDestinationNodeId = "";
 
             _behavior.BehaviorTriggerE = true;

@@ -15,6 +15,9 @@ namespace ModularEncountersSystems.Helpers
         private static readonly Random _random = new Random();
         public static string ProcessTextVariables(string input, NpcData npc = null)
         {
+            if (input == null)
+                return null;
+
             string marker = "";
             int counter = 0;
             string output = input;

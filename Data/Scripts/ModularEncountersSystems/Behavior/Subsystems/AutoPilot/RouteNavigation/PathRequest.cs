@@ -18,7 +18,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             StringBuilder builder = new StringBuilder();
 
-            builder.Append(Conditions.CanNavigateFlyingRoutes ? "1" : "0");
+            builder.Append($"D:{Destination.NodeId}");
+
+            builder.Append(Conditions.CanNavigateFlyingRoutes ? "|CNFR:1" : "|CNFR:0");
 
             builder.Append("|R:");
             AppendTags(builder, required);

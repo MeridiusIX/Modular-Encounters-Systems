@@ -69,18 +69,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public Route GetNextRoute(Node currentNode)
         {
-            if (!Valid || currentNode == null || _routesToTake == null || _routesToTake.Count == 0)
+            if (!Valid || currentNode == null || _routesToTake.Count == 0)
                 return null;
 
-            foreach (Route route in _routesToTake)
-            {
-                if (route.GetNextNode(currentNode) == null)
-                    return null;
+            if (!_nodes.Contains(currentNode))
+                return null;
 
-                return route;
-            }
+            Route route = _routesToTake[0];
 
-            return null;
+            if (route.GetNextNode(currentNode) == null)
+                return null;
+
+            return route;
         }
 
         public void GetPathOverview(StringBuilder sb, string indent = "")

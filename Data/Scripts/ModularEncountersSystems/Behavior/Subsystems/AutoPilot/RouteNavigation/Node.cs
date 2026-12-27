@@ -7,6 +7,7 @@ using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
+using Sandbox.Game;
 using VRageMath;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
@@ -30,6 +31,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 if (!_active)
                     InvalidateDependentPaths();
+
+                foreach (var p in PlayerManager.Players)
+                    UpdateVisualization(p);
             }
         }
         public double Radius;
@@ -124,6 +128,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 Position = WorldCoordinate;
             }
+
+            foreach (var p in PlayerManager.Players)
+                UpdateVisualization(p);
 
             return true;
         }
@@ -305,6 +312,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             RecalculateConnectedRouteCosts();
+
+            foreach (var p in PlayerManager.Players)
+                UpdateVisualization(p);
+
             return true;
         }
 
@@ -429,6 +440,31 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Destinations ({Destinations.Count}):").AppendLine();
             foreach (var dest in Destinations)
                 sb.Append($"{indent}  - {dest.Key.NodeId} ({dest.Value.Count} Paths)").AppendLine();
+        }
+
+        public void UpdateVisualization(PlayerEntity player)
+        {
+            var routeNavDataContainer = player.ProgressionData.RouteNavGPSPoints;
+
+            if (routeNavDataContainer.Nodes.ContainsKey(NodeId))
+            {
+                MyVisualScriptLogicProvider.RemoveGPS(routeNavDataContainer.Nodes[NodeId], player.Player.IdentityId);
+                routeNavDataContainer.Nodes.Remove(NodeId);
+            }
+
+            if (!routeNavDataContainer.RouteNavNodesVisualized)
+                return;
+
+            var color = Active ? new Color(21, 255, 0) : new Color(75, 75, 75);
+            var name = $"NODE: {NodeId} ({(Active ? "Active" : "Inactive")})";
+
+            var description = new StringBuilder();
+            description.Append("/MES.RNAV.Visualize.Nodes.false to turn off.").AppendLine().AppendLine();
+            //GetNodeOverview(description);
+
+            MyVisualScriptLogicProvider.AddGPSObjective(name, description.ToString(), Position, color, 0, player.Player.IdentityId);
+
+            routeNavDataContainer.Nodes[NodeId] = name;
         }
     }
 }

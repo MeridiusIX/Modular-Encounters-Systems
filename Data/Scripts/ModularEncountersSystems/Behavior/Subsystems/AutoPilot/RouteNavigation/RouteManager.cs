@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
+using Sandbox.Game;
 using Sandbox.ModAPI;
 using VRageMath;
 using static ModularEncountersSystems.Behavior.Subsystems.AutoPilot.PathManager;
@@ -261,6 +263,23 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 route.EndNode.RemoveRoute(route.RouteId, true);
 
             Routes.Remove(route.RouteId);
+        }
+
+        public static void UpdateVisualization(PlayerEntity player)
+        {
+            var routeNavDataContainer = player.ProgressionData.RouteNavGPSPoints;
+
+            foreach (var route in routeNavDataContainer.Routes.Values)
+                foreach (var gps in route)
+                    MyVisualScriptLogicProvider.RemoveGPS(gps, player.Player.IdentityId);
+
+            routeNavDataContainer.Routes.Clear();
+
+            if (!routeNavDataContainer.RouteNavNodesVisualized)
+                return;
+
+            foreach (var route in Routes.Values)
+                route.UpdateVisualization(player);
         }
 
         public static string SerializeToXml(string id = null)

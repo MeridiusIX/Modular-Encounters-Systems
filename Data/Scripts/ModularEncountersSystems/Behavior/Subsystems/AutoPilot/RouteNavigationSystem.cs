@@ -103,7 +103,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     ProcessDiagnoseCommand(msg, cappedArray);
                     break;
 
-                    // TODO: Visualization
+                case ModeType.Visualize:
+                    ProcessVisualizeCommand(msg, cappedArray);
+                    break;
             }
         }
 
@@ -168,6 +170,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             string id = array[2];
+            PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
 
             if (array[1].Equals("Node", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Nodes", StringComparison.OrdinalIgnoreCase))
             {
@@ -197,6 +200,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 NodeManager.Nodes[node.NodeId] = node;
+                node.UpdateVisualization(player);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Created node '{node.NodeId}' at player position. {(node.PlanetRelative ? $"(Planet-relative to: {node.PlanetName})" : "(Worldspace-relative)")}";
@@ -219,6 +223,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     route.PlanetName = planet.Planet.Generator.Id.SubtypeName;
 
                 RouteManager.Routes[route.RouteId] = route;
+                route.UpdateVisualization(player);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Created route '{route.RouteId}'. {(route.PlanetRelative ? $"(Planet-relative to: {route.PlanetName})" : "(Worldspace-relative)")}";
@@ -356,7 +361,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Radius
-                if (variable.Equals("Radius", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Radius", StringComparison.OrdinalIgnoreCase))
                 {
                     int value;
                     if (!int.TryParse(valueText, out value))
@@ -374,7 +379,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Tags
-                if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
                 {
                     if (valueText.Equals("Clear", StringComparison.OrdinalIgnoreCase))
                     {
@@ -428,7 +433,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Position
-                if (variable.Equals("Position", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Position", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!valueText.Equals("Set", StringComparison.OrdinalIgnoreCase))
                     {
@@ -457,7 +462,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Routes
-                if (variable.Equals("Routes", StringComparison.OrdinalIgnoreCase) || variable.Equals("Routes", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Routes", StringComparison.OrdinalIgnoreCase) || variable.Equals("Routes", StringComparison.OrdinalIgnoreCase))
                 {
                     if (valueText.Equals("Clear", StringComparison.OrdinalIgnoreCase))
                     {
@@ -519,6 +524,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         msg.ReturnMessage = $"Disconnected node '{node.NodeId}' from route '{route.RouteId}'.";
                         return;
                     }
+                }
+
+                else
+                {
+                    ProcessEditCommandInfo(msg);
+                    return;
                 }
             }
 
@@ -609,7 +620,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Bidirectional
-                if (variable.Equals("Bidirectional", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Bidirectional", StringComparison.OrdinalIgnoreCase))
                 {
                     bool value;
                     if (!bool.TryParse(valueText, out value))
@@ -627,7 +638,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set RequiresFlying
-                if (variable.Equals("RequiresFlying", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("RequiresFlying", StringComparison.OrdinalIgnoreCase))
                 {
                     bool value;
                     if (!bool.TryParse(valueText, out value))
@@ -645,7 +656,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Tags
-                if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
                 {
                     if (valueText.Equals("Clear", StringComparison.OrdinalIgnoreCase))
                     {
@@ -699,7 +710,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 // Set Coordinates
-                if (variable.Equals("Coordinates", StringComparison.OrdinalIgnoreCase) || variable.Equals("Coords", StringComparison.OrdinalIgnoreCase))
+                else if (variable.Equals("Coordinates", StringComparison.OrdinalIgnoreCase) || variable.Equals("Coords", StringComparison.OrdinalIgnoreCase))
                 {
                     if (valueText.Equals("Clear", StringComparison.OrdinalIgnoreCase))
                     {
@@ -777,6 +788,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         ProcessEditCommandInfo(msg);
                         return;
                     }
+                }
+
+                else
+                {
+                    ProcessEditCommandInfo(msg);
+                    return;
                 }
             }
 
@@ -1153,7 +1170,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         }
 
                     foreach (var outg in node.OutgoingRoutes)
-                        if (outg.EndNode != node)
+                        if (outg.StartNode != node)
                         {
                             sbNodes.Append("  - Error:          ").Append($"Node lists '{outg.RouteId}' as an incoming route but its StartNode is '{(outg.StartNode != null ? outg.StartNode.NodeId : "null")}'.").AppendLine();
                             errors++;
@@ -1320,6 +1337,117 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Diagnose.All               ").Append("Copy diagnosis information to clipboard.").AppendLine();
+            sb.AppendLine();
+            sb.AppendLine();
+
+            sb.Append("::: Other Route Navigation Command Info :::").AppendLine();
+            foreach (var e in Enum.GetNames(typeof(ModeType)))
+                if (e != "None")
+                    sb.Append($"- /MES.RNAV.{e}").AppendLine();
+
+            msg.ClipboardPayload = sb.ToString();
+        }
+
+
+        public static void ProcessVisualizeCommand(ChatMessage msg, string[] array)
+        {
+            if (array.Length < 2 || string.IsNullOrWhiteSpace(array[1]) || array[1].Equals("Info", StringComparison.OrdinalIgnoreCase))
+            {
+                ProcessVisualizeCommandInfo(msg, false);
+                return;
+            }
+
+            if (array.Length < 3 || string.IsNullOrWhiteSpace(array[2]))
+            {
+                ProcessVisualizeCommandInfo(msg);
+                return;
+            }
+
+            string valueText = array[2];
+            PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
+
+            if (array[1].Equals("Node", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Nodes", StringComparison.OrdinalIgnoreCase))
+            {
+                bool value;
+                if (!bool.TryParse(valueText, out value))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot resolve '{array[1]} = {valueText}' to a valid value.";
+                    return;
+                }
+
+                if (value)
+                {
+                    player.ProgressionData.RouteNavGPSPoints.RouteNavNodesVisualized = true;
+                    NodeManager.UpdateVisualization(player);
+                }
+                else
+                {
+                    player.ProgressionData.RouteNavGPSPoints.RouteNavNodesVisualized = false;
+                    NodeManager.UpdateVisualization(player);
+                }
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Set visualization for Nodes to: {value} .";
+                return;
+            }
+
+            else if (array[1].Equals("Route", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Routes", StringComparison.OrdinalIgnoreCase))
+            {
+                bool value;
+                if (!bool.TryParse(valueText, out value))
+                {
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Cannot resolve '{array[1]} = {valueText}' to a valid value.";
+                    return;
+                }
+
+                if (value)
+                {
+                    player.ProgressionData.RouteNavGPSPoints.RouteNavRoutesVisualized = true;
+                    RouteManager.UpdateVisualization(player);
+                }
+                else
+                {
+                    player.ProgressionData.RouteNavGPSPoints.RouteNavRoutesVisualized = false;
+                    RouteManager.UpdateVisualization(player);
+                }
+
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Set visualization for Routes to: {value} .";
+                return;
+            }
+
+            else
+            {
+                ProcessVisualizeCommandInfo(msg);
+            }
+        }
+
+        public static void ProcessVisualizeCommandInfo(ChatMessage msg, bool error = true)
+        {
+            msg.Mode = ChatMsgMode.ReturnMessage;
+            if (error)
+                msg.ReturnMessage = "Error: Invalid input. Usage instructions copied to clipboard.";
+            else
+                msg.ReturnMessage = "Usage instructions copied to clipboard.";
+
+            var sb = new StringBuilder();
+
+            sb.Append("::: /MES.RNAV.Visualize Usage Instructions :::").AppendLine();
+            sb.Append("Type one of the following commands into chat. Aside from IDs they are not case-sensitive.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Visualize                   ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.Append("- /MES.RNAV.Visualize.Info              ").Append("Copy usage instructions to clipboard.").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Visualize.Nodes.[value]     ").Append("Enables / disables the visualization of nodes for the player.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Visualize.Nodes.true").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Visualize.Routes.[value]   ").Append("Enables / disables the visualization of routes for the player.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Visualize.Routes.true").AppendLine();
             sb.AppendLine();
             sb.AppendLine();
 

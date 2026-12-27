@@ -6,6 +6,7 @@ using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
+using Sandbox.Game;
 using VRageMath;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
@@ -35,6 +36,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 if (!_active)
                     InvalidateDependentPaths();
+
+                foreach (var p in PlayerManager.Players)
+                    UpdateVisualization(p);
             }
         }
         public RouteType RouteType;
@@ -137,6 +141,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     Coordinates.Add(c);
             }
 
+            foreach (var p in PlayerManager.Players)
+                UpdateVisualization(p);
+
             return true;
         }
 
@@ -195,6 +202,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 WorldCoordinates.Add(position);
             }
 
+            RouteType = RouteType.Standard;
+
             CalculateCost();
             return true;
         }
@@ -215,6 +224,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
             else
                 WorldCoordinates.RemoveAt(index);
+
+            if (Coordinates.Count == 0)
+                RouteType = RouteType.CoordinateTransition;
 
             CalculateCost();
             return true;
@@ -257,6 +269,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             SurfaceCoordinates.Clear();
             WorldCoordinates.Clear();
 
+            RouteType = RouteType.CoordinateTransition;
+
             CalculateCost();
         }
 
@@ -265,6 +279,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             if (increment)
                 PathManager.IncrementGraphRevision();
             InvalidateDependentPaths();
+
+            foreach (var p in PlayerManager.Players)
+                UpdateVisualization(p);
         }
 
         public bool CalculateCost(bool increment = true)
@@ -475,7 +492,40 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append($"{indent}  - Coordinates ({Coordinates.Count}):").AppendLine();
             for (int i = 0; i < Coordinates.Count; i++)
-                sb.Append($"{indent}    - {VectorHelper.GetGPS($"Index: {i}", Coordinates[i])}").AppendLine();
+                sb.Append($"{indent}    - {VectorHelper.GetGPS($"Index - {i}", Coordinates[i])}").AppendLine();
+        }
+
+        public void UpdateVisualization(PlayerEntity player)
+        {
+            var routeNavDataContainer = player.ProgressionData.RouteNavGPSPoints;
+
+            if (routeNavDataContainer.Routes.ContainsKey(RouteId))
+            {
+                foreach (var gps in routeNavDataContainer.Routes[RouteId])
+                    MyVisualScriptLogicProvider.RemoveGPS(gps, player.Player.IdentityId);
+
+                routeNavDataContainer.Routes[RouteId].Clear();
+                routeNavDataContainer.Routes.Remove(RouteId);
+            }
+
+            if (!routeNavDataContainer.RouteNavRoutesVisualized)
+                return;
+
+            routeNavDataContainer.Routes[RouteId] = new List<string>();
+
+            var color = Active ? new Color(0, 195, 255) : new Color(55, 55, 55);
+
+            var description = new StringBuilder();
+            description.Append("/MES.RNAV.Visualize.Routes.false to turn off.").AppendLine().AppendLine();
+            //GetRouteOverview(description);
+
+            for (int i = 0; i < Coordinates.Count; i++)
+            {
+                var name = $"ROUTE: {RouteId} - {i} ({(Active ? "Active" : "Inactive")})";
+
+                MyVisualScriptLogicProvider.AddGPS(name, description.ToString(), Coordinates[i], color, 0, player.Player.IdentityId);
+                routeNavDataContainer.Routes[RouteId].Add(name);
+            }
         }
     }
 }

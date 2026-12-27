@@ -19,10 +19,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public readonly static double RouteCoordinateTolerance = 10;
 
         // Visualization
-        public static Color NodeColor = new Color(0, 255, 123, 255);
-        public static Color NodeColorInactive = new Color(255, 0, 60, 255);
-        public static Color RouteColor = new Color(0, 255, 255, 255);
-        public static Color RouteColorInactive = new Color(255, 34, 0, 255);
+        public readonly static Color NodeColor = new Color(0, 255, 123, 255);
+        public readonly static Color NodeColorInactive = new Color(255, 0, 60, 255);
+        public readonly static Color RouteColor = new Color(0, 255, 255, 255);
+        public readonly static Color RouteColorInactive = new Color(255, 34, 0, 255);
 
         public enum ModeType
         {

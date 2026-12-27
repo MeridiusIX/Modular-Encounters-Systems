@@ -96,8 +96,8 @@ namespace ModularEncountersSystems.Helpers
                     {
                         {"ClosestNodeId", NodeManager.GetClosestNode(npc.Grid.Behavior.RemoteControl.GetPosition(), conditions).NodeId},
                         {"RandomNodeId", NodeManager.Nodes.Values.ElementAt(_random.Next(NodeManager.Nodes.Count)).NodeId},
-                        {"DestinationNodeId", NodeManager.GetNode(!string.IsNullOrWhiteSpace(state.DestinationNodeIdOverride) ? state.DestinationNodeIdOverride : npc.DestinationNodeId).NodeId},
-                        {"NextDestinationNodeId", NodeManager.GetNode(!string.IsNullOrWhiteSpace(state.NextDestinationNodeIdOverride) ? state.NextDestinationNodeIdOverride : npc.NextDestinationNodeId).NodeId},
+                        {"DestinationNodeId", NodeManager.GetNode(!string.IsNullOrWhiteSpace(state.DestinationNodeIdOverride) ? state.DestinationNodeIdOverride : npc.DestinationNodeId)?.NodeId},
+                        {"NextDestinationNodeId", NodeManager.GetNode(!string.IsNullOrWhiteSpace(state.NextDestinationNodeIdOverride) ? state.NextDestinationNodeIdOverride : npc.NextDestinationNodeId)?.NodeId},
                     };
 
                     foreach (KeyValuePair<string, string> rn in routeNav)

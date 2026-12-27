@@ -179,6 +179,27 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return null;
         }
 
+        public int GetClosestCoordinateIndex(Vector3D position)
+        {
+            if (Coordinates.Count < 1)
+                return -1;
+
+            int index = -1;
+
+            double distance = double.MaxValue;
+            for (int i = 0; i < Coordinates.Count; i++)
+            {
+                double distanceTemp = Vector3D.Distance(Coordinates[i], position);
+                if (distanceTemp < distance)
+                {
+                    distance = distanceTemp;
+                    index = i;
+                }
+            }
+
+            return index;
+        }
+
         public bool AppendCoordinate(Vector3D position)
         {
             if (PlanetRelative)
@@ -513,7 +534,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             routeNavDataContainer.Routes[RouteId] = new List<string>();
 
-            var color = Active ? new Color(0, 195, 255) : new Color(55, 55, 55);
+            var color = Active ? RouteNavigationSystem.RouteColor : RouteNavigationSystem.RouteColorInactive;
 
             var description = new StringBuilder();
             description.Append("*** DO NOT RENAME ***").AppendLine().AppendLine();

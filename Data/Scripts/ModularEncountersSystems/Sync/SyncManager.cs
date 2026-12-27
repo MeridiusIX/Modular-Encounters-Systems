@@ -25,29 +25,29 @@ namespace ModularEncountersSystems.Sync {
             MES_SessionCore.UnloadActions += Close;
 
         }
-        
+
         public static void SendSyncMesage(SyncContainer syncContainer, ulong userId = 0, bool sendServer = false, bool sendOthers = false){
-        
+
             var byteData = MyAPIGateway.Utilities.SerializeToBinary<SyncContainer>(syncContainer);
-            
+
             if(userId != 0){
-            
+
                 MyAPIGateway.Multiplayer.SendMessageTo(NetworkId, byteData, userId);
-            
+
             }
-            
+
             if(sendServer == true){
-            
+
                 MyAPIGateway.Multiplayer.SendMessageToServer(NetworkId, byteData);
-            
+
             }
-            
+
             if(sendOthers == true){
-            
+
                 MyAPIGateway.Multiplayer.SendMessageToOthers(NetworkId, byteData);
-            
+
             }
-        
+
         }
 
         public static void NetworkMessageReceiver(ushort handlerId, byte[] initialData, ulong sender, bool fromServer) {
@@ -181,11 +181,11 @@ namespace ModularEncountersSystems.Sync {
                             SuitModificationControls.UpdateProgressionContainer(suitData);
 
                         }
-                    
+
                     } else {
 
                         SuitModificationControls.UpdateProgressionContainer(suitData);
-                    
+
                     }
 
                 }
@@ -218,7 +218,7 @@ namespace ModularEncountersSystems.Sync {
 
                 }
 
-                if (container.Mode == SyncMode.FactionAccountBalanceChange){ 
+                if (container.Mode == SyncMode.FactionAccountBalanceChange){
 
                     var message = MyAPIGateway.Utilities.SerializeFromBinary<BalanceChangeMessage>(container.Data);
                     message.DisplayMessage();
@@ -234,6 +234,14 @@ namespace ModularEncountersSystems.Sync {
                     var message = MyAPIGateway.Utilities.SerializeFromBinary<AddBlockData>(container.Data);
                     message.Received();
 
+                }
+
+                if (container.Mode == SyncMode.RouteNavigationVisualization)
+                {
+                    var signalData = MyAPIGateway.Utilities.SerializeFromBinary<DebugVisualizationSignal>(container.Data);
+
+                    if (signalData != null)
+                        DebugVisualizationManager.ClientReceiveSignal(signalData);
                 }
 
 

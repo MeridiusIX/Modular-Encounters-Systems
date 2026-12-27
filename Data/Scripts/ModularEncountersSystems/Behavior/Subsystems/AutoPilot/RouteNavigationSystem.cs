@@ -8,6 +8,7 @@ using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Sync;
 using Sandbox.Game.Entities;
+using Sandbox.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
@@ -15,6 +16,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
     public class RouteNavigationSystem
     {
         public static bool Initialized { get; private set; }
+
+        // Visualization
+        public static Color NodeColor = new Color(0, 255, 123, 128);
+        public static Color NodeColorInactive = new Color(255, 0, 60, 128);
+        public static Color RouteColor = new Color(0, 255, 255, 128);
+        public static Color RouteColorInactive = new Color(255, 34, 0, 128);
 
         public enum ModeType
         {
@@ -46,13 +53,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             RouteManager.CalculateRouteCosts();
 
+            MyAPIGateway.Utilities.InvokeOnGameThread(() => UpdateVisualizations(), StartAt: MyAPIGateway.Session.GameplayFrameCounter + 50);
+
+            Initialized = true;
+        }
+
+        public static void UpdateVisualizations()
+        {
+            VRage.Utils.MyLog.Default.WriteLine(">>>>>>>>>>>>>>>>>>>>>>>>> here");
             foreach (var player in PlayerManager.Players)
             {
                 NodeManager.UpdateVisualization(player);
                 RouteManager.UpdateVisualization(player);
             }
-
-            Initialized = true;
         }
 
         public static bool IsChatCommand(string message)
@@ -528,6 +541,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                         msg.Mode = ChatMsgMode.ReturnMessage;
                         msg.ReturnMessage = $"Disconnected node '{node.NodeId}' from route '{route.RouteId}'.";
+                        return;
+                    }
+
+                    else
+                    {
+                        ProcessEditCommandInfo(msg);
                         return;
                     }
                 }
@@ -1171,44 +1190,44 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     foreach (var inc in node.IncomingRoutes)
                         if (inc.EndNode != node)
                         {
-                            sbNodes.Append("  - Error:          ").Append($"Node lists '{inc.RouteId}' as an incoming route but its EndNode is '{(inc.EndNode != null ? inc.EndNode.NodeId : "null")}'.").AppendLine();
+                            sbNodes.Append("  - Error:                    ").Append($"Node lists '{inc.RouteId}' as an incoming route but its EndNode is '{(inc.EndNode != null ? inc.EndNode.NodeId : "null")}'.").AppendLine();
                             errors++;
                         }
 
                     foreach (var outg in node.OutgoingRoutes)
                         if (outg.StartNode != node)
                         {
-                            sbNodes.Append("  - Error:          ").Append($"Node lists '{outg.RouteId}' as an incoming route but its StartNode is '{(outg.StartNode != null ? outg.StartNode.NodeId : "null")}'.").AppendLine();
+                            sbNodes.Append("  - Error:                    ").Append($"Node lists '{outg.RouteId}' as an incoming route but its StartNode is '{(outg.StartNode != null ? outg.StartNode.NodeId : "null")}'.").AppendLine();
                             errors++;
                         }
 
                     if (!node.Active)
                     {
-                        sbNodes.Append("  - Possible Issue: ").Append($"Node is inactive.").AppendLine();
+                        sbNodes.Append("  - Possible Issue:           ").Append($"Node is inactive.").AppendLine();
                         issues++;
                     }
 
                     if (node.Radius < 25)
                     {
-                        sbNodes.Append("  - Possible Issue: ").Append($"Node radius is small ({node.Radius}).").AppendLine();
+                        sbNodes.Append("  - Possible Issue:           ").Append($"Node radius is small ({node.Radius}).").AppendLine();
                         issues++;
                     }
 
                     if (node.IncomingRoutes.Count == 0 && node.OutgoingRoutes.Count > 0)
                     {
-                        sbNodes.Append("  - Possible Issue: ").Append($"Node has no incoming routes.").AppendLine();
+                        sbNodes.Append("  - Possible Issue:           ").Append($"Node has no incoming routes.").AppendLine();
                         issues++;
                     }
 
                     if (node.OutgoingRoutes.Count == 0 && node.IncomingRoutes.Count > 0)
                     {
-                        sbNodes.Append("  - Possible Issue: ").Append($"Node has no outgoing routes.").AppendLine();
+                        sbNodes.Append("  - Possible Issue:           ").Append($"Node has no outgoing routes.").AppendLine();
                         issues++;
                     }
 
                     if (node.IncomingRoutes.Count + node.OutgoingRoutes.Count == 0)
                     {
-                        sbNodes.Append("  - Possible Issue: ").Append($"Node has no connected routes.").AppendLine();
+                        sbNodes.Append("  - Possible Issue:           ").Append($"Node has no connected routes.").AppendLine();
                         issues++;
                     }
 
@@ -1225,67 +1244,67 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     if (route.StartNode == null)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route has no StartNode.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append($"Route has no StartNode.").AppendLine();
                         errors++;
                     }
 
                     if (route.EndNode == null)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route has no EndNode.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append($"Route has no EndNode.").AppendLine();
                         errors++;
                     }
 
                     if (route.StartNode != null && !route.StartNode.OutgoingRoutes.Contains(route))
                     {
-                        sbRoutes.Append("  - Error:          ").Append("StartNode does not reference this route in its OutgoingRoutes list.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append("StartNode does not reference this route in its OutgoingRoutes list.").AppendLine();
                         errors++;
                     }
 
                     if (route.EndNode != null && !route.EndNode.IncomingRoutes.Contains(route))
                     {
-                        sbRoutes.Append("  - Error:          ").Append("EndNode does not reference this route in its IncomingRoutes list.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append("EndNode does not reference this route in its IncomingRoutes list.").AppendLine();
                         errors++;
                     }
 
                     if (double.IsNaN(route.Cost) || double.IsInfinity(route.Cost) || route.Cost < 0)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route has no valid Cost.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append($"Route has no valid Cost.").AppendLine();
                         errors++;
                     }
 
                     if (route.RouteType == Files.RouteType.Standard && route.Coordinates.Count == 0)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route is of Standard type but has no coordinates.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append($"Route is of Standard type but has no coordinates.").AppendLine();
                         errors++;
                     }
 
                     if (route.RouteType == Files.RouteType.CoordinateTransition && route.Coordinates.Count > 0)
                     {
-                        sbRoutes.Append("  - Error:          ").Append($"Route is of CoordinateTransition type but has Coordinates defined.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append($"Route is of CoordinateTransition type but has Coordinates defined.").AppendLine();
                         errors++;
                     }
 
                     if (route.RouteType == Files.RouteType.Standard && route.Coordinates == null)
                     {
-                        sbRoutes.Append("  - Error:          ").Append("Route is of Standard type but has null Coordinates collection.").AppendLine();
+                        sbRoutes.Append("  - Error:                    ").Append("Route is of Standard type but has null Coordinates collection.").AppendLine();
                         errors++;
                     }
 
                     if (!route.Active)
                     {
-                        sbRoutes.Append("  - Possible Issue: ").Append($"Route is inactive.").AppendLine();
+                        sbRoutes.Append("  - Possible Issue:           ").Append($"Route is inactive.").AppendLine();
                         issues++;
                     }
 
                     if (!route.Bidirectional)
                     {
-                        sbRoutes.Append("  - Possible Issue: ").Append($"Route is not bidirectional.").AppendLine();
+                        sbRoutes.Append("  - Possible Issue:           ").Append($"Route is not bidirectional.").AppendLine();
                         issues++;
                     }
 
                     if (route.RequiresFlying)
                     {
-                        sbRoutes.Append("  - Possible Issue: ").Append($"Route requires encounters to have set [CanNavigateFlyingRoutes:true] in their Autopilot Profiles.").AppendLine();
+                        sbRoutes.Append("  - Possible Issue:           ").Append($"Route requires encounters to have set [CanNavigateFlyingRoutes:true] in their Autopilot Profiles.").AppendLine();
                         issues++;
                     }
 
@@ -1295,8 +1314,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 var sb = new StringBuilder();
                 sb.Append("::: Route Navigation Diagnosis Information :::").AppendLine();
-                sb.Append("- Total Errors:          ").Append(errors).AppendLine();
-                sb.Append("- Total Possible Issues: ").Append(issues).AppendLine();
+                sb.Append("- Total Errors:               ").Append(errors).AppendLine();
+                sb.Append("- Total Possible Issues:      ").Append(issues).AppendLine();
+                sb.AppendLine();
                 sb.AppendLine();
 
                 sb.Append("::: Route Navigation System Information :::").AppendLine();
@@ -1309,8 +1329,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 sb.Append("- Total Cached Path Count:    ").Append(nodes.Sum(x => x.Value.Destinations.Values.Sum(paths => paths.Count))).AppendLine();
                 sb.Append("- Current Graph Revision:     ").Append(PathManager.GraphRevision).AppendLine();
                 sb.AppendLine();
+                sb.AppendLine();
 
                 sb.Append(sbNodes);
+                sb.AppendLine();
                 sb.AppendLine();
                 sb.Append(sbRoutes);
 

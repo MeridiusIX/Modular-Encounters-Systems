@@ -4,6 +4,7 @@ using System.Linq;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Logging;
+using ModularEncountersSystems.Sync;
 using Sandbox.Game;
 using Sandbox.ModAPI;
 using VRageMath;
@@ -198,6 +199,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             foreach (var node in Nodes.Values)
                 node.UpdateVisualization(player);
+
+            DebugVisualizationManager.SendSignal(SignalMode.RouteNavigation, true, player);
         }
 
         public static string SerializeToXml(string id = null)

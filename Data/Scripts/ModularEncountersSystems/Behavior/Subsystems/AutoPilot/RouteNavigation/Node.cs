@@ -464,7 +464,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             if (!routeNavDataContainer.RouteNavNodesVisualized)
                 return;
 
-            var color = Active ? new Color(21, 255, 0) : new Color(75, 75, 75);
+            var color = Active ? RouteNavigationSystem.NodeColor : RouteNavigationSystem.NodeColorInactive;
             var name = $"NODE: {NodeId} ({(Active ? "Active" : "Inactive")})";
 
             var description = new StringBuilder();

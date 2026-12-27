@@ -46,6 +46,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             RouteManager.CalculateRouteCosts();
 
+            foreach (var player in PlayerManager.Players)
+            {
+                NodeManager.UpdateVisualization(player);
+                RouteManager.UpdateVisualization(player);
+            }
+
             Initialized = true;
         }
 
@@ -1378,12 +1384,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 if (value)
                 {
-                    player.ProgressionData.RouteNavGPSPoints.RouteNavNodesVisualized = true;
+                    player.ProgressionData.RouteNavVisualization.RouteNavNodesVisualized = true;
                     NodeManager.UpdateVisualization(player);
                 }
                 else
                 {
-                    player.ProgressionData.RouteNavGPSPoints.RouteNavNodesVisualized = false;
+                    player.ProgressionData.RouteNavVisualization.RouteNavNodesVisualized = false;
                     NodeManager.UpdateVisualization(player);
                 }
 
@@ -1404,12 +1410,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 if (value)
                 {
-                    player.ProgressionData.RouteNavGPSPoints.RouteNavRoutesVisualized = true;
+                    player.ProgressionData.RouteNavVisualization.RouteNavRoutesVisualized = true;
                     RouteManager.UpdateVisualization(player);
                 }
                 else
                 {
-                    player.ProgressionData.RouteNavGPSPoints.RouteNavRoutesVisualized = false;
+                    player.ProgressionData.RouteNavVisualization.RouteNavRoutesVisualized = false;
                     RouteManager.UpdateVisualization(player);
                 }
 

@@ -20,7 +20,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Routes.Clear();
 
             string name = "Routes";
-            string path = $"Data\\Routes\\{name}.xml";
+            string path = $"Data\\RouteNavigation\\{name}.xml";
 
             foreach (var mod in MyAPIGateway.Session.Mods)
             {
@@ -267,7 +267,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public static void UpdateVisualization(PlayerEntity player)
         {
-            var routeNavDataContainer = player.ProgressionData.RouteNavGPSPoints;
+            var routeNavDataContainer = player.ProgressionData.RouteNavVisualization;
 
             foreach (var route in routeNavDataContainer.Routes.Values)
                 foreach (var gps in route)

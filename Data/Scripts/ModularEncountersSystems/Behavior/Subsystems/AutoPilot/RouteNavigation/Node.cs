@@ -335,18 +335,22 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             {
                 IncomingRouteIds.Add(routeId);
                 IncomingRoutes.Add(route);
+                route.EndNode = this;
+                route.CalculateCost(false);
             }
             else
             {
                 OutgoingRouteIds.Add(routeId);
                 OutgoingRoutes.Add(route);
+                route.StartNode = this;
+                route.CalculateCost(false);
             }
 
             OnRoutesChanged();
             return true;
         }
 
-        public bool RemoveRoute(string routeId, bool incoming = true)
+        public bool RemoveRoute(string routeId, bool incoming = true, bool increment = true)
         {
             Route route = RouteManager.GetRoute(routeId);
             if (route == null)
@@ -360,7 +364,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 removed |= IncomingRoutes.Remove(route);
 
                 if (route.EndNode == this)
+                {
                     route.EndNode = null;
+                    route.CalculateCost(increment ? true : removed);
+                }
             }
             else
             {
@@ -368,11 +375,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 removed |= OutgoingRoutes.Remove(route);
 
                 if (route.StartNode == this)
+                {
                     route.StartNode = null;
+                    route.CalculateCost(increment ? true : removed);
+                }
             }
 
             if (removed)
-                OnRoutesChanged();
+                OnRoutesChanged(increment);
 
             return removed;
         }
@@ -385,8 +395,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return;
 
                 foreach (Route route in IncomingRoutes)
-                    if (route.EndNode == this)
-                        route.EndNode = null;
+                    RemoveRoute(route.RouteId, true, false);
 
                 IncomingRouteIds.Clear();
                 IncomingRoutes.Clear();
@@ -397,8 +406,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return;
 
                 foreach (Route route in OutgoingRoutes)
-                    if (route.StartNode == this)
-                        route.StartNode = null;
+                    RemoveRoute(route.RouteId, false, false);
 
                 OutgoingRouteIds.Clear();
                 OutgoingRoutes.Clear();
@@ -414,12 +422,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             foreach (var outg in OutgoingRoutes)
                 outg.CalculateCost(false);
 
-            OnRoutesChanged();
+            OnRoutesChanged(true);
         }
 
-        private void OnRoutesChanged()
+        private void OnRoutesChanged(bool increment = true)
         {
-            PathManager.IncrementGraphRevision();
+            if (increment)
+                PathManager.IncrementGraphRevision();
             InvalidateDependentPaths();
         }
 
@@ -444,7 +453,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public void UpdateVisualization(PlayerEntity player)
         {
-            var routeNavDataContainer = player.ProgressionData.RouteNavGPSPoints;
+            var routeNavDataContainer = player.ProgressionData.RouteNavVisualization;
 
             if (routeNavDataContainer.Nodes.ContainsKey(NodeId))
             {
@@ -459,6 +468,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             var name = $"NODE: {NodeId} ({(Active ? "Active" : "Inactive")})";
 
             var description = new StringBuilder();
+            description.Append("*** DO NOT RENAME ***").AppendLine().AppendLine();
             description.Append("/MES.RNAV.Visualize.Nodes.false to turn off.").AppendLine().AppendLine();
             //GetNodeOverview(description);
 

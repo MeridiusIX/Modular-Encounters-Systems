@@ -16,7 +16,7 @@ namespace ModularEncountersSystems.Progression
         [ProtoMember(2)] public long IdentityId;
         [ProtoMember(3)] public string LastRespawnShipName;
         [ProtoMember(4)] public List<string> Tags;
-        [ProtoMember(5)] public RouteNavGPSPoints RouteNavGPSPoints;
+        [ProtoMember(5)] public RouteNavVisualization RouteNavVisualization;
 
         public ProgressionDataContainer()
         {
@@ -25,12 +25,12 @@ namespace ModularEncountersSystems.Progression
             LastRespawnShipName = "";
             Tags = new List<string>();
 
-            RouteNavGPSPoints = new RouteNavGPSPoints();
+            RouteNavVisualization = new RouteNavVisualization();
         }
     }
 
     [ProtoContract]
-    public class RouteNavGPSPoints
+    public class RouteNavVisualization
     {
         [ProtoMember(1)] public bool RouteNavNodesVisualized = false;
         [ProtoMember(2)] public Dictionary<string, string> Nodes = new Dictionary<string, string>();

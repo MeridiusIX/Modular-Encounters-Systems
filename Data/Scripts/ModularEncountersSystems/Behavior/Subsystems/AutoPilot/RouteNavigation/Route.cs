@@ -497,7 +497,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public void UpdateVisualization(PlayerEntity player)
         {
-            var routeNavDataContainer = player.ProgressionData.RouteNavGPSPoints;
+            var routeNavDataContainer = player.ProgressionData.RouteNavVisualization;
 
             if (routeNavDataContainer.Routes.ContainsKey(RouteId))
             {
@@ -516,6 +516,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             var color = Active ? new Color(0, 195, 255) : new Color(55, 55, 55);
 
             var description = new StringBuilder();
+            description.Append("*** DO NOT RENAME ***").AppendLine().AppendLine();
             description.Append("/MES.RNAV.Visualize.Routes.false to turn off.").AppendLine().AppendLine();
             //GetRouteOverview(description);
 

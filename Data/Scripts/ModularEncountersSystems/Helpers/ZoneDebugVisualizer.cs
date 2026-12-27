@@ -278,7 +278,7 @@ namespace ModularEncountersSystems.Helpers {
                 (float)radius,
                 ref color,
                 MySimpleObjectRasterizer.Wireframe,
-                32,
+                20,
                 faceMaterial: null,
                 lineMaterial: MyStringId.GetOrCompute("Square"),
                 lineThickness: lineThickness

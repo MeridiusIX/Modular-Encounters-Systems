@@ -205,19 +205,31 @@ namespace ModularEncountersSystems.Tasks
 
                     // Coord connection to next index
                     if (route.Coordinates.Count > i + 1)
-                        MySimpleObjectDraw.DrawLine(route.Coordinates[i], route.Coordinates[i + 1], MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
+                    {
+                        Vector3D direction = Vector3D.Normalize(route.Coordinates[i + 1] - route.Coordinates[i]);
+                        Vector3D start = route.Coordinates[i] + direction * RouteNavigationSystem.RouteCoordinateTolerance;
+                        Vector3D end = route.Coordinates[i + 1] - direction * RouteNavigationSystem.RouteCoordinateTolerance;
+
+                        MySimpleObjectDraw.DrawLine(start, end, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
+                    }
                 }
 
                 // Coord connection to Nodes (halfway)
                 if (route.StartNode != null)
                 {
-                    var pos = Vector3D.Lerp(route.Coordinates[0], route.StartNode.Position, 0.5);
-                    MySimpleObjectDraw.DrawLine(route.Coordinates[0], pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
+                    Vector3D direction = Vector3D.Normalize(route.StartNode.Position - route.Coordinates[0]);
+                    Vector3D start = route.Coordinates[0] + direction * RouteNavigationSystem.RouteCoordinateTolerance;
+                    Vector3D pos = Vector3D.Lerp(route.Coordinates[0], route.StartNode.Position, 0.5);
+
+                    MySimpleObjectDraw.DrawLine(start, pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
                 }
                 if (route.EndNode != null)
                 {
-                    var pos = Vector3D.Lerp(route.Coordinates[route.Coordinates.Count - 1], route.EndNode.Position, 0.5);
-                    MySimpleObjectDraw.DrawLine(route.Coordinates[route.Coordinates.Count - 1], pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
+                    Vector3D direction = Vector3D.Normalize(route.EndNode.Position - route.Coordinates[route.Coordinates.Count - 1]);
+                    Vector3D start = route.Coordinates[route.Coordinates.Count - 1] + direction * RouteNavigationSystem.RouteCoordinateTolerance;
+                    Vector3D pos = Vector3D.Lerp(route.Coordinates[route.Coordinates.Count - 1], route.EndNode.Position, 0.5);
+
+                    MySimpleObjectDraw.DrawLine(start, pos, MyStringId.GetOrCompute("WeaponLaser"), ref color, thicknessRoute);
                 }
             }
         }

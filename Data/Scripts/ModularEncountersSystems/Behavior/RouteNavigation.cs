@@ -832,7 +832,7 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private bool TrySetNextDestination()
         {
-            if (_nextDestinationNode == null)
+            if (_nextDestinationNode == null || _nextDestinationNode.NodeId != NextDestinationNodeId)
             {
                 _nextDestinationNode = NodeManager.GetNode(NextDestinationNodeId);
 

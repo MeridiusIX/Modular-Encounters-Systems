@@ -1938,6 +1938,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                             state.DestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, _behavior?.CurrentGrid?.Npc);
                     }
 
+                    if (actions.SetNextDestinationNodeId != "")
+                    {
+                        if (NodeManager.GetNode(actions.SetNextDestinationNodeId) == null)
+                            BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetNextDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                        else
+                            state.NextDestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetNextDestinationNodeId, _behavior?.CurrentGrid?.Npc);
+                    }
+
                     if (actions.SetSpawnNodeId != "")
                     {
                         if (NodeManager.GetNode(actions.SetSpawnNodeId) == null)

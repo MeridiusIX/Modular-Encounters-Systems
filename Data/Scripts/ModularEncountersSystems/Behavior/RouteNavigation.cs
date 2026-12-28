@@ -569,8 +569,8 @@ namespace ModularEncountersSystems.Behavior
                 return path != null && path.Valid ? _entryRoute.EndNode : null;
             }
 
-            ShortestPath pathFromEndNode = GetPath(_entryRoute.EndNode, request);
             ShortestPath pathFromStartNode = GetPath(_entryRoute.StartNode, request);
+            ShortestPath pathFromEndNode = GetPath(_entryRoute.EndNode, request);
 
             double costToEnd = double.MaxValue;
             double costToStart = double.MaxValue;

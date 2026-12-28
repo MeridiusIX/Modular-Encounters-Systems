@@ -150,6 +150,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return Vector3D.Distance(position, Position) <= tolerance;
         }
 
+        public double GetNavigationDistance(Vector3D target)
+        {
+            if (!PlanetRelative)
+                return Vector3D.Distance(Position, target);
+
+            PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+            if (planet == null)
+                return Vector3D.Distance(Position, target);
+
+            Vector3D targetSurfacePosition = planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(target));
+            return Vector3D.Distance(SurfacePosition, targetSurfacePosition);
+        }
+
         public List<bool> ResolveRoutes()
         {
             IncomingRoutes.Clear();

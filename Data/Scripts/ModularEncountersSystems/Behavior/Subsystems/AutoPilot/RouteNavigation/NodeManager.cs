@@ -145,7 +145,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 if (!NodeAllowed(n, conditions))
                     continue;
 
-                double distance = Vector3D.Distance(position, n.Position);
+                double distance = n.GetNavigationDistance(position);
 
                 if (distance < closestDistance)
                 {

@@ -171,6 +171,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return Vector3D.Distance(position, Coordinates[index]) <= tolerance;
         }
 
+        public double GetNavigationDistance(Vector3D target, int index)
+        {
+            if (!PlanetRelative)
+                return Vector3D.Distance(Coordinates[index], target);
+
+            PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+            if (planet == null)
+                return Vector3D.Distance(Coordinates[index], target);
+
+            Vector3D targetSurfacePosition = planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(target));
+            return Vector3D.Distance(SurfaceCoordinates[index], targetSurfacePosition);
+        }
+
         public Node GetNextNode(Node currentNode)
         {
             if (StartNode == currentNode)
@@ -355,19 +368,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 for (int i = index - 1; i >= 0; i--)
                 {
-                    cost += Vector3D.Distance(previousPosition, Coordinates[i]);
+                    cost += GetNavigationDistance(previousPosition, i);
                     previousPosition = Coordinates[i];
                 }
-                cost += Vector3D.Distance(previousPosition, StartNode.Position);
+
+                cost += StartNode.GetNavigationDistance(previousPosition);
             }
             else
             {
                 for (int i = index + 1; i < Coordinates.Count; i++)
                 {
-                    cost += Vector3D.Distance(previousPosition, Coordinates[i]);
+                    cost += GetNavigationDistance(previousPosition, i);
                     previousPosition = Coordinates[i];
                 }
-                cost += Vector3D.Distance(previousPosition, EndNode.Position);
+
+                cost += EndNode.GetNavigationDistance(previousPosition);
             }
 
             return cost;
@@ -504,7 +519,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Start Node:               ").Append(StartNode != null ? StartNode.NodeId : "N/A").AppendLine();
             sb.Append($"{indent}  - End Node:                 ").Append(EndNode != null ? EndNode.NodeId : "N/A").AppendLine();
             sb.Append($"{indent}  - Route Type:               ").Append(RouteType).AppendLine();
-            sb.Append($"{indent}  - Cost:                     ").Append(Cost).AppendLine();
+            sb.Append($"{indent}  - Cost:                     ").Append(Math.Round(Cost, 0)).AppendLine();
             sb.Append($"{indent}  - Bidirectional:            ").Append(Bidirectional).AppendLine();
             sb.Append($"{indent}  - RequiresFlying:           ").Append(RequiresFlying).AppendLine();
             sb.Append($"{indent}  - Planet-Relative:          ").Append(PlanetRelative).AppendLine();
@@ -519,7 +534,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             var routeNavDataContainer = player.ProgressionData.RouteNavVisualization;
 
-            if (routeNavDataContainer.Routes.ContainsKey(RouteId))
+            if (routeNavDataContainer.Routes.ContainsKey(RouteId) && routeNavDataContainer.Routes[RouteId] != null)
             {
                 foreach (var gps in routeNavDataContainer.Routes[RouteId])
                     MyVisualScriptLogicProvider.RemoveGPS(gps, player.Player.IdentityId);

@@ -236,7 +236,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 for (int i = 0; i < route.Coordinates.Count; i++)
                 {
-                    double distance = Vector3D.Distance(position, route.Coordinates[i]);
+                    double distance = route.GetNavigationDistance(position, i);
 
                     if (distance >= closestDistance)
                         continue;

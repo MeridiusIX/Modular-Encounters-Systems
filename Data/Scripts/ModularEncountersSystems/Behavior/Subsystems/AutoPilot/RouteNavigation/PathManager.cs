@@ -246,9 +246,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 List<Route> remainingRoutes = pathRoutes.Skip(i).ToList();
 
                 double totalCost = remainingRoutes.Sum(route => route.Cost);
-                ShortestPath path = new ShortestPath(cacheNode, destination, totalCost, remainingRoutes, remainingNodes, GraphRevision, cacheKey);
 
                 Dictionary<string, ShortestPath> cachedPaths;
+                ShortestPath existingPath;
+
+                if (cacheNode.Destinations.TryGetValue(destination, out cachedPaths) &&
+                    cachedPaths.TryGetValue(cacheKey, out existingPath))
+                {
+                    if (existingPath.Valid && existingPath.GraphRevision == GraphRevision)
+                        continue;
+
+                    existingPath.Invalidate();
+                }
 
                 if (!cacheNode.Destinations.TryGetValue(destination, out cachedPaths))
                 {
@@ -256,11 +265,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     cacheNode.Destinations.Add(destination, cachedPaths);
                 }
 
-                ShortestPath existingPath;
-
-                if (cachedPaths.TryGetValue(cacheKey, out existingPath))
-                    existingPath.Invalidate();
-
+                ShortestPath path = new ShortestPath(cacheNode, destination, totalCost, remainingRoutes, remainingNodes, GraphRevision, cacheKey);
                 cachedPaths[cacheKey] = path;
             }
         }
@@ -301,7 +306,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             Node closestNode = NodeManager.GetClosestNode(position, request.Conditions);
             RouteClosestPoint closestPointOnRoute = RouteManager.GetClosestRouteCoordinate(position, request.Conditions);
 
-            double nodeDistance = closestNode != null ? Vector3D.Distance(closestNode.Position, position) : double.MaxValue;
+            double nodeDistance = closestNode != null ? closestNode.GetNavigationDistance(position) : double.MaxValue;
             double routeDistance = closestPointOnRoute != null ? closestPointOnRoute.Distance : double.MaxValue;
 
             if (closestNode == null && closestPointOnRoute == null)

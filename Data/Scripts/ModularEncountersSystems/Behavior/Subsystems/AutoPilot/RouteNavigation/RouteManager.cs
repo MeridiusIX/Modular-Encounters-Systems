@@ -40,8 +40,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
                 catch (Exception exc)
                 {
-                    SpawnLogger.Write($"Could not deserialize '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error);
-                    SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"Could not deserialize '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error, true);
+                    SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error, true);
                     continue;
                 }
 
@@ -66,8 +66,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     }
                     catch (Exception exc)
                     {
-                        SpawnLogger.Write($"Could not create route '{routeDefinition.RouteId}' from file '{name}.xml' mod '{mod}'.", SpawnerDebugEnum.Error);
-                        SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+                        SpawnLogger.Write($"Could not create route '{routeDefinition.RouteId}' from file '{name}.xml' mod '{mod}'.", SpawnerDebugEnum.Error, true);
+                        SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error, true);
                     }
                 }
             }
@@ -98,7 +98,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     if (route.EndNode != null && route.EndNode != node)
                     {
-                        SpawnLogger.Write($"Route '{routeId}' has multiple end nodes.", SpawnerDebugEnum.Error);
+                        SpawnLogger.Write($"Route '{routeId}' has multiple end nodes.", SpawnerDebugEnum.Error, true);
                         continue;
                     }
 
@@ -117,7 +117,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                     if (route.StartNode != null && route.StartNode != node)
                     {
-                        SpawnLogger.Write($"Route '{routeId}' has multiple start nodes.", SpawnerDebugEnum.Error);
+                        SpawnLogger.Write($"Route '{routeId}' has multiple start nodes.", SpawnerDebugEnum.Error, true);
                         continue;
                     }
 
@@ -135,19 +135,25 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             {
                 if (route.StartNode == null || route.EndNode == null)
                 {
-                    SpawnLogger.Write($"Route '{route.RouteId}' has an unresolved endpoint.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"Route '{route.RouteId}' has an unresolved endpoint.", SpawnerDebugEnum.Error, true);
                     return false;
                 }
 
                 if (route.StartNode == route.EndNode)
                 {
-                    SpawnLogger.Write($"Route '{route.RouteId}' ends and starts at the same node '{route.StartNode.NodeId}'.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"Route '{route.RouteId}' ends and starts at the same node '{route.StartNode.NodeId}'.", SpawnerDebugEnum.Error, true);
                     return false;
                 }
 
-                if (route.Coordinates.Count == 0)
+                if (route.RouteType == RouteType.Standard && route.Coordinates.Count == 0)
                 {
-                    SpawnLogger.Write($"'{route.RouteId}' is RouteType 'Standard' but defines no valid coordinates.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{route.RouteId}' is RouteType 'Standard' but defines no valid coordinates.", SpawnerDebugEnum.Error, true);
+                    return false;
+                }
+
+                if (route.RouteType == RouteType.CoordinateTransition && route.Coordinates.Count != 0)
+                {
+                    SpawnLogger.Write($"'{route.RouteId}' is RouteType 'CoordinateTransition' but defines coordinates.", SpawnerDebugEnum.Error, true);
                     return false;
                 }
             }

@@ -103,14 +103,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             {
                 if (WorldCoordinate != Vector3D.Zero)
                 {
-                    SpawnLogger.Write($"'{NodeId}' is a planetary node but defines a WorldCoordinate.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{NodeId}' is a planetary node but defines a WorldCoordinate.", SpawnerDebugEnum.Error, true);
                     return false;
                 }
 
                 PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
                 if (planet == null)
                 {
-                    SpawnLogger.Write($"Could not find planet defined in {NodeId}. Cannot normalize coordinate.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"Could not find planet defined in {NodeId}. Cannot normalize coordinate.", SpawnerDebugEnum.Error, true);
                     return false;
                 }
 
@@ -122,7 +122,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             {
                 if (Direction != Vector3D.Zero || Height != 0)
                 {
-                    SpawnLogger.Write($"'{NodeId}' is a worldspace node but defines Direction and/or Height.", SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"'{NodeId}' is a worldspace node but defines Direction and/or Height.", SpawnerDebugEnum.Error, true);
                     return false;
                 }
 

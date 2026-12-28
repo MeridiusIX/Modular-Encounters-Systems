@@ -40,8 +40,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
                 catch (Exception exc)
                 {
-                    SpawnLogger.Write($"Could not deserialize '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error);
-                    SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+                    SpawnLogger.Write($"Could not deserialize '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error, true);
+                    SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error, true);
                     continue;
                 }
 
@@ -66,8 +66,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     }
                     catch (Exception exc)
                     {
-                        SpawnLogger.Write($"Could not create node '{nodeDefinition.NodeId}' from file '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error);
-                        SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error);
+                        SpawnLogger.Write($"Could not create node '{nodeDefinition.NodeId}' from file '{name}.xml' in mod '{mod}'.", SpawnerDebugEnum.Error, true);
+                        SpawnLogger.Write(exc.ToString(), SpawnerDebugEnum.Error, true);
                     }
                 }
             }

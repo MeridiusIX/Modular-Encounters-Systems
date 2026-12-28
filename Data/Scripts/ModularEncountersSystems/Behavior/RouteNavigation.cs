@@ -17,6 +17,7 @@ namespace ModularEncountersSystems.Behavior
         private enum NavigationStage
         {
             Uninitialized,
+            NoDestination,
             ApproachingNetwork,
             FollowingRoute,
             FollowingPath,
@@ -45,6 +46,8 @@ namespace ModularEncountersSystems.Behavior
         private int _routeCoordinateIndex;
 
         private DateTime _waitTime;
+
+        private DateTime _noDestinationTimeout;
 
         public BehaviorSubclass SubClass
         {
@@ -158,6 +161,31 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
+            if (_behavior.Mode == BehaviorMode.Idle && _stage == NavigationStage.NoDestination && _destinationNode == null)
+            {
+                if (NodeManager.GetNode(DestinationNodeId) != null)
+                {
+                    InitializeNavigation();
+                    return;
+                }
+
+                TimeSpan elapsed = MyAPIGateway.Session.GameDateTime - _noDestinationTimeout;
+                if (elapsed.TotalSeconds > 60)
+                {
+                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Destination could not be resolved within 60 seconds. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
+                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                    _behavior.AutoPilot.ActivateAutoPilot(
+                        _behavior.RemoteControl.GetPosition(),
+                        NewAutoPilotMode.RotateToWaypoint |
+                        NewAutoPilotMode.LevelWithGravity |
+                        NewAutoPilotMode.ThrustForward
+                    );
+                    return;
+                }
+
+                return;
+            }
+
             if (_behavior.Mode == BehaviorMode.ApproachWaypoint)
             {
                 ProcessWaypointApproach();
@@ -256,6 +284,7 @@ namespace ModularEncountersSystems.Behavior
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.WaitAtWaypoint);
                 _behavior.AutoPilot.ActivateAutoPilot(_behavior.RemoteControl.GetPosition(), NewAutoPilotMode.LevelWithGravity);
                 _waitTime = MyAPIGateway.Session.GameDateTime;
+                _noDestinationTimeout = MyAPIGateway.Session.GameDateTime;
                 _behavior.BehaviorTriggerC = true;
             }
         }
@@ -279,15 +308,26 @@ namespace ModularEncountersSystems.Behavior
             _stage = NavigationStage.Uninitialized;
 
             _destinationNode = NodeManager.GetNode(DestinationNodeId);
-            _behavior.CurrentGrid.Npc.DestinationNodeId = _destinationNode?.NodeId; // This is done in case the destination is a variable
-            _nextDestinationNode = NodeManager.GetNode(NextDestinationNodeId);
-            _behavior.CurrentGrid.Npc.NextDestinationNodeId = _nextDestinationNode?.NodeId != null ? _nextDestinationNode.NodeId : "";
-
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Set destination to '{_destinationNode?.NodeId}' and next destination to '{_nextDestinationNode?.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+            if (_destinationNode != null)
+            {
+                _behavior.CurrentGrid.Npc.DestinationNodeId = _destinationNode?.NodeId; // This is done in case the destination is a variable
+            }
 
             // If the behavior is initialized before the destination has been set, hold.
-            if (_destinationNode == null)
+            else
+            {
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: No defined destination at initialization.", BehaviorDebugEnum.AutoPilot);
+                _stage = NavigationStage.NoDestination;
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Idle);
+                _noDestinationTimeout = MyAPIGateway.Session.GameDateTime;
                 return;
+            }
+
+            _nextDestinationNode = NodeManager.GetNode(NextDestinationNodeId);
+            if (_nextDestinationNode != null)
+                _behavior.CurrentGrid.Npc.NextDestinationNodeId = _nextDestinationNode?.NodeId != null ? _nextDestinationNode.NodeId : "";
+
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Set destination to '{_destinationNode?.NodeId}' and next destination to '{_nextDestinationNode?.NodeId}'.", BehaviorDebugEnum.AutoPilot);
 
             PathRequest request = CreatePathRequest();
 
@@ -487,6 +527,7 @@ namespace ModularEncountersSystems.Behavior
             {
                 _behavior.BehaviorTriggerF = true;
                 BeginPathFromNode(_currentNode, request);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Joining the network at node '{_currentNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
 
@@ -506,7 +547,7 @@ namespace ModularEncountersSystems.Behavior
             _stage = NavigationStage.FollowingRoute;
 
             _behavior.BehaviorTriggerF = true;
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Joining the network at node '{_entryEndpoint.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Joining the network at route '{_entryRoute.RouteId}'.", BehaviorDebugEnum.AutoPilot);
             ActivateNextRouteCoordinate();
         }
 
@@ -548,11 +589,11 @@ namespace ModularEncountersSystems.Behavior
         }
 
         /// <summary>
-        /// Functionality to activate the next coordinate on a route as the current waypoint of the encounter.
+        /// Functionality to activate the next coordinate on a route when joining a network on a route coordinate until reaching the first node.
         /// </summary>
         private void ActivateNextRouteCoordinate()
         {
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached coordinate at index '{_routeCoordinateIndex}' (Total: {_entryRoute?.Coordinates?.Count}) in route '{_entryRoute?.RouteId}', proceeding to next.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_entryRoute?.RouteId}' at index '{_routeCoordinateIndex}' (Total: {_entryRoute?.Coordinates?.Count}) after joining network on route coordinate.", BehaviorDebugEnum.AutoPilot);
             List<Vector3D> coordinates = _entryRoute.Coordinates;
 
             _behavior.BehaviorTriggerG = true;
@@ -665,7 +706,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextNode == null)
             {
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The next route '{_currentRoute.RouteId}' is not connected to the current node '{_currentNode.NodeId}'. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error, true);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The next route '{_entryRoute?.RouteId}' is not connected to the current node '{_currentNode.NodeId}'. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error, true);
                 InitializeNavigation();
                 return;
             }
@@ -716,7 +757,7 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' to index '{_routeCoordinateIndex}' (Total: {coordinates.Count}) on path to destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' at index '{_routeCoordinateIndex}' (Total: {coordinates.Count}).", BehaviorDebugEnum.AutoPilot);
 
             ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _routeCoordinateIndex));
         }

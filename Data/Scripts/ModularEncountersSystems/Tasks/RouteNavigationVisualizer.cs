@@ -19,13 +19,13 @@ namespace ModularEncountersSystems.Tasks
 {
     public class RouteNavigationVisualizer : TaskItem, ITaskItem
     {
-        internal double _maxDistance = 10000;
-        internal float _nodeConnectionThicknessMin = 0.25f;
-        internal float _nodeConnectionThicknessMax = 25.0f;
-        internal float _routeConnectionThicknessMin = 0.25f;
-        internal float _routeConnectionThicknessMax = 25.0f;
-        internal float _waypointWireframeThicknessMin = 0.25f;
-        internal float _waypointWireframeThicknessMax = 15.0f;
+        internal readonly double _maxDistance = 10000;
+        internal readonly float _nodeConnectionThicknessMin = 0.25f;
+        internal readonly float _nodeConnectionThicknessMax = 25.0f;
+        internal readonly float _routeConnectionThicknessMin = 0.25f;
+        internal readonly float _routeConnectionThicknessMax = 25.0f;
+        internal readonly float _waypointWireframeThicknessMin = 0.25f;
+        internal readonly float _waypointWireframeThicknessMax = 15.0f;
         internal PlayerEntity _player;
         internal double RouteCoordinateTolerance
         {
@@ -121,7 +121,12 @@ namespace ModularEncountersSystems.Tasks
                             target = inc.Coordinates[inc.Coordinates.Count - 1];
                     }
                     else
-                        target = inc.StartNode.Position;
+                    {
+                        if (inc.StartNode != null)
+                            target = inc.StartNode.Position;
+                        else
+                            continue;
+                    }
 
                     Vector3D direction = Vector3D.Normalize(target - node.Position);
                     Vector3D start = node.Position + direction * node.Radius;
@@ -139,7 +144,12 @@ namespace ModularEncountersSystems.Tasks
                             target = outg.Coordinates[0];
                     }
                     else
-                        target = outg.EndNode.Position;
+                    {
+                        if (outg.EndNode != null)
+                            target = outg.EndNode.Position;
+                        else
+                            continue;
+                    }
 
                     Vector3D direction = Vector3D.Normalize(target - node.Position);
                     Vector3D start = node.Position + direction * node.Radius;
@@ -156,7 +166,7 @@ namespace ModularEncountersSystems.Tasks
             foreach (var route in routes.Values)
             {
                 if (route.RouteType == RouteType.CoordinateTransition)
-                    return;
+                    continue;
 
                 var distance = Vector3D.Distance(_player.GetPosition(), route.Coordinates[route.GetClosestCoordinateIndex(_player.GetPosition())]);
                 if (distance > _maxDistance)

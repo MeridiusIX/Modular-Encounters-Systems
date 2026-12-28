@@ -186,6 +186,13 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
+            if (_destinationNode != null && _destinationNode.NodeId != DestinationNodeId)
+            {
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Detected change in DestinationNodeId. Re-initializing.", BehaviorDebugEnum.AutoPilot);
+                InitializeNavigation();
+                return;
+            }
+
             if (_behavior.Mode == BehaviorMode.ApproachWaypoint)
             {
                 ProcessWaypointApproach();

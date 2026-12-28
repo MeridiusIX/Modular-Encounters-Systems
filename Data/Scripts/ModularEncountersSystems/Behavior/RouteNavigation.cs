@@ -56,6 +56,14 @@ namespace ModularEncountersSystems.Behavior
         {
             get { return _defaultWeaponProfile; }
         }
+        public double MinAltitude
+        {
+            get { return _behavior.AutoPilot.State.MinAltitudeOverride != -1 ? _behavior.AutoPilot.State.MinAltitudeOverride : _behavior.AutoPilot.Data.MinimumPlanetAltitude; }
+        }
+        public double IdealAltitude
+        {
+            get { return _behavior.AutoPilot.Data.IdealPlanetAltitude; }
+        }
 
         public double RouteCoordinateTolerance
         {
@@ -225,14 +233,14 @@ namespace ModularEncountersSystems.Behavior
                 {
                     case NavigationStage.FollowingRoute:
                         if (_approachingNode)
-                            ActivateWaypoint(_entryEndpoint.Position);
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                         else
                             ActivateNextRouteCoordinate();
                         break;
 
                     case NavigationStage.FollowingPath:
                         if (_approachingNode)
-                            ActivateWaypoint(_entryEndpoint.Position);
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                         else if (_currentRoute != null)
                             ActivateNextPathCoordinate();
                         else
@@ -312,7 +320,7 @@ namespace ModularEncountersSystems.Behavior
                 _stage = NavigationStage.ApproachingNetwork;
 
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network: Node '{entry.Node.NodeId}'.", BehaviorDebugEnum.AutoPilot);
-                ActivateWaypoint(entry.Position);
+                ActivateWaypoint(GetAdjustedWaypointPosition(entry.Node));
                 return;
             }
 
@@ -324,7 +332,7 @@ namespace ModularEncountersSystems.Behavior
 
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network: Route '{entry.Route.RouteId}' at index '{_entryCoordinateIndex}' (Total: {entry.Route.Coordinates.Count}).", BehaviorDebugEnum.AutoPilot);
 
-                ActivateWaypoint(entry.Position);
+                ActivateWaypoint(GetAdjustedWaypointPosition(entry.Route, entry.CoordinateIndex));
                 return;
             }
 
@@ -386,6 +394,9 @@ namespace ModularEncountersSystems.Behavior
             }
         }
 
+        /// <summary>
+        /// Centralized check to see if encounter has reached waypoint - implements mechanic where distance to planet-relative waypoints ignores height.
+        /// </summary>
         private bool HasReachedCurrentWaypoint(Vector3D position)
         {
             double tolerance = _behavior.AutoPilot.Data.WaypointTolerance;
@@ -424,6 +435,46 @@ namespace ModularEncountersSystems.Behavior
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Obtains a waypoint vector for the encounter respecting its MinAltitude and IdealAltitude autopilot settings.
+        /// </summary>
+        private Vector3D GetAdjustedWaypointPosition(Node node)
+        {
+            if (!node.PlanetRelative)
+                return node.Position;
+
+            PlanetEntity planet = PlanetManager.GetPlanetWithName(node.PlanetName);
+            if (planet == null)
+                return node.Position;
+
+            return GetAdjustedPlanetRelativePosition(planet, node.Direction, node.Height);
+        }
+
+        /// <summary>
+        /// Obtains a waypoint vector for the encounter respecting its MinAltitude and IdealAltitude autopilot settings.
+        /// </summary>
+        private Vector3D GetAdjustedWaypointPosition(Route route, int index)
+        {
+            if (route.Coordinates == null || index < 0 || index >= route.Coordinates.Count)
+                return _behavior.RemoteControl.GetPosition();
+
+            if (!route.PlanetRelative)
+                return route.Coordinates[index];
+
+            PlanetEntity planet = PlanetManager.GetPlanetWithName(route.PlanetName);
+            if (planet == null || route.PlanetRelativeCoordinates == null || index >= route.PlanetRelativeCoordinates.Count)
+                return route.Coordinates[index];
+
+            var coordinate = route.PlanetRelativeCoordinates[index];
+            return GetAdjustedPlanetRelativePosition(planet, coordinate.Direction, coordinate.Height);
+        }
+
+        private Vector3D GetAdjustedPlanetRelativePosition(PlanetEntity planet, Vector3D direction, double height)
+        {
+            double adjustedHeight = Math.Max(MinAltitude, Math.Min(height, IdealAltitude));
+            return planet.SurfaceCoordsAtPosition(planet.Center() + direction) + direction * adjustedHeight;
         }
 
         /// <summary>
@@ -518,13 +569,13 @@ namespace ModularEncountersSystems.Behavior
             if (nextIndex < 0)
             {
                 _approachingNode = true;
-                ActivateWaypoint(_entryEndpoint.Position);
+                ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                 return;
             }
 
             _routeCoordinateIndex = nextIndex;
 
-            ActivateWaypoint(coordinates[nextIndex]);
+            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _routeCoordinateIndex));
         }
 
         /// <summary>
@@ -622,7 +673,7 @@ namespace ModularEncountersSystems.Behavior
             _entryEndpoint = nextNode;
 
             _routeCoordinateStep = _currentNode == _currentRoute.StartNode ? 1 : -1;
-            _routeCoordinateIndex = _routeCoordinateStep > 0 ? -1 : _currentRoute.Coordinates.Count;
+            _routeCoordinateIndex = _routeCoordinateStep > 0 ? -1 : (_currentRoute.Coordinates?.Count ?? 0);
 
             _stage = NavigationStage.FollowingPath;
 
@@ -645,7 +696,7 @@ namespace ModularEncountersSystems.Behavior
                 if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition)
                 {
                     _approachingNode = true;
-                    ActivateWaypoint(_entryEndpoint.Position);
+                    ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                     return;
                 }
                 else
@@ -661,13 +712,13 @@ namespace ModularEncountersSystems.Behavior
             if (_routeCoordinateIndex < 0 || _routeCoordinateIndex >= coordinates.Count)
             {
                 _approachingNode = true;
-                ActivateWaypoint(_entryEndpoint.Position);
+                ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                 return;
             }
 
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' to index '{_routeCoordinateIndex}' (Total: {coordinates.Count}) on path to destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
 
-            ActivateWaypoint(coordinates[_routeCoordinateIndex]);
+            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _routeCoordinateIndex));
         }
 
         /// <summary>

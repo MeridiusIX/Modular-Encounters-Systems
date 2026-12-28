@@ -40,6 +40,7 @@ namespace ModularEncountersSystems.Behavior
 
         private ShortestPath _currentPath;
         private Route _currentRoute;
+        private int _routeCoordinateStep;
 
         private int _routeCoordinateIndex;
 
@@ -223,17 +224,19 @@ namespace ModularEncountersSystems.Behavior
                 switch (_stage)
                 {
                     case NavigationStage.FollowingRoute:
-                        ActivateNextRouteCoordinate();
+                        if (_approachingNode)
+                            ActivateWaypoint(_entryEndpoint.Position);
+                        else
+                            ActivateNextRouteCoordinate();
                         break;
 
                     case NavigationStage.FollowingPath:
-                        if (_currentRoute != null)
+                        if (_approachingNode)
+                            ActivateWaypoint(_entryEndpoint.Position);
+                        else if (_currentRoute != null)
                             ActivateNextPathCoordinate();
                         else
-                        {
                             AdvanceAlongPath();
-                        }
-
                         break;
                 }
             }
@@ -319,7 +322,7 @@ namespace ModularEncountersSystems.Behavior
                 _entryCoordinateIndex = entry.CoordinateIndex;
                 _stage = NavigationStage.ApproachingNetwork;
 
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network: Route '{entry.Route.RouteId}' at index '{_entryCoordinateIndex} / {entry.Route.Coordinates.Count}'.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found entry point to network: Route '{entry.Route.RouteId}' at index '{_entryCoordinateIndex}' (Total: {entry.Route.Coordinates.Count}).", BehaviorDebugEnum.AutoPilot);
 
                 ActivateWaypoint(entry.Position);
                 return;
@@ -447,6 +450,7 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
+            _approachingNode = false;
             _routeCoordinateIndex = _entryCoordinateIndex;
             _stage = NavigationStage.FollowingRoute;
 
@@ -497,7 +501,7 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private void ActivateNextRouteCoordinate()
         {
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached coordinate at index '{_routeCoordinateIndex} / {_entryRoute?.Coordinates?.Count}' in route '{_entryRoute?.RouteId}', proceeding to next.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached coordinate at index '{_routeCoordinateIndex}' (Total: {_entryRoute?.Coordinates?.Count}) in route '{_entryRoute?.RouteId}', proceeding to next.", BehaviorDebugEnum.AutoPilot);
             List<Vector3D> coordinates = _entryRoute.Coordinates;
 
             _behavior.BehaviorTriggerG = true;
@@ -546,6 +550,7 @@ namespace ModularEncountersSystems.Behavior
                 _stage = NavigationStage.AtDestination;
                 _behavior.BehaviorTriggerE = true;
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, initiating retreat.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
 
@@ -593,6 +598,7 @@ namespace ModularEncountersSystems.Behavior
                     _stage = NavigationStage.AtDestination;
                     _behavior.BehaviorTriggerE = true;
                     _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, initiating retreat.", BehaviorDebugEnum.AutoPilot);
                     return;
                 }
 
@@ -602,6 +608,7 @@ namespace ModularEncountersSystems.Behavior
             }
 
             _currentRoute = nextRoute;
+            _approachingNode = false;
 
             Node nextNode = _currentRoute.GetNextNode(_currentNode);
 
@@ -613,8 +620,9 @@ namespace ModularEncountersSystems.Behavior
             }
 
             _entryEndpoint = nextNode;
-            _routeCoordinateIndex = -1;
-            _approachingNode = false;
+
+            _routeCoordinateStep = _currentNode == _currentRoute.StartNode ? 1 : -1;
+            _routeCoordinateIndex = _routeCoordinateStep > 0 ? -1 : _currentRoute.Coordinates.Count;
 
             _stage = NavigationStage.FollowingPath;
 
@@ -648,16 +656,17 @@ namespace ModularEncountersSystems.Behavior
                 }
             }
 
-            _routeCoordinateIndex++;
+            _routeCoordinateIndex += _routeCoordinateStep;
 
-            if (_routeCoordinateIndex >= coordinates.Count)
+            if (_routeCoordinateIndex < 0 || _routeCoordinateIndex >= coordinates.Count)
             {
                 _approachingNode = true;
                 ActivateWaypoint(_entryEndpoint.Position);
                 return;
             }
 
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' to index '{_routeCoordinateIndex} / {_currentRoute.Coordinates.Count}' on path to destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' to index '{_routeCoordinateIndex}' (Total: {coordinates.Count}) on path to destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+
             ActivateWaypoint(coordinates[_routeCoordinateIndex]);
         }
 
@@ -682,6 +691,7 @@ namespace ModularEncountersSystems.Behavior
                 _stage = NavigationStage.AtDestination;
                 _behavior.BehaviorTriggerE = true;
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, initiating retreat.", BehaviorDebugEnum.AutoPilot);
                 return;
             }
 

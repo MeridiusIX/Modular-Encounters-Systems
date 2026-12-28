@@ -30,6 +30,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             GraphRevision = graphRevision;
             CacheKey = cacheKey;
 
+            if (cacheNode == endpoint && routes.Count == 0)
+                return;
+
             foreach (var node in nodes)
             {
                 if (node == null || !_nodes.Add(node))

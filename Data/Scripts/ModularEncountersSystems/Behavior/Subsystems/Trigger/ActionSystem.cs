@@ -2011,9 +2011,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastAction = "ChangeNodeActive";
                 if (actions.ChangeNodeActive)
                 {
+                    var npc = _behavior.CurrentGrid?.Npc;
                     foreach (var id in actions.AffectNodes)
                     {
-                        Node node = NodeManager.GetNode(id);
+                        Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(id, npc));
                         if (node == null)
                             continue;
 
@@ -2028,9 +2029,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastAction = "ChangeNodeTags";
                 if (actions.ChangeNodeTags)
                 {
+                    var npc = _behavior.CurrentGrid?.Npc;
                     foreach (var id in actions.AffectNodes)
                     {
-                        Node node = NodeManager.GetNode(id);
+                        Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(id, npc));
                         if (node == null)
                             continue;
 
@@ -2061,9 +2063,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastAction = "ChangeRouteActive";
                 if (actions.ChangeRouteActive)
                 {
+                    var npc = _behavior.CurrentGrid?.Npc;
                     foreach (var id in actions.AffectRoutes)
                     {
-                        Route Route = RouteManager.GetRoute(id);
+                        Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(id, npc));
                         if (Route == null)
                             continue;
 
@@ -2078,9 +2081,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 lastAction = "ChangeRouteTags";
                 if (actions.ChangeRouteTags)
                 {
+                    var npc = _behavior.CurrentGrid?.Npc;
                     foreach (var id in actions.AffectRoutes)
                     {
-                        Route Route = RouteManager.GetRoute(id);
+                        Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(id, npc));
                         if (Route == null)
                             continue;
 

@@ -781,7 +781,7 @@ namespace ModularEncountersSystems.Events.Action
                 {
                     foreach (var id in actions.AffectNodes)
                     {
-                        Node node = NodeManager.GetNode(id);
+                        Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(id));
                         if (node == null)
                             continue;
 
@@ -798,7 +798,7 @@ namespace ModularEncountersSystems.Events.Action
                 {
                     foreach (var id in actions.AffectNodes)
                     {
-                        Node node = NodeManager.GetNode(id);
+                        Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(id));
                         if (node == null)
                             continue;
 
@@ -831,7 +831,7 @@ namespace ModularEncountersSystems.Events.Action
                 {
                     foreach (var id in actions.AffectRoutes)
                     {
-                        Behavior.Subsystems.AutoPilot.Route Route = RouteManager.GetRoute(id);
+                        Behavior.Subsystems.AutoPilot.Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(id));
                         if (Route == null)
                             continue;
 
@@ -848,7 +848,7 @@ namespace ModularEncountersSystems.Events.Action
                 {
                     foreach (var id in actions.AffectRoutes)
                     {
-                        Behavior.Subsystems.AutoPilot.Route Route = RouteManager.GetRoute(id);
+                        Behavior.Subsystems.AutoPilot.Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(id));
                         if (Route == null)
                             continue;
 

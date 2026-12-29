@@ -2157,7 +2157,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     usedConditions++;
 
-                    Node node = NodeManager.GetNode(ConditionReference.NodeToCheck);
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(ConditionReference.NodeToCheck, npc));
                     if (node != null)
                     {
                         if (node.Active == ConditionReference.NodeActive)
@@ -2171,7 +2172,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     usedConditions++;
 
-                    Node node = NodeManager.GetNode(ConditionReference.NodeToCheck);
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(ConditionReference.NodeToCheck, npc));
                     if (node != null)
                     {
                         if (ConditionReference.NodeRequiredTags.Count > 0 && ConditionReference.NodeRequiredTags.Any(tag => node.HasTag(tag)))
@@ -2188,7 +2190,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     usedConditions++;
 
-                    Route Route = RouteManager.GetRoute(ConditionReference.RouteToCheck);
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(ConditionReference.RouteToCheck, npc));
                     if (Route != null)
                     {
                         if (Route.Active == ConditionReference.RouteActive)
@@ -2202,7 +2205,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     usedConditions++;
 
-                    Route Route = RouteManager.GetRoute(ConditionReference.RouteToCheck);
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(ConditionReference.RouteToCheck, npc));
                     if (Route != null)
                     {
                         if (ConditionReference.RouteRequiredTags.Count > 0 && ConditionReference.RouteRequiredTags.Any(tag => Route.HasTag(tag)))

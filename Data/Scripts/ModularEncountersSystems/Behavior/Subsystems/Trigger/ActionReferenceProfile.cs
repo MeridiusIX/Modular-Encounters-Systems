@@ -566,7 +566,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public List<string> InstanceEventGroupReplaceValues;
 
         // Route Navigation
-        public bool ChangeRouteNavigation;
         public string SetDestinationNodeId;
         public string SetNextDestinationNodeId;
         public string SetSpawnNodeId;
@@ -1154,7 +1153,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 			InstanceEventGroupReplaceValues = new List<string>();
 
             // Route Navigation
-            ChangeRouteNavigation = false;
             SetDestinationNodeId = "";
             SetNextDestinationNodeId = "";
             SetSpawnNodeId = "";
@@ -1620,7 +1618,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"InstanceEventGroupReplaceKeys", (s, o) => TagParse.TagStringListCheck(s, ref InstanceEventGroupReplaceKeys) },
                 {"InstanceEventGroupReplaceValues", (s, o) => TagParse.TagStringListCheck(s, ref InstanceEventGroupReplaceValues) },
 
-                {"ChangeRouteNavigation", (s, o) => TagParse.TagBoolCheck(s, ref ChangeRouteNavigation) },
                 {"SetDestinationNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetDestinationNodeId) },
                 {"SetNextDestinationNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetNextDestinationNodeId) },
                 {"SetSpawnNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetSpawnNodeId) },

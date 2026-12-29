@@ -1924,79 +1924,89 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                     _autopilot.State.DisableAutopilot = false;
 
 
-                lastAction = "ChangeRouteNavigation";
-                if (actions.ChangeRouteNavigation)
+                lastAction = "SetDestinationNodeId";
+                if (actions.SetDestinationNodeId != "")
                 {
                     var state = _behavior.AutoPilot.State;
                     var npc = _behavior.CurrentGrid?.Npc;
+                    if (NodeManager.GetNode(actions.SetDestinationNodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    else
+                        state.DestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, npc);
+                }
 
-                    if (actions.SetDestinationNodeId != "")
+                lastAction = "SetNextDestinationNodeId";
+                if (actions.SetNextDestinationNodeId != "")
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (NodeManager.GetNode(actions.SetNextDestinationNodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetNextDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    else
+                        state.NextDestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetNextDestinationNodeId, npc);
+                }
+
+                lastAction = "SetSpawnNodeId";
+                if (actions.SetSpawnNodeId != "")
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (NodeManager.GetNode(actions.SetSpawnNodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetSpawnNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    else if (npc != null)
+                        npc.SpawnNodeId = TextVariableHelper.ProcessTextVariables(actions.SetSpawnNodeId, npc);
+                }
+
+                lastAction = "SetCanNavigateFlyingRoutes";
+                if (actions.SetCanNavigateFlyingRoutes)
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (actions.UnsetCanNavigateFlyingRoutesOverride)
                     {
-                        if (NodeManager.GetNode(actions.SetDestinationNodeId) == null)
-                            BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
-                        else
-                            state.DestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, _behavior?.CurrentGrid?.Npc);
+                        state.CanNavigateFlyingRoutesOverride.Active = false;
+                        state.CanNavigateFlyingRoutesOverride.Value = _behavior.AutoPilot.Data.CanNavigateFlyingRoutes;
                     }
-
-                    if (actions.SetNextDestinationNodeId != "")
+                    else
                     {
-                        if (NodeManager.GetNode(actions.SetNextDestinationNodeId) == null)
-                            BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetNextDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
-                        else
-                            state.NextDestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetNextDestinationNodeId, _behavior?.CurrentGrid?.Npc);
-                    }
-
-                    if (actions.SetSpawnNodeId != "")
-                    {
-                        if (NodeManager.GetNode(actions.SetSpawnNodeId) == null)
-                            BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetSpawnNodeId}' does not exist.", BehaviorDebugEnum.Error);
-                        else if (npc != null)
-                            npc.SpawnNodeId = TextVariableHelper.ProcessTextVariables(actions.SetSpawnNodeId, _behavior?.CurrentGrid?.Npc);
-                    }
-
-                    if (actions.SetCanNavigateFlyingRoutes)
-                    {
-                        if (actions.UnsetCanNavigateFlyingRoutesOverride)
-                        {
-                            state.CanNavigateFlyingRoutesOverride.Active = false;
-                            state.CanNavigateFlyingRoutesOverride.Value = _behavior.AutoPilot.Data.CanNavigateFlyingRoutes;
-                        }
-                        else
-                        {
-                            state.CanNavigateFlyingRoutesOverride.Active = true;
-                            state.CanNavigateFlyingRoutesOverride.Value = actions.SetCanNavigateFlyingRoutesOverrideTo;
-                        }
-                    }
-
-                    if (actions.SetRequiredRouteNavigationTags)
-                    {
-                        if (actions.UnsetRequiredRouteNavigationTagsOverride)
-                        {
-                            state.RequiredRouteNavigationTagsOverride.Active = false;
-                            state.RequiredRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.RequiredTags;
-                        }
-                        else
-                        {
-                            state.RequiredRouteNavigationTagsOverride.Active = true;
-                            state.RequiredRouteNavigationTagsOverride.Value = actions.SetRequiredRouteNavigationTagsOverrideTo;
-                        }
-                    }
-
-                    if (actions.SetExcludedRouteNavigationTags)
-                    {
-                        if (actions.UnsetExcludedRouteNavigationTagsOverride)
-                        {
-                            state.ExcludedRouteNavigationTagsOverride.Active = false;
-                            state.ExcludedRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.ExcludedTags;
-                        }
-                        else
-                        {
-                            state.ExcludedRouteNavigationTagsOverride.Active = true;
-                            state.ExcludedRouteNavigationTagsOverride.Value = actions.SetExcludedRouteNavigationTagsOverrideTo;
-                        }
+                        state.CanNavigateFlyingRoutesOverride.Active = true;
+                        state.CanNavigateFlyingRoutesOverride.Value = actions.SetCanNavigateFlyingRoutesOverrideTo;
                     }
                 }
 
+                lastAction = "SetRequiredRouteNavigationTags";
+                if (actions.SetRequiredRouteNavigationTags)
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (actions.UnsetRequiredRouteNavigationTagsOverride)
+                    {
+                        state.RequiredRouteNavigationTagsOverride.Active = false;
+                        state.RequiredRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.RequiredTags;
+                    }
+                    else
+                    {
+                        state.RequiredRouteNavigationTagsOverride.Active = true;
+                        state.RequiredRouteNavigationTagsOverride.Value = actions.SetRequiredRouteNavigationTagsOverrideTo;
+                    }
+                }
+
+                lastAction = "SetExcludedRouteNavigationTags";
+                if (actions.SetExcludedRouteNavigationTags)
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (actions.UnsetExcludedRouteNavigationTagsOverride)
+                    {
+                        state.ExcludedRouteNavigationTagsOverride.Active = false;
+                        state.ExcludedRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.ExcludedTags;
+                    }
+                    else
+                    {
+                        state.ExcludedRouteNavigationTagsOverride.Active = true;
+                        state.ExcludedRouteNavigationTagsOverride.Value = actions.SetExcludedRouteNavigationTagsOverrideTo;
+                    }
+                }
 
                 lastAction = "ChangeNodeActive";
                 if (actions.ChangeNodeActive)

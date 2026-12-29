@@ -150,10 +150,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return Vector3D.Distance(position, Position) <= tolerance;
         }
 
-        public double GetNavigationDistance(Vector3D target)
+        public double GetNavigationDistance(Vector3D target, bool isSurfacePos = false)
         {
             if (!PlanetRelative)
                 return Vector3D.Distance(Position, target);
+
+            if (PlanetRelative && isSurfacePos)
+                return Vector3D.Distance(SurfacePosition, target);
 
             PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
             if (planet == null)

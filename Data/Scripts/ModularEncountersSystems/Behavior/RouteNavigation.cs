@@ -49,6 +49,9 @@ namespace ModularEncountersSystems.Behavior
 
         private DateTime _noDestinationTimeout;
 
+        private DateTime _destinationReachedTime;
+        private const double RetreatDelaySeconds = 10;
+
         public BehaviorSubclass SubClass
         {
             get { return _subClass; }
@@ -201,6 +204,27 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
+            // Wait at the final destination before retreating, in case a new destination is set in the meantime.
+            if (_behavior.Mode == BehaviorMode.Idle && _stage == NavigationStage.AtDestination && !_behavior.BehaviorActionA)
+            {
+                if (TrySetNextDestination())
+                    return;
+
+                TimeSpan elapsed = MyAPIGateway.Session.GameDateTime - _destinationReachedTime;
+                if (elapsed.TotalSeconds < RetreatDelaySeconds)
+                    return;
+
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: No new destination set within {RetreatDelaySeconds} seconds. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                _behavior.AutoPilot.ActivateAutoPilot(
+                    _behavior.RemoteControl.GetPosition(),
+                    NewAutoPilotMode.RotateToWaypoint |
+                    NewAutoPilotMode.LevelWithGravity |
+                    NewAutoPilotMode.ThrustForward
+                );
+                return;
+            }
+
             if ((_behavior.Mode == BehaviorMode.ApproachTarget || _behavior.Mode == BehaviorMode.EngageTarget) && !_behavior.AutoPilot.Targeting.HasTarget())
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Lost target. Returning to the network.", BehaviorDebugEnum.AutoPilot);
@@ -282,6 +306,7 @@ namespace ModularEncountersSystems.Behavior
                 switch (_stage)
                 {
                     case NavigationStage.NoDestination:
+                    case NavigationStage.AtDestination:
                         _behavior.ChangeCoreBehaviorMode(BehaviorMode.Idle);
                         break;
 
@@ -683,18 +708,8 @@ namespace ModularEncountersSystems.Behavior
 
             _currentNode = startNode;
 
-            if (_currentNode == _destinationNode)
-            {
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
-                if (TrySetNextDestination())
-                    return;
-
-                _stage = NavigationStage.AtDestination;
-                _behavior.BehaviorTriggerE = true;
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, initiating retreat.", BehaviorDebugEnum.AutoPilot);
+            if (ReachDestinationCheck())
                 return;
-            }
 
             _currentPath = PathManager.GetPath(_currentNode, request);
 
@@ -731,18 +746,8 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextRoute == null)
             {
-                if (_currentNode == _destinationNode)
-                {
-                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
-                    if (TrySetNextDestination())
-                        return;
-
-                    _stage = NavigationStage.AtDestination;
-                    _behavior.BehaviorTriggerE = true;
-                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, initiating retreat.", BehaviorDebugEnum.AutoPilot);
+                if (ReachDestinationCheck())
                     return;
-                }
 
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The path did not provide a next route. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error, true);
                 InitializeNavigation();
@@ -824,20 +829,34 @@ namespace ModularEncountersSystems.Behavior
 
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached node '{_currentNode.NodeId}' on path to '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
 
+            if (ReachDestinationCheck())
+                return;
+
+            AdvanceAlongPath();
+        }
+
+        /// <summary>
+        /// Handling for if the encounter has reached its destination.
+        /// </summary>
+        private bool ReachDestinationCheck()
+        {
             if (_currentNode == _destinationNode)
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached destination '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+                _behavior.BehaviorTriggerE = true;
+
                 if (TrySetNextDestination())
-                    return;
+                    return true;
 
                 _stage = NavigationStage.AtDestination;
-                _behavior.BehaviorTriggerE = true;
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, initiating retreat.", BehaviorDebugEnum.AutoPilot);
-                return;
+                _destinationReachedTime = MyAPIGateway.Session.GameDateTime;
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Idle);
+                _behavior.AutoPilot.ActivateAutoPilot(_behavior.RemoteControl.GetPosition(), NewAutoPilotMode.LevelWithGravity);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Next Destination is null, retreating in {RetreatDelaySeconds} seconds.", BehaviorDebugEnum.AutoPilot);
+                return true;
             }
 
-            AdvanceAlongPath();
+            return false;
         }
 
         /// <summary>
@@ -895,7 +914,6 @@ namespace ModularEncountersSystems.Behavior
             _behavior.AutoPilot.State.DestinationNodeIdOverride = "";
             _behavior.AutoPilot.State.NextDestinationNodeIdOverride = "";
 
-            _behavior.BehaviorTriggerE = true;
             InitializeNavigation(reachedNode);
             return true;
         }

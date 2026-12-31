@@ -32,25 +32,33 @@ namespace ModularEncountersSystems.Entities {
         
         }
 		
-        public static PlanetEntity GetNearestPlanet(Vector3D coords) {
-
+        public static PlanetEntity GetNearestPlanet(Vector3D coords)
+        {
             PlanetEntity planet = null;
+            bool foundInGravity = false;
             double distance = -1;
 
-            foreach (var planetEnt in Planets) {
-
+            foreach (var planetEnt in Planets)
+            {
                 if (planetEnt?.Planet == null)
                     continue;
 
-                if (planetEnt.IsPositionInGravity(coords)) {
-					var thisDist = Math.Abs(Vector3D.Distance(planetEnt.Center(), coords)-planetEnt.Planet.AverageRadius);
+                var inGravity = planetEnt.IsPositionInGravity(coords);
 
-					if (distance == -1 || thisDist < distance) {
-						planet = planetEnt;
-						distance = thisDist;
-					}
-                }             
+                if (foundInGravity && !inGravity)
+                    continue;
+
+                //Distance to the surface, so a large planet isn't treated as further away than a small moon next to it
+                var thisDist = Math.Abs(Vector3D.Distance(planetEnt.Center(), coords) - planetEnt.Planet.AverageRadius);
+
+                if (planet == null || (inGravity && !foundInGravity) || thisDist < distance)
+                {
+                    planet = planetEnt;
+                    distance = thisDist;
+                    foundInGravity = inGravity;
+                }
             }
+
             return planet;
         }
 

@@ -53,14 +53,16 @@ All Trigger Profiles require the `Type` tag. This is what determines what sort o
 |`DespawnMES`|A trigger that is activated when the NPC is despawned by the Modular Encounters Spawner for one of the types specified in `DespawnTypeFromSpawner`.|
 |`HasTarget`|A trigger that will activate while NPC has a valid target.|
 |`HealthPercentage`|A trigger that will activate if the NPC health is above a certain percentage.|
-|`InsideZone`|A trigger that will activate while NPC is inside a specified zone.|
+|`InsideActiveZone`|A trigger that will activate while NPC is inside a specified zone and that zone is active.|
+|`InsideZone`|A trigger that will activate while NPC is inside a specified zone, even if that zone is not active. Use `InsideActiveZone` to only consider active zones.|
 |`JumpCompleted`|A trigger that will activate when a Jump Drive completes its jump.|
 |`JumpRequested`|A trigger that will activate when a nearby Jump Drive is activated.|
 |`LostTarget`|A trigger that activates when the NPC has lost a target and doesn't acquire a new one.|
 |`Manual`|A trigger that activates when specifically called from another Action Profile.|
 |`NoTarget`|A trigger that will activate while NPC has no valid target.|
 |`NoWeapon`|A block watcher that executes actions if all weapons on the NPC grid becomes non-fireable|
-|`OutsideZone`|A trigger that will activate while NPC is outside a specified zone.|
+|`OutsideActiveZone`|A trigger that will activate while NPC is outside a specified zone, or if that zone is not active.|
+|`OutsideZone`|A trigger that will activate while NPC is outside a specified zone. Whether the zone is active is not considered. Use `OutsideActiveZone` to only consider active zones.|
 |`PlayerFar`|A proximity watcher that executes actions if players are outside a certain range.|
 |`PlayerKnownLocation`|A trigger that will activate if the NPC is inside a Known Player Location belonging to its own faction.|
 |`PlayerNear`|A proximity watcher that executes actions if players come within a certain range.|
@@ -385,8 +387,8 @@ Below are the tags you are able to use in your Trigger Profiles. Please note tha
 |:----|:----|
 |Tag Format:|`[ZoneName:Value]`|
 |Description:|This tag specifies the name of a zone the NPC must be inside/outside for the trigger to activate|
-|Allowed Value(s):|Any Zone Name|
-|Compatible Types:|`InsideZone`<br />`OutsideZone`|
+|Allowed Value(s):|Any Zone `PublicName`|
+|Compatible Types:|`InsideZone`<br />`InsideActiveZone`<br />`OutsideZone`<br />`OutsideActiveZone`|
 |Multiple Tags Allowed:|No|
 
 <!-- EnableNamedTriggerOnSuccess -->

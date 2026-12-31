@@ -203,6 +203,10 @@ namespace ModularEncountersSystems.Helpers {
 					zone.InitTags(component.DescriptionText);
 					zone.ProfileSubtypeId = component.Id.SubtypeName;
 					ZoneProfiles.Add(component.Id.SubtypeName, zone);
+
+					if (!zone.Persistent)
+						SpawnLogger.Write("Warning: Zone Profile [" + component.Id.SubtypeName + "] does not have [Persistent:true]. The zone will not be created.", SpawnerDebugEnum.Zone, true);
+
 					AllMesProfileIds.Add(component.Id);
 					continue;
 

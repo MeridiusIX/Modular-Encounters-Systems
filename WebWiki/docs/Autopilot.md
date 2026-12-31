@@ -49,6 +49,7 @@ Below are the tags you are able to use in your Autopilot Profiles. They are divi
 **[Offset](#offset)**  
 **[Planet](#planet)**  
 **[Rotation](#rotation)**  
+**[Route Navigation](#route-navigation)**  
 **[Special](#special)**  
 **[Speed](#speed)**  
 **[Strafe](#strafe)**  
@@ -489,6 +490,42 @@ This section contains tags that control rotation of the NPC grid.
 |Description:|This tag makes NPCs turn more smoothly by changing their turn speed in small steps. Unlike `MaxRotationMagnitude`, which caps turn speed, this tag limits how fast the turn speed changes. Try `0.3`. Only used when `UseAircraftFlightModel` is `true`. Default value is `0` (off).|
 |Allowed Values:|Any Number Greater or Equal to `0`|
 |Multiple Tag Allowed:|No|
+
+
+# Route Navigation
+
+<!--CanNavigateFlyingRoutes-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CanNavigateFlyingRoutes|
+|:----|:----|
+|Tag Format:|`[CanNavigateFlyingRoutes:Value]`|
+|Description:|Whether an encounter can navigate routes that are set to `RequiresFlying:true`.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--HasNodePriority-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|HasNodePriority|
+|:----|:----|
+|Tag Format:|`[HasNodePriority:Value]`|
+|Description:|Whether an encounter should have priority over other encounters when reserving a spot to traverse a node.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--RequiredTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RequiredTags|
+|:----|:----|
+|Tag Format:|`[RequiredTags:Value]`|
+|Description:|The tag(s) all nodes and routes must have in order for this encounter to be able to path through / to them.|
+|Allowed Values:|Any text|
+|Multiple Tag Allowed:|Yes|
+
+<!--ExcludedTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ExcludedTags|
+|:----|:----|
+|Tag Format:|`[ExcludedTags:Value]`|
+|Description:|The tag(s) none of the nodes or routes must have in order for this encounter to be able to pass through / to them.|
+|Allowed Values:|Any text|
+|Multiple Tag Allowed:|Yes|
+
 
 # Special
 

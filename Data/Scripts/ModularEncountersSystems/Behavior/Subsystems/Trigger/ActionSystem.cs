@@ -1923,6 +1923,186 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 if (actions.EnableAutopilot && _autopilot.State != null)
                     _autopilot.State.DisableAutopilot = false;
 
+
+                lastAction = "SetDestinationNodeId";
+                if (actions.SetDestinationNodeId != "")
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    var nodeId = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, npc);
+                    if (NodeManager.GetNode(nodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{nodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    else
+                        state.DestinationNodeIdOverride = nodeId;
+                }
+
+                lastAction = "SetNextDestinationNodeId";
+                if (actions.SetNextDestinationNodeId != "")
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    var nodeId = TextVariableHelper.ProcessTextVariables(actions.SetNextDestinationNodeId, npc);
+                    if (NodeManager.GetNode(nodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Next Destination Node: Node '{nodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    else
+                        state.NextDestinationNodeIdOverride = nodeId;
+                }
+
+                lastAction = "SetCanNavigateFlyingRoutes";
+                if (actions.SetCanNavigateFlyingRoutes)
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (actions.UnsetCanNavigateFlyingRoutesOverride)
+                    {
+                        state.CanNavigateFlyingRoutesOverride.Active = false;
+                        state.CanNavigateFlyingRoutesOverride.Value = _behavior.AutoPilot.Data.CanNavigateFlyingRoutes;
+                    }
+                    else
+                    {
+                        state.CanNavigateFlyingRoutesOverride.Active = true;
+                        state.CanNavigateFlyingRoutesOverride.Value = actions.SetCanNavigateFlyingRoutesOverrideTo;
+                    }
+                }
+
+                lastAction = "SetRequiredRouteNavigationTags";
+                if (actions.SetRequiredRouteNavigationTags)
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (actions.UnsetRequiredRouteNavigationTagsOverride)
+                    {
+                        state.RequiredRouteNavigationTagsOverride.Active = false;
+                        state.RequiredRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.RequiredTags;
+                    }
+                    else
+                    {
+                        state.RequiredRouteNavigationTagsOverride.Active = true;
+                        state.RequiredRouteNavigationTagsOverride.Value = actions.SetRequiredRouteNavigationTagsOverrideTo;
+                    }
+                }
+
+                lastAction = "SetExcludedRouteNavigationTags";
+                if (actions.SetExcludedRouteNavigationTags)
+                {
+                    var state = _behavior.AutoPilot.State;
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    if (actions.UnsetExcludedRouteNavigationTagsOverride)
+                    {
+                        state.ExcludedRouteNavigationTagsOverride.Active = false;
+                        state.ExcludedRouteNavigationTagsOverride.Value = _behavior.AutoPilot.Data.ExcludedTags;
+                    }
+                    else
+                    {
+                        state.ExcludedRouteNavigationTagsOverride.Active = true;
+                        state.ExcludedRouteNavigationTagsOverride.Value = actions.SetExcludedRouteNavigationTagsOverrideTo;
+                    }
+                }
+
+                lastAction = "ChangeNodeActive";
+                if (actions.ChangeNodeActive)
+                {
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    foreach (var id in actions.AffectNodes)
+                    {
+                        Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(id, npc));
+                        if (node == null)
+                            continue;
+
+                        node.Active = actions.NodeActive;
+                    }
+
+                    foreach (var node in NodeManager.GetNodesByTags(actions.AffectNodesByTags))
+                        node.Active = actions.NodeActive;
+                }
+
+
+                lastAction = "ChangeNodeTags";
+                if (actions.ChangeNodeTags)
+                {
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    foreach (var id in actions.AffectNodes)
+                    {
+                        Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(id, npc));
+                        if (node == null)
+                            continue;
+
+                        if (actions.ClearNodeTags)
+                            node.ClearTags();
+
+                        foreach (var tag in actions.AddNodeTags)
+                            node.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveNodeTags)
+                            node.RemoveTag(tag);
+                    }
+
+                    foreach (var node in NodeManager.GetNodesByTags(actions.AffectNodesByTags))
+                    {
+                        if (actions.ClearNodeTags)
+                            node.ClearTags();
+
+                        foreach (var tag in actions.AddNodeTags)
+                            node.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveNodeTags)
+                            node.RemoveTag(tag);
+                    }
+                }
+
+
+                lastAction = "ChangeRouteActive";
+                if (actions.ChangeRouteActive)
+                {
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    foreach (var id in actions.AffectRoutes)
+                    {
+                        Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(id, npc));
+                        if (Route == null)
+                            continue;
+
+                        Route.Active = actions.RouteActive;
+                    }
+
+                    foreach (var Route in RouteManager.GetRoutesByTags(actions.AffectRoutesByTags))
+                        Route.Active = actions.RouteActive;
+                }
+
+
+                lastAction = "ChangeRouteTags";
+                if (actions.ChangeRouteTags)
+                {
+                    var npc = _behavior.CurrentGrid?.Npc;
+                    foreach (var id in actions.AffectRoutes)
+                    {
+                        Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(id, npc));
+                        if (Route == null)
+                            continue;
+
+                        if (actions.ClearRouteTags)
+                            Route.ClearTags();
+
+                        foreach (var tag in actions.AddRouteTags)
+                            Route.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveRouteTags)
+                            Route.RemoveTag(tag);
+                    }
+
+                    foreach (var Route in RouteManager.GetRoutesByTags(actions.AffectRoutesByTags))
+                    {
+                        if (actions.ClearRouteTags)
+                            Route.ClearTags();
+
+                        foreach (var tag in actions.AddRouteTags)
+                            Route.AddTag(tag);
+
+                        foreach (var tag in actions.RemoveRouteTags)
+                            Route.RemoveTag(tag);
+                    }
+                }
+
+
                 //ChangeZoneAtPosition (While Inside Zone)
                 lastAction = "ChangeZoneAtPosition";
                 if (actions.ChangeZoneAtPosition || actions.ChangeZoneOnlyByName)

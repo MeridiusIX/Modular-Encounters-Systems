@@ -44,6 +44,7 @@ Below are the tags you are able to use in your Action Profiles. They are divided
 **[Inventory](#inventory)**  
 **[PlayerTags](#playertags)**  
 **[Reputation](#reputation)**  
+**[Route Navigation](#route-navigation)**  
 **[Spawning](#spawning)**  
 **[Targeting](#targeting)**  
 **[Trigger](#trigger)**  
@@ -1349,6 +1350,226 @@ This section contains actions that affect the reputation of players interacting 
 |Multiple Tags Allowed:|No|
 
 ***
+
+
+# Route Navigation
+
+<!--SetDestinationNodeId-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetDestinationNodeId|
+|:----|:----|
+|Tag Format:|`[SetDestinationNodeId:Value]`|
+|Description:|This tag allows you to override the ID of the destination node the encounter should travel to.|
+|Allowed Values:|Any Node ID|
+|Multiple Tag Allowed:|No|
+
+<!--SetNextDestinationNodeId-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetNextDestinationNodeId|
+|:----|:----|
+|Tag Format:|`[SetNextDestinationNodeId:Value]`|
+|Description:|This tag allows you to override the ID of the next destination node (after reaching the normal destination node) the encounter should travel to.|
+|Allowed Values:|Any Node ID|
+|Multiple Tag Allowed:|No|
+
+<!--SetCanNavigateFlyingRoutes-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetCanNavigateFlyingRoutes|
+|:----|:----|
+|Tag Format:|`[SetCanNavigateFlyingRoutes:Value]`|
+|Description:|This tag tells MES to read what you have set in `[SetCanNavigateFlyingRoutesOverrideTo:Value]`.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--UnsetCanNavigateFlyingRoutesOverride-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|UnsetCanNavigateFlyingRoutesOverride|
+|:----|:----|
+|Tag Format:|`[UnsetCanNavigateFlyingRoutesOverride:Value]`|
+|Description:|This allows you to remove your override of `CanNavigateFlyingRoutes` and go back to the value set in the Autopilot Profile.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--SetCanNavigateFlyingRoutesOverrideTo-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetCanNavigateFlyingRoutesOverrideTo|
+|:----|:----|
+|Tag Format:|`[SetCanNavigateFlyingRoutesOverrideTo:Value]`|
+|Description:|This tag allows you to override whether the encounter can traverse routes marked as `RequiresFlying`.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--SetRequiredRouteNavigationTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetRequiredRouteNavigationTags|
+|:----|:----|
+|Tag Format:|`[SetRequiredRouteNavigationTags:Value]`|
+|Description:|This tag specifies whether new required route navigation tags should be defined for the encounter.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--UnsetRequiredRouteNavigationTagsOverride-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|UnsetRequiredRouteNavigationTagsOverride|
+|:----|:----|
+|Tag Format:|`[UnsetRequiredRouteNavigationTagsOverride:Value]`|
+|Description:|This tag allows you to undo the override of the required route navigation tags.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--SetRequiredRouteNavigationTagsOverrideTo-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetRequiredRouteNavigationTagsOverrideTo|
+|:----|:----|
+|Tag Format:|`[SetRequiredRouteNavigationTagsOverrideTo:Value]`|
+|Description:|This tag allows you to override the required route navigation tags defined for the encounter.|
+|Allowed Values:|Any Node or Route Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--SetExcludedRouteNavigationTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetExcludedRouteNavigationTags|
+|:----|:----|
+|Tag Format:|`[SetExcludedRouteNavigationTags:Value]`|
+|Description:|This tag specifies whether new excluded route navigation tags should be defined for the encounter.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--UnsetExcludedRouteNavigationTagsOverride-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|UnsetExcludedRouteNavigationTagsOverride|
+|:----|:----|
+|Tag Format:|`[UnsetExcludedRouteNavigationTagsOverride:Value]`|
+|Description:|This tag allows you to undo the override of the excluded route navigation tags.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--SetExcludedRouteNavigationTagsOverrideTo-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SetExcludedRouteNavigationTagsOverrideTo|
+|:----|:----|
+|Tag Format:|`[SetExcludedRouteNavigationTagsOverrideTo:Value]`|
+|Description:|This tag allows you to override the excluded route navigation tags defined for the encounter.|
+|Allowed Values:|Any Node or Route Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectNodes-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectNodes|
+|:----|:----|
+|Tag Format:|`[AffectNodes:Value]`|
+|Description:|This tag specifies which nodes should be affected by the changes.|
+|Allowed Values:|Any Node ID|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectNodesByTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectNodesByTags|
+|:----|:----|
+|Tag Format:|`[AffectNodesByTags:Value]`|
+|Description:|This tag specifies the tag(s) of which the nodes that should be affected must possess at least one.|
+|Allowed Values:|Any Node Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--ChangeNodeActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeNodeActive|
+|:----|:----|
+|Tag Format:|`[ChangeNodeActive:Value]`|
+|Description:|This tag specifies whether the active state of the node(s) should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--NodeActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NodeActive|
+|:----|:----|
+|Tag Format:|`[NodeActive:Value]`|
+|Description:|This tag specifies what the active state of the node(s) should be set to.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ChangeNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeNodeTags|
+|:----|:----|
+|Tag Format:|`[ChangeNodeTags:Value]`|
+|Description:|This tag specifies that node tags should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ClearNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ClearNodeTags|
+|:----|:----|
+|Tag Format:|`[ClearNodeTags:Value]`|
+|Description:|This tag specifies that all tags of the affected node(s) should be removed.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--AddNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AddNodeTags|
+|:----|:----|
+|Tag Format:|`[AddNodeTags:Value]`|
+|Description:|This tag specifies what tag should be added to the affected node(s).|
+|Allowed Values:|Any Node Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--RemoveNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RemoveNodeTags|
+|:----|:----|
+|Tag Format:|`[RemoveNodeTags:Value]`|
+|Description:|This tag specifies what tag should be removed from the affected node(s).|
+|Allowed Values:|Any Node Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectRoutes-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectRoutes|
+|:----|:----|
+|Tag Format:|`[AffectRoutes:Value]`|
+|Description:|This tag specifies which routes should be affected by the changes.|
+|Allowed Values:|Any Route ID|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectRoutesByTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectRoutesByTags|
+|:----|:----|
+|Tag Format:|`[AffectRoutesByTags:Value]`|
+|Description:|This tag specifies the tag(s) of which the routes that should be affected must possess at least one.|
+|Allowed Values:|Any Route Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--ChangeRouteActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeRouteActive|
+|:----|:----|
+|Tag Format:|`[ChangeRouteActive:Value]`|
+|Description:|This tag specifies whether the active state of the route(s) should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--RouteActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RouteActive|
+|:----|:----|
+|Tag Format:|`[RouteActive:Value]`|
+|Description:|This tag specifies what the active state of the route(s) should be set to.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ChangeRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeRouteTags|
+|:----|:----|
+|Tag Format:|`[ChangeRouteTags:Value]`|
+|Description:|This tag specifies that route tags should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ClearRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ClearRouteTags|
+|:----|:----|
+|Tag Format:|`[ClearRouteTags:Value]`|
+|Description:|This tag specifies that all tags of the affected route(s) should be removed.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--AddRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AddRouteTags|
+|:----|:----|
+|Tag Format:|`[AddRouteTags:Value]`|
+|Description:|This tag specifies what tag should be added to the affected route(s).|
+|Allowed Values:|Any Route Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--RemoveRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RemoveRouteTags|
+|:----|:----|
+|Tag Format:|`[RemoveRouteTags:Value]`|
+|Description:|This tag specifies what tag should be removed from the affected route(s).|
+|Allowed Values:|Any Route Tag|
+|Multiple Tag Allowed:|Yes|
+
 
 # Spawning
 

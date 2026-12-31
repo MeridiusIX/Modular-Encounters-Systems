@@ -15,6 +15,7 @@ using Sandbox.Game;
 using ModularEncountersSystems.Spawning;
 using ModularEncountersSystems.Missions;
 using ModularEncountersSystems.World;
+using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
 {
@@ -2147,6 +2148,66 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                                 }
                             }
                         }
+                    }
+                }
+
+
+                lastCondition = "CheckNodeActive";
+                if (ConditionReference.CheckNodeActive)
+                {
+                    usedConditions++;
+
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(ConditionReference.NodeToCheck, npc));
+                    if (node != null)
+                    {
+                        if (node.Active == ConditionReference.NodeActive)
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckNodeTags";
+                if (ConditionReference.CheckNodeTags)
+                {
+                    usedConditions++;
+
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(ConditionReference.NodeToCheck, npc));
+                    if (node != null)
+                    {
+                        if (PathManager.TagsAllowed(node.Tags, ConditionReference.NodeRequiredTags, ConditionReference.NodeExcludedTags))
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckRouteActive";
+                if (ConditionReference.CheckRouteActive)
+                {
+                    usedConditions++;
+
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(ConditionReference.RouteToCheck, npc));
+                    if (Route != null)
+                    {
+                        if (Route.Active == ConditionReference.RouteActive)
+                            satisfiedConditions++;
+                    }
+                }
+
+
+                lastCondition = "CheckRouteTags";
+                if (ConditionReference.CheckRouteTags)
+                {
+                    usedConditions++;
+
+                    var npc = _behavior?.CurrentGrid?.Npc;
+                    Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(ConditionReference.RouteToCheck, npc));
+                    if (Route != null)
+                    {
+                        if (PathManager.TagsAllowed(Route.Tags, ConditionReference.RouteRequiredTags, ConditionReference.RouteExcludedTags))
+                            satisfiedConditions++;
                     }
                 }
 

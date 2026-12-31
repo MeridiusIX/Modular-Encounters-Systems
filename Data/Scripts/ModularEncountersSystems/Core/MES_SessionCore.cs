@@ -1,6 +1,7 @@
 ﻿using ModularEncountersSystems.Admin;
 using ModularEncountersSystems.API;
 using ModularEncountersSystems.Behavior;
+using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 using ModularEncountersSystems.BlockLogic;
 using ModularEncountersSystems.Configuration;
 using ModularEncountersSystems.Entities;
@@ -159,6 +160,7 @@ namespace ModularEncountersSystems.Core {
 			EventManager.Setup();
 			InGameContractManager.Setup();
 			FactionIconProfile.ProcessFactionIcons();
+            RouteNavigationSystem.Init();
 
 			SessionStartTime = MyAPIGateway.Session.GameDateTime;
 			//AttributeApplication

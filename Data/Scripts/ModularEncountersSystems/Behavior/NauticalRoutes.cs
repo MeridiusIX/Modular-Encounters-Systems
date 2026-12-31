@@ -14,7 +14,7 @@ namespace ModularEncountersSystems.Behavior {
 
 	public class NauticalRoutes : IBehaviorSubClass{
 
-        public List<Route> _routes;
+        public List<Files.Route> _routes;
 
 
         DateTime WaitTime;
@@ -41,7 +41,7 @@ namespace ModularEncountersSystems.Behavior {
                 // Step 2: If NodePositions not defined, pick closest route
                 if (state.NodePositions == null || state.NodePositions.Count == 0)
                 {
-                    Route closestRoute = null;
+                    Files.Route closestRoute = null;
                     Vector3D closestNode = new Vector3D();
                     int closestNodeIndex = 0;
                     double minDistance = double.MaxValue;
@@ -88,7 +88,7 @@ namespace ModularEncountersSystems.Behavior {
                         return _behavior.RemoteControl.GetPosition();
                     }
                 }
-               
+
                 // Step 3: Return current node we are heading towards
 
                 if(_behavior.AutoPilot.CurrentPlanet == null)
@@ -112,7 +112,7 @@ namespace ModularEncountersSystems.Behavior {
 			WaitTime = MyAPIGateway.Session.GameDateTime;
 			_defaultWeaponProfile = "MES-Weapons-GenericStandard";
 
-            _routes = new List<Route>();
+            _routes = new List<Files.Route>();
 
         }
 
@@ -132,13 +132,13 @@ namespace ModularEncountersSystems.Behavior {
 				_behavior.AutoPilot.ActivateAutoPilot(_behavior.RemoteControl.GetPosition(), NewAutoPilotMode.RotateToWaypoint | NewAutoPilotMode.LevelWithGravity | NewAutoPilotMode.ThrustForward | NewAutoPilotMode.WaterNavigation);
 
 			}
-			
+
 			if(_behavior.Mode == BehaviorMode.Init) {
 
 				ReturnToRoute();
 
 			}
-            
+
 			if(_behavior.Mode == BehaviorMode.ApproachWaypoint)
 			{
 				if(Vector3D.Distance(_NauticalRoute,_behavior.RemoteControl.GetPosition()) < 150 + _behavior.AutoPilot.Data.WaypointTolerance)
@@ -287,7 +287,7 @@ namespace ModularEncountersSystems.Behavior {
 			//Behavior Specific Defaults
 			_behavior.AutoPilot.Data = ProfileManager.GetAutopilotProfile("RAI-Generic-Autopilot-Nautical");
 			_behavior.Despawn.UseNoTargetTimer = false;
-			
+
 			if (string.IsNullOrWhiteSpace(_behavior.BehaviorSettings.WeaponsSystemProfile)) {
 
 				_behavior.BehaviorSettings.WeaponsSystemProfile = _defaultWeaponProfile;
@@ -338,7 +338,7 @@ namespace ModularEncountersSystems.Behavior {
                         if (string.IsNullOrWhiteSpace(FileSource) == false)
                         {
 
-                            Route route = ProfileManager.GetRoute(FileSource);
+                            Files.Route route = ProfileManager.GetRoute(FileSource);
 
                             if (route != null)
                             {
@@ -356,7 +356,7 @@ namespace ModularEncountersSystems.Behavior {
                     }
 
                 }
-				
+
 			}
 
 		}
@@ -364,4 +364,3 @@ namespace ModularEncountersSystems.Behavior {
 	}
 
 }
-	

@@ -25,6 +25,7 @@ using VRage.ModAPI;
 using VRage.ObjectBuilders;
 using VRageMath;
 using ModularEncountersSystems.Missions;
+using ModularEncountersSystems.Behavior.Subsystems.AutoPilot;
 
 namespace ModularEncountersSystems.Sync {
 
@@ -201,6 +202,9 @@ namespace ModularEncountersSystems.Sync {
 
 			if (Message.StartsWith("/MES.IGD"))
 				Message = Message.Replace("/MES.IGD", "/MES.Info.GetDiagnostics");
+
+			if (Message.StartsWith("/MES.RNAV"))
+				Message = Message.Replace("/MES.RNAV", "/MES.Debug.RNAV");
 
 		}
 
@@ -1091,6 +1095,13 @@ namespace ModularEncountersSystems.Sync {
 
 				return true;
 
+			}
+
+			//MES.RNAV
+			if (RouteNavigationSystem.IsChatCommand(Message))
+            {
+				RouteNavigationSystem.ProcessChatCommand(this, array);
+				return true;
 			}
 
 			/*

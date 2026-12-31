@@ -1,10 +1,10 @@
 ﻿using ProtoBuf;
 using Sandbox.ModAPI;
 
-namespace ModularEncountersSystems.Sync {
-
-    public enum SyncMode {
-
+namespace ModularEncountersSystems.Sync
+{
+    public enum SyncMode
+    {
         None,
         BehaviorChange,
         Effect,
@@ -18,12 +18,13 @@ namespace ModularEncountersSystems.Sync {
         SuitUpgradeNewPlayerStats,
         ReputationChangeClient,
         FactionAccountBalanceChange,
-        AddBlock
+        AddBlock,
+        RouteNavigationVisualization,
     }
 
     [ProtoContract]
-    public class SyncContainer {
-
+    public class SyncContainer
+    {
         [ProtoMember(1)]
         public SyncMode Mode;
 
@@ -39,21 +40,20 @@ namespace ModularEncountersSystems.Sync {
         [ProtoMember(5)]
         public ulong SteamId;
 
-        public SyncContainer() {
-
+        public SyncContainer()
+        {
             Mode = SyncMode.None;
             Data = new byte[0];
             Sender = "MES";
-
         }
 
-        public SyncContainer(SyncMode mode, byte[] data) {
-
+        public SyncContainer(SyncMode mode, byte[] data)
+        {
             Mode = mode;
             Data = data;
             Sender = "MES";
-
         }
+
         public SyncContainer(AddBlockData addBlockData)
         {
             this.Mode = SyncMode.AddBlock;
@@ -61,33 +61,33 @@ namespace ModularEncountersSystems.Sync {
             this.Sender = "MES";
         }
 
-
-
-
-        public SyncContainer(Effects effect){
-            
+        public SyncContainer(Effects effect)
+        {
             this.Mode = SyncMode.Effect;
             this.Data = MyAPIGateway.Utilities.SerializeToBinary<Effects>(effect);
             this.Sender = "MES";
-
         }
 
-        public SyncContainer(ReputationMessage repAlert) {
-
+        public SyncContainer(ReputationMessage repAlert)
+        {
             this.Mode = SyncMode.ReputationAlert;
             this.Data = MyAPIGateway.Utilities.SerializeToBinary<ReputationMessage>(repAlert);
             this.Sender = "MES";
-
         }
 
-        public SyncContainer(BalanceChangeMessage balanceChangeAlert){ 
-
+        public SyncContainer(BalanceChangeMessage balanceChangeAlert)
+        {
             this.Mode = SyncMode.FactionAccountBalanceChange;
             this.Data = MyAPIGateway.Utilities.SerializeToBinary<BalanceChangeMessage>(balanceChangeAlert);
             this.Sender = "MES";
 
         }
 
+        public SyncContainer(DebugVisualizationSignal signal)
+        {
+            this.Mode = SyncMode.RouteNavigationVisualization;
+            this.Data = MyAPIGateway.Utilities.SerializeToBinary<DebugVisualizationSignal>(signal);
+            this.Sender = "MES";
+        }
     }
-
 }

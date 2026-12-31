@@ -169,3 +169,11 @@ Here's an example of how a Spawn Profile Definition is setup:
 |Description:|This tag specifies if the safety checks that look for obstructions before spawn should be ignored.|
 |Allowed Values:|`true`<br>`false`|
 |Multiple Tag Allowed:|No|
+
+<!--SpawnNodeId-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SpawnNodeId|
+|:----|:----|
+|Tag Format:|`[SpawnNodeId:Value]`|
+|Description:|This tag specifies the spawn node's ID for the encounters spawned through this profile.|
+|Allowed Values:|Any Node ID|
+|Multiple Tag Allowed:|No|

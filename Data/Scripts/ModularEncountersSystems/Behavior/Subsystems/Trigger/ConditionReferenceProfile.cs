@@ -276,6 +276,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
         public bool CheckMainCockpitOccupied;
         public bool MainCockpitOccupied;
 
+        // Route Navigation
+        public string NodeToCheck;
+        public bool CheckNodeActive;
+        public bool NodeActive;
+        public bool CheckNodeTags;
+        public List<string> NodeRequiredTags;
+        public List<string> NodeExcludedTags;
+
+        public string RouteToCheck;
+        public bool CheckRouteActive;
+        public bool RouteActive;
+        public bool CheckRouteTags;
+        public List<string> RouteRequiredTags;
+        public List<string> RouteExcludedTags;
+
 
 		public Dictionary<string, Action<string, object>> EditorReference;
 
@@ -545,6 +560,22 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
             CheckMainCockpitOccupied = false;
             MainCockpitOccupied = false;
 
+            // Route Navigation
+            NodeToCheck = "";
+            CheckNodeActive = false;
+            NodeActive = false;
+            CheckNodeTags = false;
+            NodeRequiredTags = new List<string>();
+            NodeExcludedTags = new List<string>();
+
+            RouteToCheck = "";
+            CheckRouteActive = false;
+            RouteActive = false;
+            CheckRouteTags = false;
+            RouteRequiredTags = new List<string>();
+            RouteExcludedTags = new List<string>();
+
+
 			ProfileSubtypeId = "";
 
 			EditorReference = new Dictionary<string, Action<string, object>> {
@@ -754,6 +785,20 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 
 				{"CheckMainCockpitOccupied", (s, o) => TagParse.TagBoolCheck(s, ref CheckMainCockpitOccupied) },
 				{"MainCockpitOccupied", (s, o) => TagParse.TagBoolCheck(s, ref MainCockpitOccupied) },
+
+				{"NodeToCheck", (s, o) => TagParse.TagStringCheck(s, ref NodeToCheck) },
+				{"CheckNodeActive", (s, o) => TagParse.TagBoolCheck(s, ref CheckNodeActive) },
+				{"NodeActive", (s, o) => TagParse.TagBoolCheck(s, ref NodeActive) },
+				{"CheckNodeTags", (s, o) => TagParse.TagBoolCheck(s, ref CheckNodeTags) },
+				{"NodeRequiredTags", (s, o) => TagParse.TagStringListCheck(s, ref NodeRequiredTags) },
+				{"NodeExcludedTags", (s, o) => TagParse.TagStringListCheck(s, ref NodeExcludedTags) },
+
+				{"RouteToCheck", (s, o) => TagParse.TagStringCheck(s, ref RouteToCheck) },
+				{"CheckRouteActive", (s, o) => TagParse.TagBoolCheck(s, ref CheckRouteActive) },
+				{"RouteActive", (s, o) => TagParse.TagBoolCheck(s, ref RouteActive) },
+				{"CheckRouteTags", (s, o) => TagParse.TagBoolCheck(s, ref CheckRouteTags) },
+				{"RouteRequiredTags", (s, o) => TagParse.TagStringListCheck(s, ref RouteRequiredTags) },
+				{"RouteExcludedTags", (s, o) => TagParse.TagStringListCheck(s, ref RouteExcludedTags) },
 
 			};
 

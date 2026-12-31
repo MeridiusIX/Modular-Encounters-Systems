@@ -221,6 +221,10 @@ namespace ModularEncountersSystems.Spawning {
                 npcData.Context = context;
                 npcData.VoxelMapIds = voxelmaps;
 
+                npcData.DestinationNodeId = spawnCollection.Conditions.DestinationNodeId;
+                npcData.NextDestinationNodeId = spawnCollection.Conditions.NextDestinationNodeId;
+                npcData.SpawnNodeId = !string.IsNullOrWhiteSpace(spawnCollection.SpawnNodeId) ? spawnCollection.SpawnNodeId : spawnCollection.Conditions.SpawnNodeId;
+
                 npcData.ParentId = spawnCollection.ParentId;
 
                 if (spawnCollection.CustomCountersVariables != null) {

@@ -38,8 +38,8 @@ namespace ModularEncountersSystems.Helpers {
 
     }
 
-    public enum BehaviorSubclass {
-
+    public enum BehaviorSubclass
+    {
         None,
         CoreBehavior,
         Fighter,
@@ -59,7 +59,7 @@ namespace ModularEncountersSystems.Helpers {
         FighterPlane,
         NauticalRoutes,
         HorseNautical,
-
+        RouteNavigation,
     }
 
     [Flags]

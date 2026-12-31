@@ -183,6 +183,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 		public double EscortSpeedMatchMinDistance;
 		public double EscortSpeedMatchMaxDistance;
 
+        // Route Navigation
+        public bool CanNavigateFlyingRoutes;
+        public bool HasNodePriority;
+        public List<string> RequiredTags;
+        public List<string> ExcludedTags;
+
 
 		public AutoPilotProfile() {
 
@@ -348,6 +354,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 			MaxSubgridThrustAngle = 35;
 
 			UseVelocityCollisionEvasion = BoolEnum.True;
+
+            CanNavigateFlyingRoutes = true;
+            HasNodePriority = false;
+            RequiredTags = new List<string>();
+            ExcludedTags = new List<string>();
 
 		}
 
@@ -1260,6 +1271,26 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 				TagParse.TagDoubleCheck(tag, ref EscortSpeedMatchMaxDistance);
 
 			}
+
+            if (tag.Contains("[CanNavigateFlyingRoutes:"))
+            {
+                TagParse.TagBoolCheck(tag, ref CanNavigateFlyingRoutes);
+            }
+
+            if (tag.Contains("[HasNodePriority:"))
+            {
+                TagParse.TagBoolCheck(tag, ref HasNodePriority);
+            }
+
+            if (tag.Contains("[RequiredTags:"))
+            {
+                TagParse.TagStringListCheck(tag, ref RequiredTags);
+            }
+
+            if (tag.Contains("[ExcludedTags:"))
+            {
+                TagParse.TagStringListCheck(tag, ref ExcludedTags);
+            }
 
 		}
 

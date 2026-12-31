@@ -74,7 +74,7 @@ namespace ModularEncountersSystems.Helpers {
 		public static Dictionary<string, TextTemplate> TextTemplates = new Dictionary<string, TextTemplate>();
 		public static Dictionary<string, DialogueBank> DialogueBanks = new Dictionary<string, DialogueBank>();
 		public static Dictionary<string, TextComponentCollection> TextComponentCollections = new Dictionary<string, TextComponentCollection>();
-		public static Dictionary<string, Route> Routes = new Dictionary<string, Route>();
+		public static Dictionary<string, Files.Route> Routes = new Dictionary<string, Files.Route>();
 
 		public static List<string> ErrorProfiles = new List<string>();
 
@@ -1000,10 +1000,10 @@ namespace ModularEncountersSystems.Helpers {
 		}
 
 
-		public static Route GetRoute(string name)
+		public static Files.Route GetRoute(string name)
 		{
 
-            Route route = null;
+            Files.Route route = null;
 
 
 
@@ -1021,7 +1021,7 @@ namespace ModularEncountersSystems.Helpers {
 				{
 					var reader = MyAPIGateway.Utilities.ReadFileInModLocation(path, mod);
 					string configContents = reader.ReadToEnd();
-					route = MyAPIGateway.Utilities.SerializeFromXML<Route>(configContents);
+					route = MyAPIGateway.Utilities.SerializeFromXML<Files.Route>(configContents);
 				}
 				catch (Exception exc)
 				{

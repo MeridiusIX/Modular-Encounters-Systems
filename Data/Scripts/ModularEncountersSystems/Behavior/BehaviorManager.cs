@@ -55,7 +55,7 @@ namespace ModularEncountersSystems.Behavior {
 			TaskProcessor.Tick1.Tasks += ProcessBehaviors;
 
 			//MES_SessionCore.UnloadActions += Unload;
-		
+
 		}
 
 		public static void ProcessBehaviors() {
@@ -132,7 +132,7 @@ namespace ModularEncountersSystems.Behavior {
 
 					BehaviorLogger.Write("Exception in Main Behavior Processing", BehaviorDebugEnum.Error, true);
 					BehaviorLogger.Write(e.ToString(), BehaviorDebugEnum.Error, true);
-					
+
 
 				}
 
@@ -181,11 +181,11 @@ namespace ModularEncountersSystems.Behavior {
 					continue;
 
 				return behavior;
-			
+
 			}
 
 			return null;
-		
+
 		}
 
 		public static void RegisterBehaviorFromRemoteControl(IMyRemoteControl remoteControl) {
@@ -200,7 +200,7 @@ namespace ModularEncountersSystems.Behavior {
 						RegisteredRemoteBlocks.Add(remoteControl.EntityId);
 
 				}
-					
+
 
 				BehaviorLogger.Write("Determining Behavior Type of RemoteControl", BehaviorDebugEnum.BehaviorSetup);
 
@@ -216,9 +216,9 @@ namespace ModularEncountersSystems.Behavior {
 						Behaviors.Add(MainBehavior);
 
 				} else {
-				
+
 					//Subclass couldnt be determined
-				
+
 				}
 
 			} catch (Exception exc) {
@@ -296,6 +296,14 @@ namespace ModularEncountersSystems.Behavior {
             {
 
                 return BehaviorSubclass.NauticalRoutes;
+
+            }
+
+            //Nautical
+            if (customData.Contains("[BehaviorName:RouteNavigation]"))
+            {
+
+                return BehaviorSubclass.RouteNavigation;
 
             }
 

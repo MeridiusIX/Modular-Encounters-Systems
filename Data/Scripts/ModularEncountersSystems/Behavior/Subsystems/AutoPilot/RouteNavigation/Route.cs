@@ -391,7 +391,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             ClearLanes();
 
             if (StartNode == null || EndNode == null)
+            {
+                OnRouteChanged(increment);
                 return false;
+            }
 
             if (RouteType == RouteType.CoordinateTransition)
             {

@@ -368,7 +368,7 @@ namespace ModularEncountersSystems.Spawning {
 			}
 
 
-			if (conditions.MaxAirDensity != -1 && environment.AtmosphereAtPosition > conditions.MinAirDensity) {
+			if (conditions.MaxAirDensity != -1 && environment.AtmosphereAtPosition > conditions.MaxAirDensity) {
 
 				failReason = "   - MaxAirDensity Check Failed";
 				return false;

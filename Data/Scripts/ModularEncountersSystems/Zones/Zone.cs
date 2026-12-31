@@ -1,5 +1,6 @@
 ﻿using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Helpers;
+using ModularEncountersSystems.Logging;
 using ProtoBuf;
 using Sandbox.ModAPI;
 using System;
@@ -8,6 +9,25 @@ using System.Text;
 using VRageMath;
 
 namespace ModularEncountersSystems.Zones {
+
+	/// <summary>
+	/// A planet-relative zone sphere. Resolved to a world position in Zone.PlanetSetup, the same way as Direction + HeightOffset.
+	/// </summary>
+	public class PlanetCoordinateRadiusPair {
+
+		public Vector3D Direction; //Direction From Planet Center To Surface
+		public double HeightOffset; //Height Offset From Surface (Can Be Negative)
+		public double Radius; //Sphere Radius
+
+		public PlanetCoordinateRadiusPair() {
+
+			Direction = Vector3D.Zero;
+			HeightOffset = 0;
+			Radius = 0;
+
+		}
+
+	}
 
 	[ProtoContract]
 	public class Zone {
@@ -75,6 +95,7 @@ namespace ModularEncountersSystems.Zones {
 		[ProtoMember(45)] public bool UseRestrictedFactions; //Determines Whether a SpawnGroup's Current Faction Must not be Considered When Spawning
 		[ProtoMember(46)] public List<string> RestrictedFactions; //Factions Prevented from Spawning in a Zone.
 		[ProtoMember(47)] public List<KeyValuePair<Vector3D, double>> CoordinateRadiusPairs; //Additional pairs of coordinates and radii to extend the size of a zone.
+		[ProtoIgnore] public List<PlanetCoordinateRadiusPair> PlanetCoordinateRadiusPairs; //Additional planet-relative spheres (direction, height offset, radius) as read from the profile. Not saved: PlanetSetup resolves them into CoordinateRadiusPairs, which is saved. Zone.Clone copies this list by hand.
 
 		[ProtoIgnore]
 		public BoundingSphereD Sphere {
@@ -105,6 +126,7 @@ namespace ModularEncountersSystems.Zones {
 			Radius = 0;
 			RadiusSquared = 0;
             CoordinateRadiusPairs = new List<KeyValuePair<Vector3D, double>>();
+			PlanetCoordinateRadiusPairs = new List<PlanetCoordinateRadiusPair>();
 
 			PlanetaryZone = false;
 			PlanetName = "";
@@ -227,6 +249,40 @@ namespace ModularEncountersSystems.Zones {
 
 			}
 
+			ResolvePlanetCoordinateRadiusPairs(planet);
+
+		}
+
+		/// <summary>
+		/// Converts the planet-relative pairs (Direction, HeightOffset, Radius) into world positions and adds them to CoordinateRadiusPairs.
+		/// Uses the same surface and height logic as the main Coordinates in PlanetSetup. The planet-relative entries are cleared
+		/// afterwards, so running PlanetSetup again does not add them a second time.
+		/// </summary>
+		private void ResolvePlanetCoordinateRadiusPairs(PlanetEntity planet) {
+
+			if (PlanetCoordinateRadiusPairs == null || PlanetCoordinateRadiusPairs.Count == 0)
+				return;
+
+			if (!this.PlanetaryZone || string.IsNullOrWhiteSpace(this.PlanetName))
+				return;
+
+			foreach (var pair in PlanetCoordinateRadiusPairs) {
+
+				if (pair == null || pair.Direction == Vector3D.Zero || pair.Radius <= 0)
+					continue;
+
+				var surface = planet.SurfaceCoordsAtPosition(planet.Center() + pair.Direction);
+
+				if (surface == Vector3D.Zero)
+					continue;
+
+				surface += pair.Direction * pair.HeightOffset;
+				CoordinateRadiusPairs.Add(new KeyValuePair<Vector3D, double>(surface, pair.Radius));
+
+			}
+
+			PlanetCoordinateRadiusPairs.Clear();
+
 		}
 
 		public void MergeVariablesFromOldLocation(Zone oldZone) {
@@ -347,6 +403,11 @@ namespace ModularEncountersSystems.Zones {
             {
                 sb.Append(" - CoordinateRadiusPairs:       ").Append(pair.Key + " : " + pair.Value).AppendLine();
             }
+
+			foreach (var pair in PlanetCoordinateRadiusPairs)
+			{
+				sb.Append(" - PlanetCoordinateRadiusPairs: ").Append(pair.Direction + " : " + pair.HeightOffset + " : " + pair.Radius).AppendLine();
+			}
 
 			sb.Append(" - Planetary Zone:              ").Append(PlanetaryZone).AppendLine();
 			sb.Append(" - Planet Name:                 ").Append(PlanetName).AppendLine();
@@ -537,6 +598,13 @@ namespace ModularEncountersSystems.Zones {
 
 				}
 
+				//PlanetCoordinateRadiusPairs
+				if (tag.StartsWith("[PlanetCoordinateRadiusPairs:") == true) {
+
+					TagParse.TagVector3DDoubleDoubleListCheck(tag, ref this.PlanetCoordinateRadiusPairs);
+
+				}
+
 				//PlanetaryZone
 				if (tag.StartsWith("[PlanetaryZone:") == true) {
 
@@ -700,6 +768,26 @@ namespace ModularEncountersSystems.Zones {
 
 			}
 
+			ValidatePlanetCoordinateRadiusPairs();
+
+		}
+
+		/// <summary>
+		/// PlanetCoordinateRadiusPairs only work for planetary zones, meaning [PlanetaryZone:true] and a [PlanetName:] that is not empty.
+		/// All tags have been read by the time this runs, so the order of the tags in the profile does not matter.
+		/// Entries are dropped, with a warning, if the zone is not a planetary zone.
+		/// </summary>
+		private void ValidatePlanetCoordinateRadiusPairs() {
+
+			if (PlanetCoordinateRadiusPairs == null || PlanetCoordinateRadiusPairs.Count == 0)
+				return;
+
+			if (PlanetaryZone && !string.IsNullOrWhiteSpace(PlanetName))
+				return;
+
+			SpawnLogger.Write("Warning: Zone [" + PublicName + "] has " + PlanetCoordinateRadiusPairs.Count + " PlanetCoordinateRadiusPairs entry(s) but is not a planetary zone ([PlanetaryZone:true] and a [PlanetName:] that is not empty). The entries are ignored.", SpawnerDebugEnum.Zone, true);
+			PlanetCoordinateRadiusPairs.Clear();
+
 		}
 
 		public void InitLegacyTags(string data) {
@@ -825,7 +913,16 @@ namespace ModularEncountersSystems.Zones {
 		public Zone Clone() {
 
 			var data = MyAPIGateway.Utilities.SerializeToBinary<Zone>(this);
-			return MyAPIGateway.Utilities.SerializeFromBinary<Zone>(data);
+			var clone = MyAPIGateway.Utilities.SerializeFromBinary<Zone>(data);
+
+			//PlanetCoordinateRadiusPairs is not serialized, so copy it onto the clone by hand.
+			if (this.PlanetCoordinateRadiusPairs != null && this.PlanetCoordinateRadiusPairs.Count > 0) {
+
+				clone.PlanetCoordinateRadiusPairs = new List<PlanetCoordinateRadiusPair>(this.PlanetCoordinateRadiusPairs);
+
+			}
+
+			return clone;
 
 		}
 

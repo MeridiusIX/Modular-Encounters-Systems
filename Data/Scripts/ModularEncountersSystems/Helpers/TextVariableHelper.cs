@@ -90,9 +90,9 @@ namespace ModularEncountersSystems.Helpers
                     var data = npc.Grid.Behavior.AutoPilot.Data;
                     var conditions = new PathManager.TravelConditions()
                     {
-                        CanNavigateFlyingRoutes = state.CanNavigateFlyingRoutesOverride.Active ? (bool)state.CanNavigateFlyingRoutesOverride.Value : data.CanNavigateFlyingRoutes,
-                        RequiredTags = state.RequiredRouteNavigationTagsOverride.Active ? (List<string>)state.RequiredRouteNavigationTagsOverride.Value : data.RequiredTags,
-                        ExcludedTags = state.ExcludedRouteNavigationTagsOverride.Active ? (List<string>)state.ExcludedRouteNavigationTagsOverride.Value : data.ExcludedTags,
+                        CanNavigateFlyingRoutes = state.CanNavigateFlyingRoutesOverride.Active ? state.CanNavigateFlyingRoutesOverride.Value : data.CanNavigateFlyingRoutes,
+                        RequiredTags = state.RequiredRouteNavigationTagsOverride.Active ? state.RequiredRouteNavigationTagsOverride.Value : data.RequiredTags,
+                        ExcludedTags = state.ExcludedRouteNavigationTagsOverride.Active ? state.ExcludedRouteNavigationTagsOverride.Value : data.ExcludedTags,
                     };
 
                     Dictionary<string, string> routeNav = new Dictionary<string, string>

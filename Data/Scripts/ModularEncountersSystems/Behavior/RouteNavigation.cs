@@ -89,13 +89,13 @@ namespace ModularEncountersSystems.Behavior
             }
         }
         public string SpawnNodeId { get { return _behavior.CurrentGrid.Npc.SpawnNodeId; } }
-        public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? (bool)_behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
+        public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
         public List<string> RequiredTags
         {
             get
             {
                 List<string> tags = _behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Active
-                    ? (List<string>)_behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Value
+                    ? _behavior.AutoPilot.State.RequiredRouteNavigationTagsOverride.Value
                     : _behavior.AutoPilot.Data.RequiredTags;
 
                 return tags ?? new List<string>();
@@ -106,7 +106,7 @@ namespace ModularEncountersSystems.Behavior
             get
             {
                 List<string> tags = _behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Active
-                    ? (List<string>)_behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Value
+                    ? _behavior.AutoPilot.State.ExcludedRouteNavigationTagsOverride.Value
                     : _behavior.AutoPilot.Data.ExcludedTags;
 
                 return tags ?? new List<string>();
@@ -158,6 +158,14 @@ namespace ModularEncountersSystems.Behavior
             if (_behavior.Mode == BehaviorMode.Init)
             {
                 InitializeNavigation();
+                return;
+            }
+
+            // The behavior mode is saved with the world but the navigation stage is not. Rejoin the network from the current position after loading.
+            if (_stage == NavigationStage.Uninitialized && _behavior.Mode != BehaviorMode.Retreat)
+            {
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Resuming Route Navigation from current position.", BehaviorDebugEnum.AutoPilot);
+                InitializeNavigation(true);
                 return;
             }
 
@@ -299,7 +307,8 @@ namespace ModularEncountersSystems.Behavior
         /// <summary>
         /// The initialization of the behavior. Processes the destination and spawn nodes, the entrypoint if the encounter did not spawn on a node.
         /// </summary>
-        private void InitializeNavigation()
+        /// <param name="ignoreSpawnNode">Start from the current position even if a spawn node is configured, for encounters that already left it.</param>
+        private void InitializeNavigation(bool ignoreSpawnNode = false)
         {
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Initializing Route Navigation.", BehaviorDebugEnum.AutoPilot);
 
@@ -339,7 +348,7 @@ namespace ModularEncountersSystems.Behavior
             PathRequest request = CreatePathRequest();
 
             // An explicitly configured spawn node takes priority over finding the closest network entry point.
-            if (!string.IsNullOrWhiteSpace(SpawnNodeId))
+            if (!ignoreSpawnNode && !string.IsNullOrWhiteSpace(SpawnNodeId))
             {
                 _currentNode = NodeManager.GetNode(SpawnNodeId);
 

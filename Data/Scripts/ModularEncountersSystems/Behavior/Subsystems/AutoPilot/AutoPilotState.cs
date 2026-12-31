@@ -106,28 +106,28 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public string NextDestinationNodeIdOverride;
 
         [ProtoMember(25)]
-        public Override CanNavigateFlyingRoutesOverride;
+        public BoolOverride CanNavigateFlyingRoutesOverride;
 
         [ProtoMember(26)]
-        public Override RequiredRouteNavigationTagsOverride;
+        public StringListOverride RequiredRouteNavigationTagsOverride;
 
         [ProtoMember(27)]
-        public Override ExcludedRouteNavigationTagsOverride;
+        public StringListOverride ExcludedRouteNavigationTagsOverride;
 
         [ProtoContract]
-        public class Override
+        public class BoolOverride
         {
             [ProtoMember(1)] public bool Active = false;
-            [ProtoMember(2)] public object Value;
-
-            public Override() { }
-
-            public Override(bool active, object value)
-            {
-                Active = active;
-                Value = value;
-            }
+            [ProtoMember(2)] public bool Value = false;
         }
+
+        [ProtoContract]
+        public class StringListOverride
+        {
+            [ProtoMember(1)] public bool Active = false;
+            [ProtoMember(2)] public List<string> Value = new List<string>();
+        }
+
         public AutoPilotState()
         {
 
@@ -166,9 +166,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             DestinationNodeIdOverride = "";
             NextDestinationNodeIdOverride = "";
-            CanNavigateFlyingRoutesOverride = new Override(false, true);
-            RequiredRouteNavigationTagsOverride = new Override(false, new List<string>());
-            ExcludedRouteNavigationTagsOverride = new Override(false, new List<string>());
+            CanNavigateFlyingRoutesOverride = new BoolOverride();
+            RequiredRouteNavigationTagsOverride = new StringListOverride();
+            ExcludedRouteNavigationTagsOverride = new StringListOverride();
 
         }
 

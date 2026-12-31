@@ -413,7 +413,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 if (IncomingRoutes.Count == 0 && IncomingRouteIds.Count == 0)
                     return;
 
-                foreach (Route route in IncomingRoutes)
+                foreach (Route route in IncomingRoutes.ToList())
                     RemoveRoute(route.RouteId, true, false);
 
                 IncomingRouteIds.Clear();
@@ -424,7 +424,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 if (OutgoingRoutes.Count == 0 && OutgoingRouteIds.Count == 0)
                     return;
 
-                foreach (Route route in OutgoingRoutes)
+                foreach (Route route in OutgoingRoutes.ToList())
                     RemoveRoute(route.RouteId, false, false);
 
                 OutgoingRouteIds.Clear();

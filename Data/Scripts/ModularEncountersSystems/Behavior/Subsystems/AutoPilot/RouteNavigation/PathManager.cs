@@ -172,7 +172,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         private static bool NodeAllowed(Node node, TravelConditions conditions)
         {
-            if (node == null || !node.Active)
+            if (node == null || !node.Active || !node.Resolved)
                 return false;
 
             return TagsAllowed(node.Tags, conditions.RequiredTags, conditions.ExcludedTags);
@@ -180,7 +180,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         private static bool RouteAllowed(Route route, TravelConditions conditions)
         {
-            if (route == null || !route.Active)
+            if (route == null || !route.Active || !route.Resolved)
                 return false;
 
             if (route.RequiresFlying && !conditions.CanNavigateFlyingRoutes)
@@ -293,13 +293,47 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
         }
 
+        /// <summary>
+        /// All nodes from which the destination can be reached, including the destination itself.
+        /// </summary>
+        private static HashSet<Node> GetNodesLeadingTo(PathRequest request)
+        {
+            var nodes = new HashSet<Node>();
+            var openNodes = new Queue<Node>();
+
+            if (NodeAllowed(request.Destination, request.Conditions))
+            {
+                nodes.Add(request.Destination);
+                openNodes.Enqueue(request.Destination);
+            }
+
+            while (openNodes.Count > 0)
+            {
+                Node current = openNodes.Dequeue();
+
+                foreach (Route route in current.IncomingRoutes)
+                    if (RouteAllowed(route, request.Conditions) && NodeAllowed(route.StartNode, request.Conditions) && nodes.Add(route.StartNode))
+                        openNodes.Enqueue(route.StartNode);
+
+                foreach (Route route in current.OutgoingRoutes)
+                    if (route.Bidirectional && RouteAllowed(route, request.Conditions) && NodeAllowed(route.EndNode, request.Conditions) && nodes.Add(route.EndNode))
+                        openNodes.Enqueue(route.EndNode);
+            }
+
+            return nodes;
+        }
+
+        /// <summary>
+        /// The closest node or route coordinate from which the destination can be reached.
+        /// </summary>
         public static NetworkEntryPoint GetClosestNetworkEntryPoint(Vector3D position, PathRequest request)
         {
             if (request == null || request.Conditions == null)
                 return null;
 
-            Node closestNode = NodeManager.GetClosestNode(position, request.Conditions);
-            RouteClosestPoint closestPointOnRoute = RouteManager.GetClosestRouteCoordinate(position, request.Conditions);
+            HashSet<Node> reachableNodes = GetNodesLeadingTo(request);
+            Node closestNode = NodeManager.GetClosestNode(position, request.Conditions, reachableNodes);
+            RouteClosestPoint closestPointOnRoute = RouteManager.GetClosestRouteCoordinate(position, request.Conditions, reachableNodes);
 
             double nodeDistance = closestNode != null ? closestNode.GetNavigationDistance(position) : double.MaxValue;
             double routeDistance = closestPointOnRoute != null ? closestPointOnRoute.Distance : double.MaxValue;

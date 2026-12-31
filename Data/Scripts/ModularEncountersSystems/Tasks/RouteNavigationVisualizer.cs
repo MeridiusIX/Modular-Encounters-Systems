@@ -118,6 +118,9 @@ namespace ModularEncountersSystems.Tasks
             var nodes = NodeManager.Nodes;
             foreach (var node in nodes.Values)
             {
+                if (!node.Resolved)
+                    continue;
+
                 double distance = Vector3D.Distance(MyAPIGateway.Session.Camera.Position, node.Position);
                 if (distance > _maxDistance)
                     continue;
@@ -354,7 +357,7 @@ namespace ModularEncountersSystems.Tasks
 
             foreach (var route in RouteManager.Routes.Values)
             {
-                if (route.StartNode == null || route.EndNode == null)
+                if (!route.Resolved || route.StartNode == null || route.EndNode == null || !route.StartNode.Resolved || !route.EndNode.Resolved)
                     continue;
 
                 Vector3D previous = route.StartNode.Position;
@@ -440,15 +443,11 @@ namespace ModularEncountersSystems.Tasks
             foreach (var route in node.IncomingRoutes)
             {
                 Vector3D target;
-                if (route.RouteType == RouteType.Standard)
-                {
-                    if (route.Coordinates.Count == 0)
-                        continue;
+                if (route.RouteType == RouteType.Standard && route.Coordinates.Count > 0)
                     target = route.Coordinates[route.Coordinates.Count - 1];
-                }
                 else
                 {
-                    if (route.StartNode == null)
+                    if (!route.Resolved || route.StartNode == null || !route.StartNode.Resolved)
                         continue;
                     target = route.StartNode.Position;
                 }
@@ -465,15 +464,11 @@ namespace ModularEncountersSystems.Tasks
             foreach (var route in node.OutgoingRoutes)
             {
                 Vector3D target;
-                if (route.RouteType == RouteType.Standard)
-                {
-                    if (route.Coordinates.Count == 0)
-                        continue;
+                if (route.RouteType == RouteType.Standard && route.Coordinates.Count > 0)
                     target = route.Coordinates[0];
-                }
                 else
                 {
-                    if (route.EndNode == null)
+                    if (!route.Resolved || route.EndNode == null || !route.EndNode.Resolved)
                         continue;
                     target = route.EndNode.Position;
                 }
@@ -531,7 +526,7 @@ namespace ModularEncountersSystems.Tasks
             }
 
             // Connection to start node
-            if (route.StartNode != null && route.Coordinates.Count > 0)
+            if (route.StartNode != null && route.StartNode.Resolved && route.Coordinates.Count > 0)
             {
                 Vector3D offset = route.StartNode.Position - route.Coordinates[0];
                 if (offset.LengthSquared() >= 1e-6)
@@ -543,7 +538,7 @@ namespace ModularEncountersSystems.Tasks
             }
 
             // Connection to end node
-            if (route.EndNode != null && route.Coordinates.Count > 0)
+            if (route.EndNode != null && route.EndNode.Resolved && route.Coordinates.Count > 0)
             {
                 Vector3D offset = route.EndNode.Position - route.Coordinates[route.Coordinates.Count - 1];
                 if (offset.LengthSquared() >= 1e-6)

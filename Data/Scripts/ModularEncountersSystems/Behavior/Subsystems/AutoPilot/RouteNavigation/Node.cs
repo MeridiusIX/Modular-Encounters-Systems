@@ -37,6 +37,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     UpdateVisualization(p);
             }
         }
+        /// <summary>
+        /// False if the position could not be determined, for example because the planet is not in the world. Encounters ignore it in that case.
+        /// </summary>
+        public bool Resolved { get; private set; } = true;
+
         public double Radius;
         public double NodeReservationDistance = 100;
 
@@ -101,6 +106,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public bool CalculatePosition()
         {
+            Resolved = false;
             Position = Vector3D.Zero;
             SurfacePosition = Vector3D.Zero;
 
@@ -133,6 +139,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
                 Position = WorldCoordinate;
             }
+
+            Resolved = true;
 
             foreach (var p in PlayerManager.Players)
                 UpdateVisualization(p);
@@ -332,6 +340,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 WorldCoordinate = position;
             }
 
+            Resolved = true;
             RecalculateConnectedRouteCosts();
 
             foreach (var p in PlayerManager.Players)
@@ -536,7 +545,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public void GetNodeOverview(StringBuilder sb, string indent = "")
         {
-            sb.Append($"{indent}- {NodeId} ({(Active ? "Active" : "Inactive")})").AppendLine();
+            sb.Append($"{indent}- {NodeId} ({(Active ? "Active" : "Inactive")}{(Resolved ? "" : ", Unresolved")})").AppendLine();
             sb.Append($"{indent}  - Radius:                   ").Append($"{Radius}m").AppendLine();
             sb.Append($"{indent}  - Reservation Distance:     ").Append($"{NodeReservationDistance}m").AppendLine();
             sb.Append($"{indent}  - Resolved Position:        ").Append(VectorHelper.GetGPS(NodeId, Position)).AppendLine();
@@ -571,7 +580,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 routeNavDataContainer.Nodes.Remove(NodeId);
             }
 
-            if (!routeNavDataContainer.RouteNavNodesVisualized)
+            if (!routeNavDataContainer.RouteNavNodesVisualized || !Resolved)
                 return;
 
             var color = Active ? RouteNavigationSystem.NodeColor : RouteNavigationSystem.NodeColorInactive;

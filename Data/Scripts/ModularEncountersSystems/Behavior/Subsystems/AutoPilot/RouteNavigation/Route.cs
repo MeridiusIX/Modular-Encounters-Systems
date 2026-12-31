@@ -44,6 +44,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     UpdateVisualization(p);
             }
         }
+        /// <summary>
+        /// False if the coordinates could not be determined, for example because the planet is not in the world. Encounters ignore it in that case.
+        /// </summary>
+        public bool Resolved { get; private set; } = true;
+
         public RouteType RouteType;
         public double Cost;
         public bool Bidirectional;
@@ -116,6 +121,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         /// </summary>
         public bool CalculateCoordinates()
         {
+            Resolved = false;
             Coordinates.Clear();
             SurfaceCoordinates.Clear();
 
@@ -152,6 +158,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 foreach (var c in WorldCoordinates)
                     Coordinates.Add(c);
             }
+
+            Resolved = true;
 
             foreach (var p in PlayerManager.Players)
                 UpdateVisualization(p);
@@ -347,6 +355,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             RouteType = RouteType.CoordinateTransition;
 
+            CalculateCoordinates();
             CalculateCost();
         }
 
@@ -560,7 +569,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         public void GetRouteOverview(StringBuilder sb, string indent = "")
         {
-            sb.Append($"{indent}- {RouteId} ({(Active ? "Active" : "Inactive")})").AppendLine();
+            sb.Append($"{indent}- {RouteId} ({(Active ? "Active" : "Inactive")}{(Resolved ? "" : ", Unresolved")})").AppendLine();
             sb.Append($"{indent}  - Start Node:               ").Append(StartNode != null ? StartNode.NodeId : "N/A").AppendLine();
             sb.Append($"{indent}  - End Node:                 ").Append(EndNode != null ? EndNode.NodeId : "N/A").AppendLine();
             sb.Append($"{indent}  - Route Type:               ").Append(RouteType).AppendLine();

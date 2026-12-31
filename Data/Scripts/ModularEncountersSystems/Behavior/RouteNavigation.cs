@@ -138,13 +138,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (_behavior.Mode != BehaviorMode.Retreat && _behavior.BehaviorSettings.DoRetreat)
             {
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                _behavior.AutoPilot.ActivateAutoPilot(
-                    _behavior.RemoteControl.GetPosition(),
-                    NewAutoPilotMode.RotateToWaypoint |
-                    NewAutoPilotMode.LevelWithGravity |
-                    NewAutoPilotMode.ThrustForward
-                );
+                StartRetreat();
 
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Initiating retreat.", BehaviorDebugEnum.AutoPilot);
                 return;
@@ -185,13 +179,7 @@ namespace ModularEncountersSystems.Behavior
                 if (elapsed.TotalSeconds > 60)
                 {
                     BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Destination could not be resolved within 60 seconds. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
-                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                    _behavior.AutoPilot.ActivateAutoPilot(
-                        _behavior.RemoteControl.GetPosition(),
-                        NewAutoPilotMode.RotateToWaypoint |
-                        NewAutoPilotMode.LevelWithGravity |
-                        NewAutoPilotMode.ThrustForward
-                    );
+                    StartRetreat();
                     return;
                 }
 
@@ -217,13 +205,7 @@ namespace ModularEncountersSystems.Behavior
                     return;
 
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: No new destination set within {RetreatDelaySeconds} seconds. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                _behavior.AutoPilot.ActivateAutoPilot(
-                    _behavior.RemoteControl.GetPosition(),
-                    NewAutoPilotMode.RotateToWaypoint |
-                    NewAutoPilotMode.LevelWithGravity |
-                    NewAutoPilotMode.ThrustForward
-                );
+                StartRetreat();
                 return;
             }
 
@@ -315,6 +297,17 @@ namespace ModularEncountersSystems.Behavior
                 _noDestinationTimeout = MyAPIGateway.Session.GameDateTime;
                 _behavior.BehaviorTriggerC = true;
             }
+        }
+
+        private void StartRetreat()
+        {
+            _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+            _behavior.AutoPilot.ActivateAutoPilot(
+                _behavior.RemoteControl.GetPosition(),
+                NewAutoPilotMode.RotateToWaypoint |
+                NewAutoPilotMode.LevelWithGravity |
+                NewAutoPilotMode.ThrustForward
+            );
         }
 
         /// <summary>
@@ -416,10 +409,11 @@ namespace ModularEncountersSystems.Behavior
             // An explicitly configured spawn node takes priority over finding the closest network entry point.
             if (!_behavior.CurrentGrid.Npc.JoinedRouteNetwork && !string.IsNullOrWhiteSpace(SpawnNodeId))
             {
-                _currentNode = NodeManager.GetNode(SpawnNodeId);
+                Node spawnNode = NodeManager.GetNode(SpawnNodeId);
 
-                if (_currentNode != null)
+                if (spawnNode != null && spawnNode.Resolved)
                 {
+                    _currentNode = spawnNode;
                     _stage = NavigationStage.ApproachingNetwork;
 
                     BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Approaching spawn node '{_currentNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
@@ -427,7 +421,7 @@ namespace ModularEncountersSystems.Behavior
                     return;
                 }
 
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Spawn node '{SpawnNodeId}' does not exist. Using the closest network entry point instead.", BehaviorDebugEnum.Error, true);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Spawn node '{SpawnNodeId}' does not exist or could not be resolved. Using the closest network entry point instead.", BehaviorDebugEnum.Error, true);
             }
 
             // The encounter did not spawn on a configured node. Find the closest eligible node or actual route coordinate.
@@ -436,7 +430,7 @@ namespace ModularEncountersSystems.Behavior
             if (entry == null)
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Could not find an eligible Route Navigation network entry point. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                StartRetreat();
                 return;
             }
 
@@ -763,7 +757,7 @@ namespace ModularEncountersSystems.Behavior
             if (_entryEndpoint == null)
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Could not determine a valid endpoint node for the entry route. Initiating retreat.", BehaviorDebugEnum.Error, true);
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                StartRetreat();
                 return;
             }
 
@@ -882,7 +876,7 @@ namespace ModularEncountersSystems.Behavior
             if (_currentPath == null || !_currentPath.Valid)
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: No valid path exists to the destination node '{_destinationNode.NodeId}'. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                StartRetreat();
                 return;
             }
 
@@ -927,7 +921,7 @@ namespace ModularEncountersSystems.Behavior
 
             if (nextNode == null)
             {
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The next route '{_entryRoute?.RouteId}' is not connected to the current node '{_currentNode.NodeId}'. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error, true);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The next route '{_currentRoute.RouteId}' is not connected to the current node '{_currentNode.NodeId}'. Attempting to re-initialize navigation.", BehaviorDebugEnum.Error, true);
                 InitializeNavigation();
                 return;
             }
@@ -951,13 +945,6 @@ namespace ModularEncountersSystems.Behavior
         {
             if (_currentRoute == null)
                 return;
-
-            if (_currentRoute.RouteType != Files.RouteType.CoordinateTransition && _currentRoute.Coordinates.Count == 0)
-            {
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Route '{_currentRoute.RouteId}' has no coordinates but is not of type CoordinateTransition. Initiating retreat.", BehaviorDebugEnum.Error, true);
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                return;
-            }
 
             _laneIndex++;
 

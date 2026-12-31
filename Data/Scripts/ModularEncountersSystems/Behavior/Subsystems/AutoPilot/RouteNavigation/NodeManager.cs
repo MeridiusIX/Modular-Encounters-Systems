@@ -123,7 +123,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         private static bool NodeAllowed(Node node, TravelConditions conditions)
         {
-            if (node == null || !node.Active)
+            if (node == null || !node.Active || !node.Resolved)
                 return false;
 
             if (conditions == null)
@@ -132,7 +132,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             return PathManager.TagsAllowed(node.Tags, conditions.RequiredTags, conditions.ExcludedTags);
         }
 
-        public static Node GetClosestNode(Vector3D position, TravelConditions conditions = null)
+        public static Node GetClosestNode(Vector3D position, TravelConditions conditions = null, HashSet<Node> reachableNodes = null)
         {
             Node closestNode = null;
             double closestDistance = double.MaxValue;
@@ -143,6 +143,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     continue;
 
                 if (!NodeAllowed(n, conditions))
+                    continue;
+
+                if (reachableNodes != null && !reachableNodes.Contains(n))
                     continue;
 
                 double distance = n.GetNavigationDistance(position);

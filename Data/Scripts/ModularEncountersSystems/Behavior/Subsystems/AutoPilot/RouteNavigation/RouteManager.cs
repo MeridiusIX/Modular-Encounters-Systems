@@ -195,7 +195,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         private static bool RouteAllowed(Route route, TravelConditions conditions)
         {
-            if (route == null || !route.Active)
+            if (route == null || !route.Active || !route.Resolved)
                 return false;
 
             if (conditions == null)
@@ -212,7 +212,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             public int CoordinateIndex;
         }
 
-        public static RouteClosestPoint GetClosestRouteCoordinate(Vector3D position, TravelConditions conditions = null)
+        public static RouteClosestPoint GetClosestRouteCoordinate(Vector3D position, TravelConditions conditions = null, HashSet<Node> reachableNodes = null)
         {
             RouteClosestPoint closest = null;
             double closestDistance = double.MaxValue;
@@ -223,6 +223,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     continue;
 
                 if (!RouteAllowed(route, conditions))
+                    continue;
+
+                if (reachableNodes != null && !LeadsToAny(route, reachableNodes))
                     continue;
 
                 for (int i = 0; i < route.Coordinates.Count; i++)
@@ -245,6 +248,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             return closest;
+        }
+
+        private static bool LeadsToAny(Route route, HashSet<Node> nodes)
+        {
+            if (route.StartNode == null || route.EndNode == null)
+                return false;
+
+            return nodes.Contains(route.EndNode) || (route.Bidirectional && nodes.Contains(route.StartNode));
         }
 
         public static void RemoveRoute(string routeId)

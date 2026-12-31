@@ -395,10 +395,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 else if (variable.Equals("Radius", StringComparison.OrdinalIgnoreCase))
                 {
                     int value;
-                    if (!int.TryParse(valueText, out value))
+                    if (!int.TryParse(valueText, out value) || value < 0)
                     {
                         msg.Mode = ChatMsgMode.ReturnMessage;
-                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value.";
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value. Must be 0 or higher.";
                         return;
                     }
 

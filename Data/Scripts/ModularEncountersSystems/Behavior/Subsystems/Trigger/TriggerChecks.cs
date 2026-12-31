@@ -74,14 +74,35 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
         public bool CheckWaypointNear(TriggerProfile trigger)
         {
 
-            return _behavior.AutoPilot.State.CargoShipWaypoints[0].GetCoords() != Vector3D.Zero && Vector3D.Distance(RemoteControl.GetPosition(), _behavior.AutoPilot.State.CargoShipWaypoints[0].GetCoords()) < trigger.TargetDistance;
+            double distance;
+            return TryGetWaypointDistance(out distance) && distance < trigger.TargetDistance;
 
         }
 
 		//WaypointFar
 		public bool CheckWaypointFar(TriggerProfile trigger) {
 
-			return _behavior.AutoPilot.State.CargoShipWaypoints[0].GetCoords() != Vector3D.Zero && Vector3D.Distance(RemoteControl.GetPosition(), _behavior.AutoPilot.State.CargoShipWaypoints[0].GetCoords()) > trigger.TargetDistance;
+			double distance;
+			return TryGetWaypointDistance(out distance) && distance > trigger.TargetDistance;
+
+		}
+
+		//Distance to the current CargoShip waypoint. False if there is none.
+		private bool TryGetWaypointDistance(out double distance) {
+
+			distance = 0;
+			var waypoints = _behavior.AutoPilot.State.CargoShipWaypoints;
+
+			if (waypoints.Count == 0)
+				return false;
+
+			var coords = waypoints[0].GetCoords();
+
+			if (coords == Vector3D.Zero)
+				return false;
+
+			distance = Vector3D.Distance(RemoteControl.GetPosition(), coords);
+			return true;
 
 		}
 

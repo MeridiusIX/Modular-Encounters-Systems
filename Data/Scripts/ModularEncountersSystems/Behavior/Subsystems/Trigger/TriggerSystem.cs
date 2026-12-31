@@ -200,16 +200,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 				if (trigger.Type == "WaypointFar") {
 
 					//BehaviorLogger.Write("Checking WaypointFar Trigger: " + trigger.ProfileSubtypeId, BehaviorDebugEnum.Trigger);
-					if (trigger.UseTrigger == true) {
-
-						if (_behavior.AutoPilot.State.CargoShipWaypoints[0].GetCoords() != Vector3D.Zero && Vector3D.Distance(RemoteControl.GetPosition(), _behavior.AutoPilot.State.CargoShipWaypoints[0].GetCoords()) > trigger.TargetDistance) {
-
-							trigger.ActivateTrigger(CheckWaypointFar);
-
-						}
-
-					}
-
+					trigger.ActivateTrigger(CheckWaypointFar);
 					continue;
 
 				}

@@ -65,6 +65,7 @@ Below are several types of condition tags you can include in your Spawn Conditio
 [**Prefabs**](#prefabs)  
 [**Reputation**](#reputation)  
 [**Restrictions**](#restrictions)  
+[**Route Navigation**](#route-navigation)  
 [**Settings**](#settings)  
 [**Threat**](#threat)  
 [**Variables**](#variables)  
@@ -1774,6 +1775,36 @@ There is no need for these tags anymore.
 |Multiple Tag Allowed:|No|
 
 
+# Route Navigation
+
+<!-- DestinationNodeId -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|DestinationNodeId|
+|:----|:----|
+|Tag Format:|`[DestinationNodeId:Value]`|
+|Description:|This tag specifies the ID of the node that the encounter should travel to.|
+|Allowed Value(s):|Any Node ID|
+|Default Value(s):|`N/A`|
+|Multiple Tags Allowed:|No|
+
+<!-- NextDestinationNodeId -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NextDestinationNodeId|
+|:----|:----|
+|Tag Format:|`[NextDestinationNodeId:Value]`|
+|Description:|This tag specifies the ID of the node that the encounter should travel to once it has reached its initial destination.|
+|Allowed Value(s):|Any Node ID|
+|Default Value(s):|`N/A`|
+|Multiple Tags Allowed:|No|
+
+<!-- SpawnNodeId -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|SpawnNodeId|
+|:----|:----|
+|Tag Format:|`[SpawnNodeId:Value]`|
+|Description:|This tag specifies the ID of the node that the encounter should enter the network from. By default it will pick the closest node that still leads to its set destination.|
+|Allowed Value(s):|Any Node ID|
+|Default Value(s):|Closest node with path to the destination node.|
+|Multiple Tags Allowed:|No|
+
+
 # Settings
 
 
@@ -2083,12 +2114,3 @@ There is no need for these tags anymore.
 |Allowed Value(s):|Any Zone Condition Profile SubtypeId|
 |Default Value(s):|`N/A`|
 |Multiple Tags Allowed:|Yes|
-
-
-
-
-
-
-
-
-

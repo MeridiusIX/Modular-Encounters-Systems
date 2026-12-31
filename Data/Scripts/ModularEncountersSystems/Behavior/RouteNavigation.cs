@@ -40,6 +40,7 @@ namespace ModularEncountersSystems.Behavior
         private Node _entryEndpoint;
 
         private ShortestPath _currentPath;
+        private PathRequest _currentPathRequest; // The request the current path was calculated with
         private Route _currentRoute;
 
         private List<LanePoint> _lane;
@@ -367,6 +368,7 @@ namespace ModularEncountersSystems.Behavior
             _entryRoute = null;
             _entryEndpoint = null;
             _currentPath = null;
+            _currentPathRequest = null;
             _currentRoute = null;
             _lane = null;
             _laneIndex = -1;
@@ -891,15 +893,27 @@ namespace ModularEncountersSystems.Behavior
         {
             _behavior.BehaviorTriggerH = true;
 
-            _currentPath = PathManager.GetPath(_currentNode, CreatePathRequest());
+            PathRequest request = CreatePathRequest();
+            _currentPath = PathManager.GetPath(_currentNode, request);
 
             if (_currentPath == null || !_currentPath.Valid)
             {
+                // If there still is a path with the previous conditions, the encounter's own settings changed and not the network.
+                ShortestPath previousPath = PathManager.GetPath(_currentNode, _currentPathRequest);
+                if (previousPath != null && previousPath.Valid)
+                {
+                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: The current behavior settings do not allow any path from '{_currentNode.NodeId}' to '{_destinationNode.NodeId}'. Initiating retreat.", BehaviorDebugEnum.AutoPilot);
+                    StartRetreat();
+                    return;
+                }
+
                 // Recalculate if the cached path became invalid.
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Unable to find a valid path from '{_currentNode.NodeId}' to '{_destinationNode.NodeId}'.", BehaviorDebugEnum.Error, true);
                 InitializeNavigation();
                 return;
             }
+
+            _currentPathRequest = request;
 
             // The path contains the routes to take to the destination. GetNextNode returns the next route to follow from the current node.
             Route nextRoute = _currentPath.GetNextRoute(_currentNode);

@@ -46,6 +46,8 @@ Here is an example of how an Event Action Profile definition is setup:
 
 **[Events](#events)**
 
+**[Route Navigation](#route-navigation)**
+
 
 # Debug
 
@@ -418,6 +420,136 @@ Jaa events!
 |Allowed Values:|Any name string excluding characters ": [ ]"|
 |Multiple Tag Allowed:|yes|
 
+
+# Route Navigation
+
+<!--AffectNodes-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectNodes|
+|:----|:----|
+|Tag Format:|`[AffectNodes:Value]`|
+|Description:|This tag specifies which nodes should be affected by the changes.|
+|Allowed Values:|Any Node ID|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectNodesByTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectNodesByTags|
+|:----|:----|
+|Tag Format:|`[AffectNodesByTags:Value]`|
+|Description:|This tag specifies the tag(s) of which the nodes that should be affected must possess at least one.|
+|Allowed Values:|Any Node Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--ChangeNodeActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeNodeActive|
+|:----|:----|
+|Tag Format:|`[ChangeNodeActive:Value]`|
+|Description:|This tag specifies whether the active state of the node(s) should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--NodeActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NodeActive|
+|:----|:----|
+|Tag Format:|`[NodeActive:Value]`|
+|Description:|This tag specifies what the active state of the node(s) should be set to.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ChangeNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeNodeTags|
+|:----|:----|
+|Tag Format:|`[ChangeNodeTags:Value]`|
+|Description:|This tag specifies that node tags should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ClearNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ClearNodeTags|
+|:----|:----|
+|Tag Format:|`[ClearNodeTags:Value]`|
+|Description:|This tag specifies that all tags of the affected node(s) should be removed.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--AddNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AddNodeTags|
+|:----|:----|
+|Tag Format:|`[AddNodeTags:Value]`|
+|Description:|This tag specifies what tag should be added to the affected node(s).|
+|Allowed Values:|Any Node Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--RemoveNodeTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RemoveNodeTags|
+|:----|:----|
+|Tag Format:|`[RemoveNodeTags:Value]`|
+|Description:|This tag specifies what tag should be removed from the affected node(s).|
+|Allowed Values:|Any Node Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectRoutes-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectRoutes|
+|:----|:----|
+|Tag Format:|`[AffectRoutes:Value]`|
+|Description:|This tag specifies which routes should be affected by the changes.|
+|Allowed Values:|Any Route ID|
+|Multiple Tag Allowed:|Yes|
+
+<!--AffectRoutesByTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AffectRoutesByTags|
+|:----|:----|
+|Tag Format:|`[AffectRoutesByTags:Value]`|
+|Description:|This tag specifies the tag(s) of which the routes that should be affected must possess at least one.|
+|Allowed Values:|Any Route Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--ChangeRouteActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeRouteActive|
+|:----|:----|
+|Tag Format:|`[ChangeRouteActive:Value]`|
+|Description:|This tag specifies whether the active state of the route(s) should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--RouteActive-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RouteActive|
+|:----|:----|
+|Tag Format:|`[RouteActive:Value]`|
+|Description:|This tag specifies what the active state of the route(s) should be set to.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ChangeRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeRouteTags|
+|:----|:----|
+|Tag Format:|`[ChangeRouteTags:Value]`|
+|Description:|This tag specifies that route tags should be altered.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--ClearRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ClearRouteTags|
+|:----|:----|
+|Tag Format:|`[ClearRouteTags:Value]`|
+|Description:|This tag specifies that all tags of the affected route(s) should be removed.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--AddRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|AddRouteTags|
+|:----|:----|
+|Tag Format:|`[AddRouteTags:Value]`|
+|Description:|This tag specifies what tag should be added to the affected route(s).|
+|Allowed Values:|Any Route Tag|
+|Multiple Tag Allowed:|Yes|
+
+<!--RemoveRouteTags-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RemoveRouteTags|
+|:----|:----|
+|Tag Format:|`[RemoveRouteTags:Value]`|
+|Description:|This tag specifies what tag should be removed from the affected route(s).|
+|Allowed Values:|Any Route Tag|
+|Multiple Tag Allowed:|Yes|
 
 
 # Custom Actions

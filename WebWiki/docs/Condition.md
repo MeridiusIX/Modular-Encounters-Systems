@@ -652,3 +652,99 @@ Here's an example of how a Condition Profile Definition is setup:
 |Description:|This tag allows you to specify if the condition should check if the attacking entity has a friendly relation with the NPC. This tag should only be used on triggers using the `Damage` type.|
 |Allowed Value(s):|`true`<br />`false`|
 |Multiple Tags Allowed:|No|
+
+<!-- NodeToCheck -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NodeToCheck|
+|:----|:----|
+|Tag Format:|`[NodeToCheck:Value]`|
+|Description:|This tag specifies which node ID to run the following checks on.|
+|Allowed Value(s):|Any Node ID|
+|Multiple Tags Allowed:|No|
+
+<!-- CheckNodeActive -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CheckNodeActive|
+|:----|:----|
+|Tag Format:|`[CheckNodeActive:Value]`|
+|Description:|This tag allows you to determine whether the node is active or not.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
+<!-- NodeActive -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NodeActive|
+|:----|:----|
+|Tag Format:|`[NodeActive:Value]`|
+|Description:|This tag has to match the current active state for the condition to pass.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
+<!-- CheckNodeTags -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CheckNodeTags|
+|:----|:----|
+|Tag Format:|`[CheckNodeTags:Value]`|
+|Description:|This tag allows you to check if a node has certain tags associated with it.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
+<!-- NodeRequiredTags -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NodeRequiredTags|
+|:----|:----|
+|Tag Format:|`[NodeRequiredTags:Value]`|
+|Description:|This tag specifies the tag(s) that the node has to all have in order for the condition to pass.|
+|Allowed Value(s):|Any Node Tag|
+|Multiple Tags Allowed:|Yes|
+
+<!-- NodeExcludedTags -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|NodeExcludedTags|
+|:----|:----|
+|Tag Format:|`[NodeExcludedTags:Value]`|
+|Description:|This tag specifies the tag(s) the node cannot have any of in order for the condition to pass.|
+|Allowed Value(s):|Any Node Tag|
+|Multiple Tags Allowed:|Yes|
+
+<!-- RouteToCheck -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RouteToCheck|
+|:----|:----|
+|Tag Format:|`[RouteToCheck:Value]`|
+|Description:|This tag lets you specify a specific route ID on which the following checks are performed.|
+|Allowed Value(s):|Any Route ID|
+|Multiple Tags Allowed:|No|
+
+<!-- CheckRouteActive -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CheckRouteActive|
+|:----|:----|
+|Tag Format:|`[CheckRouteActive:Value]`|
+|Description:|This tag allows you to determine whether the route is active or not.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
+<!-- RouteActive -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RouteActive|
+|:----|:----|
+|Tag Format:|`[RouteActive:Value]`|
+|Description:|This tag has to match the current active state for the condition to pass.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
+<!-- CheckRouteTags -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|CheckRouteTags|
+|:----|:----|
+|Tag Format:|`[CheckRouteTags:Value]`|
+|Description:|This tag allows you to check if a route has certain tags associated with it.|
+|Allowed Value(s):|`true`<br />`false`|
+|Multiple Tags Allowed:|No|
+
+<!-- RouteRequiredTags -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RouteRequiredTags|
+|:----|:----|
+|Tag Format:|`[RouteRequiredTags:Value]`|
+|Description:|This tag specifies the tag(s) that the route has to all have in order for the condition to pass.|
+|Allowed Value(s):|Any Route Tag|
+|Multiple Tags Allowed:|Yes|
+
+<!-- RouteExcludedTags -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|RouteExcludedTags|
+|:----|:----|
+|Tag Format:|`[RouteExcludedTags:Value]`|
+|Description:|This tag specifies the tag(s) the route cannot have any of in order for the condition to pass.|
+|Allowed Value(s):|Any Route Tag|
+|Multiple Tags Allowed:|Yes|

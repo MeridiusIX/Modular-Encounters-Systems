@@ -48,6 +48,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         public double Cost;
         public bool Bidirectional;
         public bool RequiresFlying;
+        public double LaneOffset = 25;
+        public double LaneRotation;
+        public double RouteCoordinateTolerance = 10;
         public bool PlanetRelative
         {
             get { return !string.IsNullOrWhiteSpace(PlanetName); }
@@ -70,6 +73,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
         private HashSet<ShortestPath> _dependentPaths = new HashSet<ShortestPath>();
 
+        private List<LanePoint> _laneToEnd;
+        private List<LanePoint> _laneToStart;
+
         public Route(string routeId)
         {
             RouteId = routeId;
@@ -86,6 +92,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             RouteType = definition.Type;
             Bidirectional = definition.Bidirectional;
             RequiresFlying = definition.RequiresFlying;
+            LaneOffset = definition.LaneOffset;
+            LaneRotation = definition.LaneRotation;
+            RouteCoordinateTolerance = definition.RouteCoordinateTolerance;
             PlanetName = definition.PlanetName ?? "";
             _tags = new HashSet<string>(definition.Tags ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
 
@@ -169,6 +178,30 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 return false;
 
             return Vector3D.Distance(position, Coordinates[index]) <= tolerance;
+        }
+
+        public bool IsWithinDistance(Vector3D position, LanePoint point, double tolerance)
+        {
+            if (!PlanetRelative)
+                return Vector3D.Distance(position, point.Position) <= tolerance;
+
+            PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+            if (planet == null)
+                return false;
+
+            Vector3D surfacePos = planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(position));
+            return Vector3D.Distance(surfacePos, point.SurfacePosition) <= tolerance;
+        }
+
+        /// <summary>
+        /// The points to travel along to get to the specified endpoint of this route.
+        /// </summary>
+        public List<LanePoint> GetLane(Node endpoint)
+        {
+            if (endpoint == StartNode)
+                return _laneToStart ?? (_laneToStart = LaneBuilder.Build(this, true));
+
+            return _laneToEnd ?? (_laneToEnd = LaneBuilder.Build(this, false));
         }
 
         public double GetNavigationDistance(Vector3D target, int index, bool isSurfacePos = false)
@@ -328,25 +361,32 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         }
 
         /// <summary>
-        /// Surface position of a node on this route's planet. Worldspace nodes don't have one of their own.
+        /// Position of a node used for the cost of a planet-relative route. Worldspace nodes have no surface position.
         /// </summary>
-        private Vector3D GetSurfacePosition(Node node)
+        private Vector3D GetNavigationPosition(Node node)
         {
-            if (node.PlanetName == PlanetName)
-                return node.SurfacePosition;
+            return node.PlanetRelative ? node.SurfacePosition : node.Position;
+        }
 
-            PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
-            return planet != null ? planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(node.Position)) : node.Position;
+        /// <summary>
+        /// Discards the stored lanes. They are rebuilt when they are next needed.
+        /// </summary>
+        public void ClearLanes()
+        {
+            _laneToStart = null;
+            _laneToEnd = null;
         }
 
         public bool CalculateCost(bool increment = true)
         {
+            ClearLanes();
+
             if (StartNode == null || EndNode == null)
                 return false;
 
             if (RouteType == RouteType.CoordinateTransition)
             {
-                Cost = PlanetRelative ? Vector3D.Distance(GetSurfacePosition(StartNode), GetSurfacePosition(EndNode)) : Vector3D.Distance(StartNode.Position, EndNode.Position);
+                Cost = PlanetRelative ? Vector3D.Distance(GetNavigationPosition(StartNode), GetNavigationPosition(EndNode)) : Vector3D.Distance(StartNode.Position, EndNode.Position);
                 OnRouteChanged(increment);
                 return true;
             }
@@ -356,7 +396,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             double cost = 0;
             Vector3D previousPosition = StartNode.Position;
-            Vector3D previousSurfacePosition = PlanetRelative ? GetSurfacePosition(StartNode) : Vector3D.Zero;
+            Vector3D previousSurfacePosition = PlanetRelative ? GetNavigationPosition(StartNode) : Vector3D.Zero;
 
             for (int i = 0; i < Coordinates.Count; i++)
             {
@@ -365,7 +405,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 previousSurfacePosition = PlanetRelative ? SurfaceCoordinates[i] : Vector3D.Zero;
             }
 
-            cost += PlanetRelative ? Vector3D.Distance(GetSurfacePosition(EndNode), previousSurfacePosition) : Vector3D.Distance(EndNode.Position, previousPosition);
+            cost += PlanetRelative ? Vector3D.Distance(GetNavigationPosition(EndNode), previousSurfacePosition) : Vector3D.Distance(EndNode.Position, previousPosition);
             Cost = cost;
 
             OnRouteChanged(increment);
@@ -393,7 +433,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     previousSurfacePosition = PlanetRelative ? SurfaceCoordinates[i] : Vector3D.Zero;
                 }
 
-                cost += PlanetRelative ? Vector3D.Distance(GetSurfacePosition(StartNode), previousSurfacePosition) : Vector3D.Distance(StartNode.Position, previousPosition);
+                cost += PlanetRelative ? Vector3D.Distance(GetNavigationPosition(StartNode), previousSurfacePosition) : Vector3D.Distance(StartNode.Position, previousPosition);
             }
             else
             {
@@ -404,27 +444,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     previousSurfacePosition = PlanetRelative ? SurfaceCoordinates[i] : Vector3D.Zero;
                 }
 
-                cost += PlanetRelative ? Vector3D.Distance(GetSurfacePosition(EndNode), previousSurfacePosition) : Vector3D.Distance(EndNode.Position, previousPosition);
+                cost += PlanetRelative ? Vector3D.Distance(GetNavigationPosition(EndNode), previousSurfacePosition) : Vector3D.Distance(EndNode.Position, previousPosition);
             }
 
             return cost;
-        }
-
-        public int GetNextCoordinateIndex(int currentIndex, Node endpoint)
-        {
-            if (endpoint == EndNode)
-            {
-                int next = currentIndex + 1;
-                return next < Coordinates.Count ? next : -1;
-            }
-
-            if (endpoint == StartNode && Bidirectional)
-            {
-                int next = currentIndex - 1;
-                return next >= 0 ? next : -1;
-            }
-
-            return -1;
         }
 
         public void RegisterPath(ShortestPath path)
@@ -544,6 +567,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Cost:                     ").Append(Math.Round(Cost, 0)).AppendLine();
             sb.Append($"{indent}  - Bidirectional:            ").Append(Bidirectional).AppendLine();
             sb.Append($"{indent}  - RequiresFlying:           ").Append(RequiresFlying).AppendLine();
+            sb.Append($"{indent}  - Lane Offset:              ").Append($"{LaneOffset}m").AppendLine();
+            sb.Append($"{indent}  - Lane Rotation:            ").Append(PlanetRelative ? "N/A" : $"{LaneRotation} degrees").AppendLine();
+            sb.Append($"{indent}  - Coordinate Tolerance:     ").Append($"{RouteCoordinateTolerance}m").AppendLine();
             sb.Append($"{indent}  - Planet-Relative:          ").Append(PlanetRelative).AppendLine();
             sb.Append($"{indent}  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();
 

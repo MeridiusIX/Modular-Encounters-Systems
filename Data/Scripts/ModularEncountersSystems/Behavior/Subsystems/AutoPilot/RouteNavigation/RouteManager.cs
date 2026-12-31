@@ -298,6 +298,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     Type = route.RouteType,
                     Bidirectional = route.Bidirectional,
                     RequiresFlying = route.RequiresFlying,
+                    LaneOffset = route.LaneOffset,
+                    LaneRotation = route.LaneRotation,
+                    RouteCoordinateTolerance = route.RouteCoordinateTolerance,
                     PlanetName = route.PlanetName,
                     Tags = route.Tags.ToList()
                 };

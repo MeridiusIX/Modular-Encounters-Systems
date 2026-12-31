@@ -35,6 +35,15 @@ namespace ModularEncountersSystems.Files
         [XmlElement("RequiresFlying")]
         public bool RequiresFlying;
 
+        [XmlElement("LaneOffset")]
+        public double LaneOffset = 25;
+
+        [XmlElement("LaneRotation")]
+        public double LaneRotation;
+
+        [XmlElement("RouteCoordinateTolerance")]
+        public double RouteCoordinateTolerance = 10;
+
         [XmlElement("PlanetName")]
         public string PlanetName = "";
 

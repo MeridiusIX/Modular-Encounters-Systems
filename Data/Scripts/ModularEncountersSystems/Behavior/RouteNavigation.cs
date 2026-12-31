@@ -41,9 +41,9 @@ namespace ModularEncountersSystems.Behavior
 
         private ShortestPath _currentPath;
         private Route _currentRoute;
-        private int _routeCoordinateStep;
 
-        private int _routeCoordinateIndex;
+        private List<LanePoint> _lane;
+        private int _laneIndex;
 
         private DateTime _waitTime;
 
@@ -69,11 +69,6 @@ namespace ModularEncountersSystems.Behavior
         public double IdealAltitude
         {
             get { return _behavior.AutoPilot.Data.IdealPlanetAltitude; }
-        }
-
-        public double RouteCoordinateTolerance
-        {
-            get { return RouteNavigationSystem.RouteCoordinateTolerance; }
         }
 
         // MES Logic Tags
@@ -172,7 +167,7 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
-            if (_behavior.Mode == BehaviorMode.Idle && _stage == NavigationStage.NoDestination && _destinationNode == null)
+            if (_behavior.Mode == BehaviorMode.Idle && _stage == NavigationStage.NoDestination && _destinationNode == null && !_behavior.BehaviorActionA)
             {
                 if (NodeManager.GetNode(DestinationNodeId) != null)
                 {
@@ -321,14 +316,14 @@ namespace ModularEncountersSystems.Behavior
                         if (_approachingNode)
                             ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                         else
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _routeCoordinateIndex));
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _lane[_laneIndex]));
                         break;
 
                     case NavigationStage.FollowingPath:
                         if (_approachingNode)
                             ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                         else if (_currentRoute != null)
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _routeCoordinateIndex));
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _lane[_laneIndex]));
                         else
                             AdvanceAlongPath();
                         break;
@@ -362,7 +357,8 @@ namespace ModularEncountersSystems.Behavior
             _entryEndpoint = null;
             _currentPath = null;
             _currentRoute = null;
-            _routeCoordinateIndex = -1;
+            _lane = null;
+            _laneIndex = -1;
             _entryCoordinateIndex = -1;
             _stage = NavigationStage.Uninitialized;
 
@@ -474,7 +470,7 @@ namespace ModularEncountersSystems.Behavior
                             _approachingNode = false;
                             _currentNode = _entryEndpoint;
                             _entryRoute = null;
-                            _routeCoordinateIndex = -1;
+                            _laneIndex = -1;
                             BeginPathFromNode(_currentNode, CreatePathRequest());
                         }
                         else
@@ -517,7 +513,7 @@ namespace ModularEncountersSystems.Behavior
             {
                 case NavigationStage.ApproachingNetwork:
                     if (_entryRoute != null)
-                        return _entryRoute.IsWithinDistanceOfIndex(position, _entryCoordinateIndex, tolerance + RouteCoordinateTolerance);
+                        return _entryRoute.IsWithinDistanceOfIndex(position, _entryCoordinateIndex, tolerance + _entryRoute.RouteCoordinateTolerance);
 
                     if (_currentNode != null)
                         return _currentNode.IsWithinDistance(position, _currentNode.Radius + tolerance);
@@ -529,7 +525,7 @@ namespace ModularEncountersSystems.Behavior
                         return _entryEndpoint.IsWithinDistance(position, _entryEndpoint.Radius + tolerance);
 
                     if (_entryRoute != null)
-                        return _entryRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance + RouteCoordinateTolerance);
+                        return _entryRoute.IsWithinDistance(position, _lane[_laneIndex], tolerance + _entryRoute.RouteCoordinateTolerance);
 
                     break;
 
@@ -540,10 +536,7 @@ namespace ModularEncountersSystems.Behavior
                     if (_currentRoute == null)
                         return false;
 
-                    if (_currentRoute.Coordinates != null && _currentRoute.Coordinates.Count > 0)
-                        return _currentRoute.IsWithinDistanceOfIndex(position, _routeCoordinateIndex, tolerance + RouteCoordinateTolerance);
-
-                    break;
+                    return _currentRoute.IsWithinDistance(position, _lane[_laneIndex], tolerance + _currentRoute.RouteCoordinateTolerance);
             }
 
             return false;
@@ -582,6 +575,18 @@ namespace ModularEncountersSystems.Behavior
             return GetAdjustedPlanetRelativePosition(planet, route.PlanetRelativeCoordinates[index].Direction, planet.AltitudeAtPosition(route.Coordinates[index]));
         }
 
+        /// <summary>
+        /// Obtains a waypoint vector for the encounter respecting its MinAltitude and IdealAltitude autopilot settings.
+        /// </summary>
+        private Vector3D GetAdjustedWaypointPosition(Route route, LanePoint point)
+        {
+            PlanetEntity planet = route.PlanetRelative ? PlanetManager.GetPlanetWithName(route.PlanetName) : null;
+            if (planet == null)
+                return point.Position;
+
+            return GetAdjustedPlanetRelativePosition(planet, point.Direction, point.Altitude);
+        }
+
         private Vector3D GetAdjustedPlanetRelativePosition(PlanetEntity planet, Vector3D direction, double altitude)
         {
             double adjustedAltitude = Math.Max(MinAltitude, Math.Min(altitude, IdealAltitude));
@@ -618,7 +623,8 @@ namespace ModularEncountersSystems.Behavior
             }
 
             _approachingNode = false;
-            _routeCoordinateIndex = _entryCoordinateIndex;
+            _lane = _entryRoute.GetLane(_entryEndpoint);
+            _laneIndex = _lane.FindIndex(point => point.CoordinateIndex == _entryCoordinateIndex);
             _stage = NavigationStage.FollowingRoute;
 
             _behavior.BehaviorTriggerF = true;
@@ -668,10 +674,11 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private void ActivateNextRouteCoordinate()
         {
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_entryRoute?.RouteId}' at index '{_routeCoordinateIndex}' (Total: {_entryRoute?.Coordinates?.Count}) after joining network on route coordinate.", BehaviorDebugEnum.AutoPilot);
             List<Vector3D> coordinates = _entryRoute.Coordinates;
 
-            _behavior.BehaviorTriggerG = true;
+            // Only actual route coordinates count, not the additional points of the lane.
+            if (_laneIndex >= 0 && _lane[_laneIndex].CoordinateIndex >= 0)
+                _behavior.BehaviorTriggerG = true;
 
             if (coordinates == null || coordinates.Count == 0)
             {
@@ -680,18 +687,34 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
-            int nextIndex = _entryRoute.GetNextCoordinateIndex(_routeCoordinateIndex, _entryEndpoint);
+            _laneIndex++;
 
-            if (nextIndex < 0)
+            if (_laneIndex >= _lane.Count)
             {
                 _approachingNode = true;
                 ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                 return;
             }
 
-            _routeCoordinateIndex = nextIndex;
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_entryRoute.RouteId}' to {GetLanePointDescription(_entryRoute)} after joining network on route coordinate.", BehaviorDebugEnum.AutoPilot);
 
-            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _routeCoordinateIndex));
+            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _lane[_laneIndex]));
+        }
+
+        /// <summary>
+        /// Describes the current lane point for the log.
+        /// </summary>
+        private string GetLanePointDescription(Route route)
+        {
+            string lanePoint = $"lane point {_laneIndex + 1} of {_lane.Count}";
+            int coordinateIndex = _lane[_laneIndex].CoordinateIndex;
+
+            if (coordinateIndex >= 0)
+                return $"coordinate '{coordinateIndex}' (Total: {route.Coordinates.Count}, {lanePoint})";
+
+            // The entry point is the last one that isn't a coordinate. Short routes only have that one.
+            bool isEntryPoint = _lane.FindLastIndex(point => point.CoordinateIndex < 0) == _laneIndex;
+            return $"{(isEntryPoint ? "entry" : "exit")} point ({lanePoint})";
         }
 
         /// <summary>
@@ -768,8 +791,8 @@ namespace ModularEncountersSystems.Behavior
 
             _entryEndpoint = nextNode;
 
-            _routeCoordinateStep = _currentNode == _currentRoute.StartNode ? 1 : -1;
-            _routeCoordinateIndex = _routeCoordinateStep > 0 ? -1 : (_currentRoute.Coordinates?.Count ?? 0);
+            _lane = _currentRoute.GetLane(nextNode);
+            _laneIndex = -1;
 
             _stage = NavigationStage.FollowingPath;
 
@@ -784,37 +807,25 @@ namespace ModularEncountersSystems.Behavior
             if (_currentRoute == null)
                 return;
 
-            List<Vector3D> coordinates = _currentRoute.Coordinates;
-
-            // A route with no waypoints connects its nodes directly.
-            if (coordinates == null || coordinates.Count == 0)
+            if (_currentRoute.RouteType != Files.RouteType.CoordinateTransition && _currentRoute.Coordinates.Count == 0)
             {
-                if (_currentRoute.RouteType == Files.RouteType.CoordinateTransition)
-                {
-                    _approachingNode = true;
-                    ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
-                    return;
-                }
-                else
-                {
-                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Route '{_currentRoute.RouteId}' has no coordinates but is not of type CoordinateTransition. Initiating retreat.", BehaviorDebugEnum.Error, true);
-                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
-                    return;
-                }
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Route '{_currentRoute.RouteId}' has no coordinates but is not of type CoordinateTransition. Initiating retreat.", BehaviorDebugEnum.Error, true);
+                _behavior.ChangeCoreBehaviorMode(BehaviorMode.Retreat);
+                return;
             }
 
-            _routeCoordinateIndex += _routeCoordinateStep;
+            _laneIndex++;
 
-            if (_routeCoordinateIndex < 0 || _routeCoordinateIndex >= coordinates.Count)
+            if (_laneIndex >= _lane.Count)
             {
                 _approachingNode = true;
                 ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                 return;
             }
 
-            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' at index '{_routeCoordinateIndex}' (Total: {coordinates.Count}).", BehaviorDebugEnum.AutoPilot);
+            BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Traversing route '{_currentRoute.RouteId}' to {GetLanePointDescription(_currentRoute)}.", BehaviorDebugEnum.AutoPilot);
 
-            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _routeCoordinateIndex));
+            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _lane[_laneIndex]));
         }
 
         /// <summary>
@@ -825,7 +836,7 @@ namespace ModularEncountersSystems.Behavior
             _approachingNode = false;
             _currentNode = _entryEndpoint;
             _currentRoute = null;
-            _routeCoordinateIndex = -1;
+            _laneIndex = -1;
 
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Reached node '{_currentNode.NodeId}' on path to '{_destinationNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
 

@@ -217,6 +217,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     NodeId = node.NodeId,
                     Active = node.Active,
                     Radius = node.Radius,
+                    NodeReservationDistance = node.NodeReservationDistance,
                     PlanetName = node.PlanetName,
                     Height = node.Height,
                     IncomingRoutes = node.IncomingRoutes.Select(route => route.RouteId).ToList(),

@@ -16,7 +16,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
     public class RouteNavigationSystem
     {
         public static bool Initialized { get; private set; }
-        public readonly static double RouteCoordinateTolerance = 10;
+
+        // Traffic Management
+        public readonly static bool TravelOnRightSide = true;
 
         // Visualization
         public readonly static Color NodeColor = new Color(0, 255, 123, 255);
@@ -401,6 +403,26 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     }
 
                     node.Radius = value;
+                    node.ClearConnectedLanes();
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'.";
+                    return;
+                }
+
+                // Set NodeReservationDistance
+                else if (variable.Equals("NodeReservationDistance", StringComparison.OrdinalIgnoreCase))
+                {
+                    int value;
+                    if (!int.TryParse(valueText, out value) || value < 0)
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value. Must be 0 or higher.";
+                        return;
+                    }
+
+                    node.NodeReservationDistance = value;
+                    node.ClearConnectedLanes(); // Lanes do not affect route costs or paths
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'.";
@@ -698,6 +720,62 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     return;
                 }
 
+                // Set LaneOffset
+                else if (variable.Equals("LaneOffset", StringComparison.OrdinalIgnoreCase))
+                {
+                    int value;
+                    if (!int.TryParse(valueText, out value) || value < 0)
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value. Must be 0 or higher.";
+                        return;
+                    }
+
+                    route.LaneOffset = value;
+                    route.ClearLanes();
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.";
+                    return;
+                }
+
+                // Set RouteCoordinateTolerance
+                else if (variable.Equals("RouteCoordinateTolerance", StringComparison.OrdinalIgnoreCase))
+                {
+                    int value;
+                    if (!int.TryParse(valueText, out value) || value < 0)
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value. Must be 0 or higher.";
+                        return;
+                    }
+
+                    route.RouteCoordinateTolerance = value;
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.";
+                    return;
+                }
+
+                // Set LaneRotation
+                else if (variable.Equals("LaneRotation", StringComparison.OrdinalIgnoreCase))
+                {
+                    int value;
+                    if (!int.TryParse(valueText, out value) || value < 0 || value > 360)
+                    {
+                        msg.Mode = ChatMsgMode.ReturnMessage;
+                        msg.ReturnMessage = $"Cannot resolve '{variable} = {valueText}' to a valid value. Must be between 0 and 360.";
+                        return;
+                    }
+
+                    route.LaneRotation = value;
+                    route.ClearLanes();
+
+                    msg.Mode = ChatMsgMode.ReturnMessage;
+                    msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.{(route.PlanetRelative ? " It has no effect while the route is planet-relative." : "")}";
+                    return;
+                }
+
                 // Set Tags
                 else if (variable.Equals("Tags", StringComparison.OrdinalIgnoreCase))
                 {
@@ -885,6 +963,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.PlanetRelative.false").AppendLine();
             sb.AppendLine();
 
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].NodeReservationDistance.[Value]  ").Append("Sets the distance in meters from the radius of a node at which encounters enter or leave the area around it.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.NodeReservationDistance.100").AppendLine();
+            sb.AppendLine();
+
             sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Tags.Clear                       ").Append("Removes all tags from the node.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Tags.Clear").AppendLine();
             sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Tags.Add.[Tag1,Tag2,...]         ").Append("Adds the specified tag(s) to the node.").AppendLine();
@@ -915,6 +997,16 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("- /MES.RNAV.Edit.Route.[Route ID].PlanetRelative.[Value]         ").Append("Sets the route to be relative to the closest planet (true) or relative to the worldspace (false).").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.PlanetRelative.false").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Route.[Route ID].LaneOffset.[Value]             ").Append("Sets the distance in meters of each lane from the center of a bidirectional route.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.LaneOffset.25").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Route.[Route ID].LaneRotation.[Value]           ").Append("Sets the rotation of the lanes around a worldspace route in degrees (0-360).").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.LaneRotation.90").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Route.[Route ID].RouteCoordinateTolerance.[Value] ").Append("Sets the distance in meters, added to the WaypointTolerance of an encounter, at which a coordinate counts as reached.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.RouteCoordinateTolerance.10").AppendLine();
             sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Edit.Route.[Route ID].Tags.Clear                     ").Append("Removes all tags from the route.").AppendLine();

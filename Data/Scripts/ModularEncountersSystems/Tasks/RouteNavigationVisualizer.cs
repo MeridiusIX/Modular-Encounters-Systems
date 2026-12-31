@@ -28,11 +28,6 @@ namespace ModularEncountersSystems.Tasks
         internal readonly float _waypointWireframeThicknessMax = 15.0f;
         internal readonly MyStringId _lineMaterial = MyStringId.GetOrCompute("WeaponLaser");
         internal PlayerEntity _player;
-        internal double RouteCoordinateTolerance
-        {
-            get { return RouteNavigationSystem.RouteCoordinateTolerance; }
-        }
-
         internal Dictionary<string, CachedNode> _cachedNodes;
 
         internal class CachedNode
@@ -52,6 +47,7 @@ namespace ModularEncountersSystems.Tasks
         {
             internal long GraphRevision;
             internal bool PlanetRelative;
+            internal double RouteCoordinateTolerance;
             internal List<MatrixD> Matrices = new List<MatrixD>();
             internal List<Vector3D> NodeConnectionPointA = new List<Vector3D>();
             internal List<Vector3D> NodeConnectionPointB = new List<Vector3D>();
@@ -181,8 +177,8 @@ namespace ModularEncountersSystems.Tasks
                     {
                         MySimpleObjectDraw.DrawTransparentCylinder(
                             worldMatrix: ref matrix,
-                            radius1: (float)RouteCoordinateTolerance,
-                            radius2: (float)RouteCoordinateTolerance,
+                            radius1: (float)route.RouteCoordinateTolerance,
+                            radius2: (float)route.RouteCoordinateTolerance,
                             length: (float)route.PlanetRelativeCoordinates[i].Height * 2.05f,
                             vctColor: ref color,
                             bWireFramed: true,
@@ -195,7 +191,7 @@ namespace ModularEncountersSystems.Tasks
                     {
                         MySimpleObjectDraw.DrawTransparentSphere(
                             worldMatrix: ref matrix,
-                            radius: (float)RouteCoordinateTolerance,
+                            radius: (float)route.RouteCoordinateTolerance,
                             color: ref colorTmp,
                             rasterization: MySimpleObjectRasterizer.Wireframe,
                             wireDivideRatio: 8,
@@ -292,13 +288,14 @@ namespace ModularEncountersSystems.Tasks
             CachedRoute cachedRoute;
             if (_cachedRoutes.TryGetValue(route.RouteId, out cachedRoute) &&
                 cachedRoute.GraphRevision == PathManager.GraphRevision &&
-                cachedRoute.PlanetRelative == route.PlanetRelative)
+                cachedRoute.PlanetRelative == route.PlanetRelative && cachedRoute.RouteCoordinateTolerance == route.RouteCoordinateTolerance)
                 return cachedRoute;
 
             cachedRoute = new CachedRoute()
             {
                 GraphRevision = PathManager.GraphRevision,
-                PlanetRelative = route.PlanetRelative
+                PlanetRelative = route.PlanetRelative,
+                RouteCoordinateTolerance = route.RouteCoordinateTolerance
             };
 
             for (int i = 0; i < route.Coordinates.Count; i++)
@@ -319,8 +316,8 @@ namespace ModularEncountersSystems.Tasks
                     if (offset.LengthSquared() >= 1e-6)
                     {
                         Vector3D direction = Vector3D.Normalize(offset);
-                        cachedRoute.CoordinatePointA.Add(route.Coordinates[i] + direction * RouteCoordinateTolerance);
-                        cachedRoute.CoordinatePointB.Add(route.Coordinates[i + 1] - direction * RouteCoordinateTolerance);
+                        cachedRoute.CoordinatePointA.Add(route.Coordinates[i] + direction * route.RouteCoordinateTolerance);
+                        cachedRoute.CoordinatePointB.Add(route.Coordinates[i + 1] - direction * route.RouteCoordinateTolerance);
                     }
                 }
             }
@@ -332,7 +329,7 @@ namespace ModularEncountersSystems.Tasks
                 if (offset.LengthSquared() >= 1e-6)
                 {
                     Vector3D direction = Vector3D.Normalize(offset);
-                    cachedRoute.NodeConnectionPointA.Add(route.Coordinates[0] + direction * RouteCoordinateTolerance);
+                    cachedRoute.NodeConnectionPointA.Add(route.Coordinates[0] + direction * route.RouteCoordinateTolerance);
                     cachedRoute.NodeConnectionPointB.Add(Vector3D.Lerp(route.Coordinates[0], route.StartNode.Position, 0.5));
                 }
             }
@@ -344,7 +341,7 @@ namespace ModularEncountersSystems.Tasks
                 if (offset.LengthSquared() >= 1e-6)
                 {
                     Vector3D direction = Vector3D.Normalize(offset);
-                    cachedRoute.NodeConnectionPointA.Add(route.Coordinates[route.Coordinates.Count - 1] + direction * RouteCoordinateTolerance);
+                    cachedRoute.NodeConnectionPointA.Add(route.Coordinates[route.Coordinates.Count - 1] + direction * route.RouteCoordinateTolerance);
                     cachedRoute.NodeConnectionPointB.Add(Vector3D.Lerp(route.Coordinates[route.Coordinates.Count - 1], route.EndNode.Position, 0.5));
                 }
             }

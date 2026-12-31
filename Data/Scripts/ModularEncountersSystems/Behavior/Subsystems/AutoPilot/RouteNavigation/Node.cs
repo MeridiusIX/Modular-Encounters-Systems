@@ -37,6 +37,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
         }
         public double Radius;
+        public double NodeReservationDistance = 100;
 
         public bool PlanetRelative
         {
@@ -78,6 +79,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             NodeId = definition.NodeId;
             _active = definition.Active;
             Radius = definition.Radius;
+            NodeReservationDistance = definition.NodeReservationDistance;
 
             PlanetName = definition.PlanetName ?? "";
             Height = definition.Height;
@@ -444,6 +446,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             OnRoutesChanged(true);
         }
 
+        public void ClearConnectedLanes()
+        {
+            foreach (var inc in IncomingRoutes)
+                inc.ClearLanes();
+            foreach (var outg in OutgoingRoutes)
+                outg.ClearLanes();
+        }
+
         private void OnRoutesChanged(bool increment = true)
         {
             if (increment)
@@ -455,6 +465,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         {
             sb.Append($"{indent}- {NodeId} ({(Active ? "Active" : "Inactive")})").AppendLine();
             sb.Append($"{indent}  - Radius:                   ").Append($"{Radius}m").AppendLine();
+            sb.Append($"{indent}  - Reservation Distance:     ").Append($"{NodeReservationDistance}m").AppendLine();
             sb.Append($"{indent}  - Resolved Position:        ").Append(VectorHelper.GetGPS(NodeId, Position)).AppendLine();
             sb.Append($"{indent}  - Planet-Relative:          ").Append(PlanetName != "" ? PlanetName : "No").AppendLine();
             sb.Append($"{indent}  - Tags:                     ").Append(string.Join(", ", _tags)).AppendLine();

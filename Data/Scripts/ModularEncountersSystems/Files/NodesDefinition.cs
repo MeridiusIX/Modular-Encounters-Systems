@@ -21,6 +21,9 @@ namespace ModularEncountersSystems.Files
         [XmlElement("Radius")]
         public double Radius = 100;
 
+        [XmlElement("NodeReservationDistance")]
+        public double NodeReservationDistance = 100;
+
         [XmlElement("PlanetName")]
         public string PlanetName = "";
 

@@ -2176,10 +2176,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                     Node node = NodeManager.GetNode(TextVariableHelper.ProcessTextVariables(ConditionReference.NodeToCheck, npc));
                     if (node != null)
                     {
-                        if (ConditionReference.NodeRequiredTags.Count > 0 && ConditionReference.NodeRequiredTags.Any(tag => node.HasTag(tag)))
-                            satisfiedConditions++;
-
-                        else if (ConditionReference.NodeExcludedTags.Count > 0 && !ConditionReference.NodeExcludedTags.Any(tag => node.HasTag(tag)))
+                        if (PathManager.TagsAllowed(node.Tags, ConditionReference.NodeRequiredTags, ConditionReference.NodeExcludedTags))
                             satisfiedConditions++;
                     }
                 }
@@ -2209,10 +2206,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                     Route Route = RouteManager.GetRoute(TextVariableHelper.ProcessTextVariables(ConditionReference.RouteToCheck, npc));
                     if (Route != null)
                     {
-                        if (ConditionReference.RouteRequiredTags.Count > 0 && ConditionReference.RouteRequiredTags.Any(tag => Route.HasTag(tag)))
-                            satisfiedConditions++;
-
-                        else if (ConditionReference.RouteExcludedTags.Count > 0 && !ConditionReference.RouteExcludedTags.Any(tag => Route.HasTag(tag)))
+                        if (PathManager.TagsAllowed(Route.Tags, ConditionReference.RouteRequiredTags, ConditionReference.RouteExcludedTags))
                             satisfiedConditions++;
                     }
                 }

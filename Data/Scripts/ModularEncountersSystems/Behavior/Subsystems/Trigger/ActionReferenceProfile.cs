@@ -1157,6 +1157,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
             SetNextDestinationNodeId = "";
             SetSpawnNodeId = "";
             SetCanNavigateFlyingRoutes = false;
+            UnsetCanNavigateFlyingRoutesOverride = false;
             SetCanNavigateFlyingRoutesOverrideTo = true;
             SetRequiredRouteNavigationTags = false;
             UnsetRequiredRouteNavigationTagsOverride = false;
@@ -1622,6 +1623,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"SetNextDestinationNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetNextDestinationNodeId) },
                 {"SetSpawnNodeId", (s, o) => TagParse.TagStringCheck(s, ref SetSpawnNodeId) },
                 {"SetCanNavigateFlyingRoutes", (s, o) => TagParse.TagBoolCheck(s, ref SetCanNavigateFlyingRoutes) },
+                {"UnsetCanNavigateFlyingRoutesOverride", (s, o) => TagParse.TagBoolCheck(s, ref UnsetCanNavigateFlyingRoutesOverride) },
                 {"SetCanNavigateFlyingRoutesOverrideTo", (s, o) => TagParse.TagBoolCheck(s, ref SetCanNavigateFlyingRoutesOverrideTo) },
                 {"SetRequiredRouteNavigationTags", (s, o) => TagParse.TagBoolCheck(s, ref SetRequiredRouteNavigationTags) },
                 {"UnsetRequiredRouteNavigationTagsOverride", (s, o) => TagParse.TagBoolCheck(s, ref UnsetRequiredRouteNavigationTagsOverride) },

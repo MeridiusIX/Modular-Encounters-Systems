@@ -97,12 +97,12 @@ namespace ModularEncountersSystems.Helpers
 
                     string destinationNodeId = !string.IsNullOrWhiteSpace(state.DestinationNodeIdOverride) ? state.DestinationNodeIdOverride : npc.DestinationNodeId;
                     string nextDestinationNodeId = !string.IsNullOrWhiteSpace(state.NextDestinationNodeIdOverride) ? state.NextDestinationNodeIdOverride : npc.NextDestinationNodeId;
-                    var randomNodeIds = NodeManager.Nodes.Keys.Where(id => id != npc.SpawnNodeId && id != destinationNodeId && id != nextDestinationNodeId).ToList();
+                    var randomNodes = NodeManager.GetNodesWithConditions(conditions).Where(n => n.NodeId != npc.SpawnNodeId && n.NodeId != destinationNodeId && n.NodeId != nextDestinationNodeId).ToList();
 
                     Dictionary<string, string> routeNav = new Dictionary<string, string>
                     {
                         {"ClosestNodeId", NodeManager.GetClosestNode(npc.Grid.Behavior.RemoteControl.GetPosition(), conditions)?.NodeId},
-                        {"RandomNodeId", randomNodeIds.Count > 0 ? randomNodeIds[_random.Next(randomNodeIds.Count)] : null},
+                        {"RandomNodeId", randomNodes.Count > 0 ? randomNodes[_random.Next(randomNodes.Count)].NodeId : null},
                         {"DestinationNodeId", NodeManager.GetNode(destinationNodeId)?.NodeId},
                         {"NextDestinationNodeId", NodeManager.GetNode(nextDestinationNodeId)?.NodeId},
                     };

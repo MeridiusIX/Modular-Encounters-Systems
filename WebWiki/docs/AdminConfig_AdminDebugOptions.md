@@ -8,6 +8,7 @@ Here is a list of command categories:
 [**Create**](#create)  
 [**Debug**](#debug)  
 [**Info**](#info)  
+[**Route Navigation**](#route-navigation)  
 [**Spawn**](#spawn)  
 [**SpawnDebug**](#spawndebug)  
 
@@ -359,6 +360,56 @@ Here is a list of command categories:
 |XML:|`N/A`|
 |Chat Command:|`/MES.Info.GetZones`|
 |Description:|This chat command will get a list of the current zones and save it to your clipboard.|
+
+# Route Navigation
+
+|Setting:|Route Navigation Overview|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV`<br />`/MES.RNAV.Overview`|
+|Description:|Writes an overview of the current network to the clipboard.|
+
+|Setting:|Create Node or Route|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Create`|
+|Description:|Writes an overview of the usage of the Create-command to the clipboard.|
+
+|Setting:|Edit Node or Route|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Edit`|
+|Description:|Writes an overview of the usage of the Edit-command to the clipboard.|
+
+|Setting:|Delete Node or Route|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Delete`|
+|Description:|Writes an overview of the usage of the Delete-command to the clipboard.|
+
+|Setting:|Export Nodes or Routes|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Export`|
+|Description:|Writes an overview of the usage of the Export-command to the clipboard.|
+
+|Setting:|Reset Route Navigation Network|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Reset`|
+|Description:|Writes an overview of the usage of the Reset-command to the clipboard.|
+
+|Setting:|Diagnose Route Navigation Network|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Diagnose`|
+|Description:|Writes an overview of the usage of the Diagnose-command to the clipboard.|
+
+|Setting:|Visualize Nodes or Routes|
+|:----|:----|
+|XML:|`N/A`|
+|Chat Command:|`/MES.RNAV.Visualize`|
+|Description:|Writes an overview of the usage of the Visualize-command to the clipboard.|
 
 # Spawn
 

@@ -963,6 +963,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.PlanetRelative.false").AppendLine();
             sb.AppendLine();
 
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].Radius.[Value]                   ").Append("Sets the radius of the node in meters. The WaypointTolerance of an encounter is added to it to determine when the node counts as reached.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.Radius.20").AppendLine();
+            sb.AppendLine();
+
             sb.Append("- /MES.RNAV.Edit.Node.[Node ID].NodeReservationDistance.[Value]  ").Append("Sets the distance in meters from the radius of a node at which encounters wait until the node is free.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.NodeReservationDistance.100").AppendLine();
             sb.AppendLine();
@@ -997,6 +1001,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             sb.Append("- /MES.RNAV.Edit.Route.[Route ID].PlanetRelative.[Value]         ").Append("Sets the route to be relative to the closest planet (true) or relative to the worldspace (false).").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.PlanetRelative.false").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Route.[Route ID].Bidirectional.[Value]          ").Append("Sets whether encounters can traverse the route in both directions (true) or only from its start node to its end node (false).").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.Bidirectional.true").AppendLine();
+            sb.AppendLine();
+
+            sb.Append("- /MES.RNAV.Edit.Route.[Route ID].RequiresFlying.[Value]         ").Append("Sets whether only encounters that can navigate flying routes can traverse the route.").AppendLine();
+            sb.Append("  - Example: /MES.RNAV.Edit.Route.Route_01.RequiresFlying.true").AppendLine();
             sb.AppendLine();
 
             sb.Append("- /MES.RNAV.Edit.Route.[Route ID].LaneOffset.[Value]             ").Append("Sets the distance in meters of each lane from the center of a bidirectional route.").AppendLine();
@@ -1117,7 +1129,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("  - Example: /MES.RNAV.Delete.Node.Node_01").AppendLine();
             sb.AppendLine();
 
-            sb.Append("- /MES.RNAV.Delete.Route.[Route ID]     ").Append("Deletes the specified route. Important: If node is not also removed from Nodes.xml, it will re-appear on load or reset.").AppendLine();
+            sb.Append("- /MES.RNAV.Delete.Route.[Route ID]     ").Append("Deletes the specified route. Important: If route is not also removed from Routes.xml, it will re-appear on load or reset.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Delete.Route.Route_01").AppendLine();
             sb.AppendLine();
             sb.AppendLine();

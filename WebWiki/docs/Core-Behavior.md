@@ -49,6 +49,7 @@ Below are the tags you are able to use in your Behavior Profiles. They are divid
 **[Nautical](#nautical)**  
 **[Passive](#passive)**  
 **[Patrol](#patrol)**  
+**[RouteNavigation](#routenavigation)**  
 **[Scout](#scout)**  
 **[Sniper](#sniper)**  
 **[Strike](#strike)**  
@@ -478,6 +479,10 @@ The Passive Behavior Type has not behavior exclusive tags at this time.
 # Patrol
 
 **Behavior Description:** This behavior allows the ship using it to patrol a random area from where the ship first spawned. The distances for this are governed by the same Offset tags that Horsefly and other behaviors use.
+
+# RouteNavigation
+
+**Behavior Description:** This behavior allows the encounter using it to navigate a pre-existing network of nodes and routes.
 
 
 # Scout

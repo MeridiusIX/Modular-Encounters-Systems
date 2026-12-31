@@ -29,7 +29,7 @@ namespace ModularEncountersSystems.Tasks
         internal readonly float _waypointWireframeThicknessMax = 15.0f;
         internal readonly MyStringId _lineMaterial = MyStringId.GetOrCompute("WeaponLaser");
 
-        // Lanes, only drawn for the closest route
+        // Lanes, only drawn for the closest route. The distance also applies to the reservation circles of nodes
         internal readonly double _laneMaxDistance = 2000;
         internal readonly double _laneLineLength = 100; // Lines are split up so that their thickness can increase with the distance
         internal readonly double _laneDotSpacing = 200;
@@ -165,7 +165,8 @@ namespace ModularEncountersSystems.Tasks
                     );
                 }
 
-                DrawReservationCircle(node, color);
+                if (distance <= _laneMaxDistance)
+                    DrawReservationCircle(node, color);
 
                 // Route Connections: From outside of radius to middlepoint between coordinate and Position
                 for (int i = 0; i < cachedNode.IncomingRoutePointsA.Count; i++)

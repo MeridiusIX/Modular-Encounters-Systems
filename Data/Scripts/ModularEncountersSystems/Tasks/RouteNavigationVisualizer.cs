@@ -27,6 +27,16 @@ namespace ModularEncountersSystems.Tasks
         internal readonly float _waypointWireframeThicknessMin = 0.25f;
         internal readonly float _waypointWireframeThicknessMax = 15.0f;
         internal readonly MyStringId _lineMaterial = MyStringId.GetOrCompute("WeaponLaser");
+
+        // Lanes, only drawn for the closest route
+        internal readonly double _laneMaxDistance = 2000;
+        internal readonly double _laneLineLength = 100; // Lines are split up so that their thickness can increase with the distance
+        internal readonly double _laneDotSpacing = 200;
+        internal readonly double _laneDotSpeed = 50;
+        internal readonly float _laneDotRadiusMin = 1.0f;
+        internal readonly float _laneDotRadiusMax = 7.0f;
+        internal readonly MyStringId _laneDotMaterial = MyStringId.GetOrCompute("WhiteDot");
+
         internal PlayerEntity _player;
         internal Dictionary<string, CachedNode> _cachedNodes;
 
@@ -53,6 +63,16 @@ namespace ModularEncountersSystems.Tasks
             internal List<Vector3D> NodeConnectionPointB = new List<Vector3D>();
             internal List<Vector3D> CoordinatePointA = new List<Vector3D>();
             internal List<Vector3D> CoordinatePointB = new List<Vector3D>();
+        }
+
+        internal CachedLane _cachedLaneToEnd;
+        internal CachedLane _cachedLaneToStart;
+
+        internal class CachedLane
+        {
+            internal List<LanePoint> Lane; // Replaced by the route whenever its lanes change
+            internal List<Vector3D> Points = new List<Vector3D>();
+            internal List<double> Distances = new List<double>(); // Distance of each point from the first one along the lane
         }
 
         public RouteNavigationVisualizer(PlayerEntity player)
@@ -86,7 +106,10 @@ namespace ModularEncountersSystems.Tasks
                 VisualizeNodes();
 
             if (container.RouteNavRoutesVisualized)
+            {
                 VisualizeRoutes();
+                VisualizeLanes();
+            }
         }
 
         private void VisualizeNodes()
@@ -210,6 +233,150 @@ namespace ModularEncountersSystems.Tasks
                 for (int i = 0; i < cachedRoute.NodeConnectionPointA.Count; i++)
                     MySimpleObjectDraw.DrawLine(cachedRoute.NodeConnectionPointA[i], cachedRoute.NodeConnectionPointB[i], _lineMaterial, ref color, thicknessRoute);
             }
+        }
+
+        /// <summary>
+        /// Draws the lanes of the route closest to the camera, with dots moving along them in the direction of travel.
+        /// </summary>
+        private void VisualizeLanes()
+        {
+            Vector3D camera = MyAPIGateway.Session.Camera.Position;
+            Behavior.Subsystems.AutoPilot.Route route = GetClosestRoute(camera);
+            if (route == null)
+                return;
+
+            var color = (VRageMath.Vector4)(route.Active ? RouteNavigationSystem.RouteColor : RouteNavigationSystem.RouteColorInactive);
+
+            // The lane of a one-way route is identical to the line that is already drawn for the route.
+            bool drawLines = route.Bidirectional || route.RouteType == RouteType.CoordinateTransition || route.Coordinates.Count == 0;
+
+            _cachedLaneToEnd = GetCachedLane(_cachedLaneToEnd, route, route.StartNode, route.EndNode);
+            DrawLane(_cachedLaneToEnd, camera, color, drawLines, route.Active);
+
+            if (!route.Bidirectional)
+                return;
+
+            _cachedLaneToStart = GetCachedLane(_cachedLaneToStart, route, route.EndNode, route.StartNode);
+            DrawLane(_cachedLaneToStart, camera, color, drawLines, route.Active);
+        }
+
+        private void DrawLane(CachedLane lane, Vector3D camera, VRageMath.Vector4 color, bool drawLines, bool moving)
+        {
+            double totalDistance = lane.Distances[lane.Distances.Count - 1];
+            double firstDot = moving
+                ? MyAPIGateway.Session.GameplayFrameCounter / 60.0 * _laneDotSpeed % _laneDotSpacing
+                : Math.Min(_laneDotSpacing, totalDistance) / 2;
+
+            for (int i = 0; i < lane.Points.Count - 1; i++)
+            {
+                double length = lane.Distances[i + 1] - lane.Distances[i];
+                if (length < 0.01)
+                    continue;
+
+                Vector3D direction = (lane.Points[i + 1] - lane.Points[i]) / length;
+
+                // The part of the segment that is within range of the camera
+                double closest = Vector3D.Dot(camera - lane.Points[i], direction);
+                double distanceSquared = Vector3D.DistanceSquared(camera, lane.Points[i] + direction * closest);
+                if (distanceSquared >= _laneMaxDistance * _laneMaxDistance)
+                    continue;
+
+                double range = Math.Sqrt(_laneMaxDistance * _laneMaxDistance - distanceSquared);
+                double from = Math.Max(0, closest - range);
+                double to = Math.Min(length, closest + range);
+                if (from >= to)
+                    continue;
+
+                if (drawLines)
+                {
+                    int lineCount = (int)Math.Ceiling((to - from) / _laneLineLength);
+                    for (int j = 0; j < lineCount; j++)
+                    {
+                        Vector3D start = lane.Points[i] + direction * MathHelper.Lerp(from, to, (double)j / lineCount);
+                        Vector3D end = lane.Points[i] + direction * MathHelper.Lerp(from, to, (double)(j + 1) / lineCount);
+                        float t = MathHelper.Clamp((float)(Vector3D.Distance(camera, (start + end) / 2) / _maxDistance), 0f, 1f);
+
+                        MySimpleObjectDraw.DrawLine(start, end, _lineMaterial, ref color, MathHelper.Lerp(_routeConnectionThicknessMin, _routeConnectionThicknessMax, t));
+                    }
+                }
+
+                double dot = firstDot + Math.Ceiling((lane.Distances[i] + from - firstDot) / _laneDotSpacing) * _laneDotSpacing;
+                for (; dot < lane.Distances[i] + to; dot += _laneDotSpacing)
+                    DrawLaneDot(lane.Points[i] + direction * (dot - lane.Distances[i]), camera);
+            }
+        }
+
+        private void DrawLaneDot(Vector3D position, Vector3D camera)
+        {
+            float t = MathHelper.Clamp((float)(Vector3D.Distance(camera, position) / _laneMaxDistance), 0f, 1f);
+            float radius = MathHelper.Lerp(_laneDotRadiusMin, _laneDotRadiusMax, t);
+
+            MyTransparentGeometry.AddPointBillboard(_laneDotMaterial, VRageMath.Vector4.One, position, radius, 0);
+        }
+
+        private Behavior.Subsystems.AutoPilot.Route GetClosestRoute(Vector3D position)
+        {
+            Behavior.Subsystems.AutoPilot.Route closestRoute = null;
+            double closestDistance = _laneMaxDistance;
+
+            foreach (var route in RouteManager.Routes.Values)
+            {
+                if (route.StartNode == null || route.EndNode == null)
+                    continue;
+
+                Vector3D previous = route.StartNode.Position;
+                for (int i = 0; i <= route.Coordinates.Count; i++)
+                {
+                    Vector3D next = i < route.Coordinates.Count ? route.Coordinates[i] : route.EndNode.Position;
+                    double distance = GetDistanceToSegment(position, previous, next);
+                    if (distance < closestDistance)
+                    {
+                        closestDistance = distance;
+                        closestRoute = route;
+                    }
+
+                    previous = next;
+                }
+            }
+
+            return closestRoute;
+        }
+
+        private double GetDistanceToSegment(Vector3D position, Vector3D start, Vector3D end)
+        {
+            Vector3D segment = end - start;
+            double t = Vector3D.Dot(position - start, segment);
+            if (t <= 0)
+                return Vector3D.Distance(position, start);
+
+            double lengthSquared = segment.LengthSquared();
+            if (t >= lengthSquared)
+                return Vector3D.Distance(position, end);
+
+            return Vector3D.Distance(position, start + segment * (t / lengthSquared));
+        }
+
+        private CachedLane GetCachedLane(CachedLane cachedLane, Behavior.Subsystems.AutoPilot.Route route, Node from, Node to)
+        {
+            List<LanePoint> lane = route.GetLane(to);
+            if (cachedLane != null && cachedLane.Lane == lane)
+                return cachedLane;
+
+            cachedLane = new CachedLane()
+            {
+                Lane = lane
+            };
+
+            cachedLane.Points.Add(from.Position);
+            foreach (var point in lane)
+                cachedLane.Points.Add(point.Position);
+            cachedLane.Points.Add(to.Position);
+
+            cachedLane.Distances.Add(0);
+            for (int i = 1; i < cachedLane.Points.Count; i++)
+                cachedLane.Distances.Add(cachedLane.Distances[i - 1] + Vector3D.Distance(cachedLane.Points[i - 1], cachedLane.Points[i]));
+
+            return cachedLane;
         }
 
         private CachedNode GetCachedNode(Node node)

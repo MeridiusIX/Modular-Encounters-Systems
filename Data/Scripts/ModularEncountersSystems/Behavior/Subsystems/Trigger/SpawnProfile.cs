@@ -110,6 +110,9 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		[ProtoMember(33)]
 		public Dictionary<string, string> CustomCountersVariablesReferences;
 
+		[ProtoMember(34)]
+		public string SpawnNodeId;
+
 		[ProtoIgnore]
 		public MatrixD CurrentPositionMatrix;
 
@@ -175,6 +178,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
             CustomCountersVariables = new Dictionary<string, int>();
             TransferCustomCountersVariables = new List<string>();
             CustomCountersVariablesReferences = new Dictionary<string, string>();
+
+            SpawnNodeId = "";
 
 		}
 
@@ -483,6 +488,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 					if (tag.Contains("[CustomCountersVariablesReferences:") == true){
 
 						TagParse.TagStringStringDictCheck(tag, ref CustomCountersVariablesReferences);
+
+					}
+
+					//SpawnNodeId
+					if (tag.Contains("[SpawnNodeId:") == true) {
+
+						TagParse.TagStringCheck(tag, ref SpawnNodeId);
 
 					}
 

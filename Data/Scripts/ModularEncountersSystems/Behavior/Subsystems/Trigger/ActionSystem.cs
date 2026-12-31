@@ -1948,18 +1948,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                         state.NextDestinationNodeIdOverride = nodeId;
                 }
 
-                lastAction = "SetSpawnNodeId";
-                if (actions.SetSpawnNodeId != "")
-                {
-                    var state = _behavior.AutoPilot.State;
-                    var npc = _behavior.CurrentGrid?.Npc;
-                    var nodeId = TextVariableHelper.ProcessTextVariables(actions.SetSpawnNodeId, npc);
-                    if (NodeManager.GetNode(nodeId) == null)
-                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Spawn Node: Node '{nodeId}' does not exist.", BehaviorDebugEnum.Error);
-                    else if (npc != null)
-                        npc.SpawnNodeId = nodeId;
-                }
-
                 lastAction = "SetCanNavigateFlyingRoutes";
                 if (actions.SetCanNavigateFlyingRoutes)
                 {

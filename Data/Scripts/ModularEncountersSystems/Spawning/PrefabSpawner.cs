@@ -223,7 +223,7 @@ namespace ModularEncountersSystems.Spawning {
 
                 npcData.DestinationNodeId = spawnCollection.Conditions.DestinationNodeId;
                 npcData.NextDestinationNodeId = spawnCollection.Conditions.NextDestinationNodeId;
-                npcData.SpawnNodeId = spawnCollection.Conditions.SpawnNodeId;
+                npcData.SpawnNodeId = !string.IsNullOrWhiteSpace(spawnCollection.SpawnNodeId) ? spawnCollection.SpawnNodeId : spawnCollection.Conditions.SpawnNodeId;
 
                 npcData.ParentId = spawnCollection.ParentId;
 

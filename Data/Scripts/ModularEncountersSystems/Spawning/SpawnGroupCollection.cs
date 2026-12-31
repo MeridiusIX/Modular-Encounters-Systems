@@ -96,6 +96,8 @@ namespace ModularEncountersSystems.Spawning {
 
         public long ParentId;
 
+        public string SpawnNodeId;
+
         public Dictionary<string, int> CustomCountersVariables;
 
 		public SpawnGroupCollection() {
@@ -140,6 +142,7 @@ namespace ModularEncountersSystems.Spawning {
 			RestrictedZoneModIDs = new List<ulong>();
 
 			ParentId = 0;
+			SpawnNodeId = "";
 			CustomCountersVariables = new Dictionary<string, int>();
 
 		}

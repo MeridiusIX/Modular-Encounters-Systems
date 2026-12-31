@@ -262,7 +262,7 @@ namespace ModularEncountersSystems.Spawning {
 
 		}
 
-		public static bool CalculateSpawn(Vector3D coords, string source, SpawningType type = SpawningType.None, bool forceSpawn = false, bool adminSpawn = false, List<string> eligibleNames = null, string factionOverride = null, MatrixD spawnMatrix = new MatrixD(), Vector3D customVelocity = new Vector3D(), bool ignoreSafetyChecks = false, long ownerOverride = -1, long eventInstance = -1, string context = null, long parentId = 0, Dictionary<string, int> customCountersVariables = null, long playerIdentityId = 0) {
+		public static bool CalculateSpawn(Vector3D coords, string source, SpawningType type = SpawningType.None, bool forceSpawn = false, bool adminSpawn = false, List<string> eligibleNames = null, string factionOverride = null, MatrixD spawnMatrix = new MatrixD(), Vector3D customVelocity = new Vector3D(), bool ignoreSafetyChecks = false, long ownerOverride = -1, long eventInstance = -1, string context = null, long parentId = 0, Dictionary<string, int> customCountersVariables = null, long playerIdentityId = 0, string spawnNodeId = "") {
 
 			SpawnLogger.Write("Spawn Request Received From: " + source, SpawnerDebugEnum.Spawning);
 
@@ -353,6 +353,7 @@ namespace ModularEncountersSystems.Spawning {
 			spawnGroupCollection.OwnerOverride = ownerOverride;
             spawnGroupCollection.EventInstanceId = eventInstance;
             spawnGroupCollection.ParentId = parentId;
+            spawnGroupCollection.SpawnNodeId = spawnNodeId;
 
             if  (customCountersVariables != null) {
                 foreach (var counterVar in customCountersVariables)

@@ -92,7 +92,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             while (openSet.Count > 0)
             {
-                Node current = GetLowestCostNode(openSet, gScore, destination);
+                Node current = GetLowestCostNode(openSet, gScore);
 
                 if (current == destination)
                 {
@@ -151,14 +151,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 openSet.Add(nextNode);
         }
 
-        private static Node GetLowestCostNode(List<Node> openSet, Dictionary<Node, double> gScore, Node destination)
+        private static Node GetLowestCostNode(List<Node> openSet, Dictionary<Node, double> gScore)
         {
             Node lowestNode = null;
             double lowestScore = double.MaxValue;
 
             foreach (var node in openSet)
             {
-                double score = gScore[node] + GetHeuristic(node, destination);
+                double score = gScore[node];
 
                 if (score < lowestScore)
                 {
@@ -168,11 +168,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             return lowestNode;
-        }
-
-        private static double GetHeuristic(Node current, Node destination)
-        {
-            return Vector3D.Distance(current.Position, destination.Position);
         }
 
         private static bool NodeAllowed(Node node, TravelConditions conditions)
@@ -237,8 +232,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             pathNodes.Reverse();
             pathRoutes.Reverse();
 
-            // Create a separate remaining path for every node.
-            for (int i = 0; i < pathNodes.Count; i++)
+            // Create a separate remaining path for every node except the destination.
+            for (int i = 0; i < pathNodes.Count - 1; i++)
             {
                 Node cacheNode = pathNodes[i];
 

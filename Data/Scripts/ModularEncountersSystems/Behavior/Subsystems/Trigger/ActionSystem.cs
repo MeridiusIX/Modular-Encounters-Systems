@@ -1929,10 +1929,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     var state = _behavior.AutoPilot.State;
                     var npc = _behavior.CurrentGrid?.Npc;
-                    if (NodeManager.GetNode(actions.SetDestinationNodeId) == null)
-                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    var nodeId = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, npc);
+                    if (NodeManager.GetNode(nodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{nodeId}' does not exist.", BehaviorDebugEnum.Error);
                     else
-                        state.DestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetDestinationNodeId, npc);
+                        state.DestinationNodeIdOverride = nodeId;
                 }
 
                 lastAction = "SetNextDestinationNodeId";
@@ -1940,10 +1941,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     var state = _behavior.AutoPilot.State;
                     var npc = _behavior.CurrentGrid?.Npc;
-                    if (NodeManager.GetNode(actions.SetNextDestinationNodeId) == null)
-                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetNextDestinationNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    var nodeId = TextVariableHelper.ProcessTextVariables(actions.SetNextDestinationNodeId, npc);
+                    if (NodeManager.GetNode(nodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Next Destination Node: Node '{nodeId}' does not exist.", BehaviorDebugEnum.Error);
                     else
-                        state.NextDestinationNodeIdOverride = TextVariableHelper.ProcessTextVariables(actions.SetNextDestinationNodeId, npc);
+                        state.NextDestinationNodeIdOverride = nodeId;
                 }
 
                 lastAction = "SetSpawnNodeId";
@@ -1951,10 +1953,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 {
                     var state = _behavior.AutoPilot.State;
                     var npc = _behavior.CurrentGrid?.Npc;
-                    if (NodeManager.GetNode(actions.SetSpawnNodeId) == null)
-                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Destination Node: Node '{actions.SetSpawnNodeId}' does not exist.", BehaviorDebugEnum.Error);
+                    var nodeId = TextVariableHelper.ProcessTextVariables(actions.SetSpawnNodeId, npc);
+                    if (NodeManager.GetNode(nodeId) == null)
+                        BehaviorLogger.Write(actions.ProfileSubtypeId + $" Cannot Set Spawn Node: Node '{nodeId}' does not exist.", BehaviorDebugEnum.Error);
                     else if (npc != null)
-                        npc.SpawnNodeId = TextVariableHelper.ProcessTextVariables(actions.SetSpawnNodeId, npc);
+                        npc.SpawnNodeId = nodeId;
                 }
 
                 lastAction = "SetCanNavigateFlyingRoutes";

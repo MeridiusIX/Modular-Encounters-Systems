@@ -84,7 +84,7 @@ namespace ModularEncountersSystems.Helpers
                 }
 
                 marker = "{RouteNav.";
-                if (output.Contains(marker))
+                if (output.Contains(marker) && npc.Grid?.Behavior != null)
                 {
                     var state = npc.Grid.Behavior.AutoPilot.State;
                     var data = npc.Grid.Behavior.AutoPilot.Data;
@@ -95,12 +95,16 @@ namespace ModularEncountersSystems.Helpers
                         ExcludedTags = state.ExcludedRouteNavigationTagsOverride.Active ? state.ExcludedRouteNavigationTagsOverride.Value : data.ExcludedTags,
                     };
 
+                    string destinationNodeId = !string.IsNullOrWhiteSpace(state.DestinationNodeIdOverride) ? state.DestinationNodeIdOverride : npc.DestinationNodeId;
+                    string nextDestinationNodeId = !string.IsNullOrWhiteSpace(state.NextDestinationNodeIdOverride) ? state.NextDestinationNodeIdOverride : npc.NextDestinationNodeId;
+                    var randomNodeIds = NodeManager.Nodes.Keys.Where(id => id != npc.SpawnNodeId && id != destinationNodeId && id != nextDestinationNodeId).ToList();
+
                     Dictionary<string, string> routeNav = new Dictionary<string, string>
                     {
-                        {"ClosestNodeId", NodeManager.GetClosestNode(npc.Grid.Behavior.RemoteControl.GetPosition(), conditions).NodeId},
-                        {"RandomNodeId", NodeManager.Nodes.Values.ElementAt(_random.Next(NodeManager.Nodes.Count)).NodeId},
-                        {"DestinationNodeId", NodeManager.GetNode(!string.IsNullOrWhiteSpace(state.DestinationNodeIdOverride) ? state.DestinationNodeIdOverride : npc.DestinationNodeId)?.NodeId},
-                        {"NextDestinationNodeId", NodeManager.GetNode(!string.IsNullOrWhiteSpace(state.NextDestinationNodeIdOverride) ? state.NextDestinationNodeIdOverride : npc.NextDestinationNodeId)?.NodeId},
+                        {"ClosestNodeId", NodeManager.GetClosestNode(npc.Grid.Behavior.RemoteControl.GetPosition(), conditions)?.NodeId},
+                        {"RandomNodeId", randomNodeIds.Count > 0 ? randomNodeIds[_random.Next(randomNodeIds.Count)] : null},
+                        {"DestinationNodeId", NodeManager.GetNode(destinationNodeId)?.NodeId},
+                        {"NextDestinationNodeId", NodeManager.GetNode(nextDestinationNodeId)?.NodeId},
                     };
 
                     foreach (KeyValuePair<string, string> rn in routeNav)

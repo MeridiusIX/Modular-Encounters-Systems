@@ -460,6 +460,9 @@ namespace ModularEncountersSystems.World {
         [ProtoMember(54)]
         public string SpawnNodeId;
 
+        [ProtoMember(55)]
+        public bool JoinedRouteNetwork;
+
         //Non-Serialized Data
         [ProtoIgnore]
 		public Dictionary<string, Vector3D> CustomVector3Ds;
@@ -638,6 +641,7 @@ namespace ModularEncountersSystems.World {
 			Bots = new List<BotEntity>();
 			VoxelMapIds = new List<long>();
             SpawnNodeId = "";
+            JoinedRouteNetwork = false;
 			CustomVector3Ds = new Dictionary<string, Vector3D>();
 			CustomVector3DsSerializeable = new List<KeyValuePair<string, Vector3D>>();
 

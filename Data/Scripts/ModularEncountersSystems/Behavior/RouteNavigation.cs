@@ -165,7 +165,7 @@ namespace ModularEncountersSystems.Behavior
             if (_stage == NavigationStage.Uninitialized && _behavior.Mode != BehaviorMode.Retreat)
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Resuming Route Navigation from current position.", BehaviorDebugEnum.AutoPilot);
-                InitializeNavigation(true);
+                InitializeNavigation();
                 return;
             }
 
@@ -197,6 +197,13 @@ namespace ModularEncountersSystems.Behavior
             if (_destinationNode != null && _destinationNode.NodeId != DestinationNodeId)
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Detected change in DestinationNodeId. Re-initializing.", BehaviorDebugEnum.AutoPilot);
+                InitializeNavigation();
+                return;
+            }
+
+            if ((_behavior.Mode == BehaviorMode.ApproachTarget || _behavior.Mode == BehaviorMode.EngageTarget) && !_behavior.AutoPilot.Targeting.HasTarget())
+            {
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Lost target. Returning to the network.", BehaviorDebugEnum.AutoPilot);
                 InitializeNavigation();
                 return;
             }
@@ -274,18 +281,29 @@ namespace ModularEncountersSystems.Behavior
 
                 switch (_stage)
                 {
+                    case NavigationStage.NoDestination:
+                        _behavior.ChangeCoreBehaviorMode(BehaviorMode.Idle);
+                        break;
+
+                    case NavigationStage.ApproachingNetwork:
+                        if (_entryRoute != null)
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _entryCoordinateIndex));
+                        else
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_currentNode));
+                        break;
+
                     case NavigationStage.FollowingRoute:
                         if (_approachingNode)
                             ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                         else
-                            ActivateNextRouteCoordinate();
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _routeCoordinateIndex));
                         break;
 
                     case NavigationStage.FollowingPath:
                         if (_approachingNode)
                             ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
                         else if (_currentRoute != null)
-                            ActivateNextPathCoordinate();
+                            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _routeCoordinateIndex));
                         else
                             AdvanceAlongPath();
                         break;
@@ -307,8 +325,8 @@ namespace ModularEncountersSystems.Behavior
         /// <summary>
         /// The initialization of the behavior. Processes the destination and spawn nodes, the entrypoint if the encounter did not spawn on a node.
         /// </summary>
-        /// <param name="ignoreSpawnNode">Start from the current position even if a spawn node is configured, for encounters that already left it.</param>
-        private void InitializeNavigation(bool ignoreSpawnNode = false)
+        /// <param name="startNode">The node the encounter is currently at. If null, it first flies to the spawn node or the closest network entry point.</param>
+        private void InitializeNavigation(Node startNode = null)
         {
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Initializing Route Navigation.", BehaviorDebugEnum.AutoPilot);
 
@@ -347,17 +365,30 @@ namespace ModularEncountersSystems.Behavior
 
             PathRequest request = CreatePathRequest();
 
+            _behavior.CurrentGrid.Npc.Update();
+
+            if (startNode != null)
+            {
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Starting pathing from node '{startNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+                BeginPathFromNode(startNode, request);
+                return;
+            }
+
             // An explicitly configured spawn node takes priority over finding the closest network entry point.
-            if (!ignoreSpawnNode && !string.IsNullOrWhiteSpace(SpawnNodeId))
+            if (!_behavior.CurrentGrid.Npc.JoinedRouteNetwork && !string.IsNullOrWhiteSpace(SpawnNodeId))
             {
                 _currentNode = NodeManager.GetNode(SpawnNodeId);
 
-                if (_currentNode == null)
-                    return;
+                if (_currentNode != null)
+                {
+                    _stage = NavigationStage.ApproachingNetwork;
 
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Starting pathing from SpawnNode.", BehaviorDebugEnum.AutoPilot);
-                BeginPathFromNode(_currentNode, request);
-                return;
+                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Approaching spawn node '{_currentNode.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+                    ActivateWaypoint(GetAdjustedWaypointPosition(_currentNode));
+                    return;
+                }
+
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Spawn node '{SpawnNodeId}' does not exist. Using the closest network entry point instead.", BehaviorDebugEnum.Error, true);
             }
 
             // The encounter did not spawn on a configured node. Find the closest eligible node or actual route coordinate.
@@ -437,7 +468,7 @@ namespace ModularEncountersSystems.Behavior
                 }
             }
 
-            if (_behavior.AutoPilot.Targeting.HasTarget())
+            if (_behavior.Mode == BehaviorMode.ApproachWaypoint && _behavior.AutoPilot.Targeting.HasTarget())
             {
                 BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Found target.", BehaviorDebugEnum.AutoPilot);
                 _behavior.ChangeCoreBehaviorMode(BehaviorMode.ApproachTarget);
@@ -538,6 +569,10 @@ namespace ModularEncountersSystems.Behavior
         /// </summary>
         private void JoinNetwork()
         {
+            // The spawn node only applies until the encounter has joined the network.
+            _behavior.CurrentGrid.Npc.JoinedRouteNetwork = true;
+            _behavior.CurrentGrid.Npc.Update();
+
             PathRequest request = CreatePathRequest();
             if (_entryRoute == null)
             {
@@ -854,12 +889,15 @@ namespace ModularEncountersSystems.Behavior
             if (_nextDestinationNode == _destinationNode)
                 return false;
 
-            _destinationNode = _nextDestinationNode;
-            _behavior.CurrentGrid.Npc.DestinationNodeId = _destinationNode.NodeId;
+            Node reachedNode = _destinationNode;
+
+            _behavior.CurrentGrid.Npc.DestinationNodeId = _nextDestinationNode.NodeId;
             _behavior.CurrentGrid.Npc.NextDestinationNodeId = "";
+            _behavior.AutoPilot.State.DestinationNodeIdOverride = "";
+            _behavior.AutoPilot.State.NextDestinationNodeIdOverride = "";
 
             _behavior.BehaviorTriggerE = true;
-            InitializeNavigation();
+            InitializeNavigation(reachedNode);
             return true;
         }
 

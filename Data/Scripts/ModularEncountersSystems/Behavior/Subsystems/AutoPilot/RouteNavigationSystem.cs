@@ -191,6 +191,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             string id = array[2];
             PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
 
+            if (player == null)
+            {
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = $"Cannot create '{id}' - no active player character found.";
+                return;
+            }
+
             if (array[1].Equals("Node", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Nodes", StringComparison.OrdinalIgnoreCase))
             {
                 if (NodeManager.Nodes.ContainsKey(id))
@@ -356,7 +363,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     else if (!node.PlanetRelative && value)
                     {
                         var planet = PlanetManager.GetNearestPlanet(node.Position);
-                        planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                        planet = planet != null && planet.IsPositionInRange(node.Position) ? planet : null;
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -620,7 +627,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     else if (!route.PlanetRelative && value)
                     {
                         var planet = PlanetManager.GetNearestPlanet(route.Coordinates[0]);
-                        planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                        planet = planet != null && planet.IsPositionInRange(route.Coordinates[0]) ? planet : null;
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -782,6 +789,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     string operation = array[5];
                     if (operation.Equals("Set", StringComparison.OrdinalIgnoreCase))
                     {
+                        if (player == null)
+                        {
+                            msg.Mode = ChatMsgMode.ReturnMessage;
+                            msg.ReturnMessage = "Cannot set coordinate - no active player character found.";
+                            return;
+                        }
+
                         if (route.PlanetRelative)
                         {
                             var planet = PlanetManager.GetPlanetWithName(route.PlanetName);
@@ -948,7 +962,6 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
 
             string id = array[2];
-            PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
 
             if (array[1].Equals("Node", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Nodes", StringComparison.OrdinalIgnoreCase))
             {
@@ -960,7 +973,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 NodeManager.RemoveNode(id);
-                NodeManager.UpdateVisualization(player);
+                foreach (var p in PlayerManager.Players)
+                    NodeManager.UpdateVisualization(p);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Deleted node '{id}'. Important: If node remains in Nodes.xml it will re-appear on load or reset.";
@@ -976,7 +990,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 RouteManager.RemoveRoute(id);
-                RouteManager.UpdateVisualization(player);
+                foreach (var p in PlayerManager.Players)
+                    RouteManager.UpdateVisualization(p);
 
                 msg.Mode = ChatMsgMode.ReturnMessage;
                 msg.ReturnMessage = $"Deleted route '{id}'. Important: If route remains in Routes.xml it will re-appear on load or reset.";
@@ -1410,6 +1425,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             string valueText = array[2];
             PlayerEntity player = PlayerManager.GetPlayerWithIdentityId(msg.PlayerId);
+
+            if (player == null)
+            {
+                msg.Mode = ChatMsgMode.ReturnMessage;
+                msg.ReturnMessage = "Cannot change visualization - no active player character found.";
+                return;
+            }
 
             if (array[1].Equals("Node", StringComparison.OrdinalIgnoreCase) || array[1].Equals("Nodes", StringComparison.OrdinalIgnoreCase))
             {

@@ -536,7 +536,7 @@ namespace ModularEncountersSystems.Behavior
             if (planet == null)
                 return node.Position;
 
-            return GetAdjustedPlanetRelativePosition(planet, node.Direction, node.Height);
+            return GetAdjustedPlanetRelativePosition(planet, node.Direction, planet.AltitudeAtPosition(node.Position));
         }
 
         /// <summary>
@@ -554,14 +554,13 @@ namespace ModularEncountersSystems.Behavior
             if (planet == null || route.PlanetRelativeCoordinates == null || index >= route.PlanetRelativeCoordinates.Count)
                 return route.Coordinates[index];
 
-            var coordinate = route.PlanetRelativeCoordinates[index];
-            return GetAdjustedPlanetRelativePosition(planet, coordinate.Direction, coordinate.Height);
+            return GetAdjustedPlanetRelativePosition(planet, route.PlanetRelativeCoordinates[index].Direction, planet.AltitudeAtPosition(route.Coordinates[index]));
         }
 
-        private Vector3D GetAdjustedPlanetRelativePosition(PlanetEntity planet, Vector3D direction, double height)
+        private Vector3D GetAdjustedPlanetRelativePosition(PlanetEntity planet, Vector3D direction, double altitude)
         {
-            double adjustedHeight = Math.Max(MinAltitude, Math.Min(height, IdealAltitude));
-            return planet.SurfaceCoordsAtPosition(planet.Center() + direction) + direction * adjustedHeight;
+            double adjustedAltitude = Math.Max(MinAltitude, Math.Min(altitude, IdealAltitude));
+            return planet.SurfaceCoordsAtPosition(planet.Center() + direction) + direction * adjustedAltitude;
         }
 
         /// <summary>

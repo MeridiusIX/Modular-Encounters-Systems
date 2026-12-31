@@ -128,7 +128,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 foreach (var c in PlanetRelativeCoordinates)
                 {
                     var surfaceCoord = planet.SurfaceCoordsAtPosition(planet.Center() + c.Direction);
-                    Coordinates.Add(surfaceCoord + c.Direction * c.Height);
+                    Coordinates.Add(planet.SurfaceCoordsAtPosition(planet.Center() + c.Direction, true) + c.Direction * c.Height); // Height is measured from the terrain, even underwater
                     SurfaceCoordinates.Add(surfaceCoord);
                 }
             }
@@ -327,6 +327,18 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 UpdateVisualization(p);
         }
 
+        /// <summary>
+        /// Surface position of a node on this route's planet. Worldspace nodes don't have one of their own.
+        /// </summary>
+        private Vector3D GetSurfacePosition(Node node)
+        {
+            if (node.PlanetName == PlanetName)
+                return node.SurfacePosition;
+
+            PlanetEntity planet = PlanetManager.GetPlanetWithName(PlanetName);
+            return planet != null ? planet.SurfaceCoordsAtPosition(planet.Center() + planet.UpAtPosition(node.Position)) : node.Position;
+        }
+
         public bool CalculateCost(bool increment = true)
         {
             if (StartNode == null || EndNode == null)
@@ -334,7 +346,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             if (RouteType == RouteType.CoordinateTransition)
             {
-                Cost = PlanetRelative ? StartNode.GetNavigationDistance(EndNode.SurfacePosition, true) : StartNode.GetNavigationDistance(EndNode.Position);
+                Cost = PlanetRelative ? Vector3D.Distance(GetSurfacePosition(StartNode), GetSurfacePosition(EndNode)) : Vector3D.Distance(StartNode.Position, EndNode.Position);
                 OnRouteChanged(increment);
                 return true;
             }
@@ -344,7 +356,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             double cost = 0;
             Vector3D previousPosition = StartNode.Position;
-            Vector3D previousSurfacePosition = StartNode.SurfacePosition;
+            Vector3D previousSurfacePosition = PlanetRelative ? GetSurfacePosition(StartNode) : Vector3D.Zero;
 
             for (int i = 0; i < Coordinates.Count; i++)
             {
@@ -353,7 +365,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 previousSurfacePosition = PlanetRelative ? SurfaceCoordinates[i] : Vector3D.Zero;
             }
 
-            cost += PlanetRelative ? EndNode.GetNavigationDistance(previousSurfacePosition, true) : EndNode.GetNavigationDistance(previousPosition);
+            cost += PlanetRelative ? Vector3D.Distance(GetSurfacePosition(EndNode), previousSurfacePosition) : Vector3D.Distance(EndNode.Position, previousPosition);
             Cost = cost;
 
             OnRouteChanged(increment);
@@ -381,7 +393,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     previousSurfacePosition = PlanetRelative ? SurfaceCoordinates[i] : Vector3D.Zero;
                 }
 
-                cost += PlanetRelative ? StartNode.GetNavigationDistance(previousSurfacePosition, true) : StartNode.GetNavigationDistance(previousPosition);
+                cost += PlanetRelative ? Vector3D.Distance(GetSurfacePosition(StartNode), previousSurfacePosition) : Vector3D.Distance(StartNode.Position, previousPosition);
             }
             else
             {
@@ -392,7 +404,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     previousSurfacePosition = PlanetRelative ? SurfaceCoordinates[i] : Vector3D.Zero;
                 }
 
-                cost += PlanetRelative ? EndNode.GetNavigationDistance(previousSurfacePosition, true) : EndNode.GetNavigationDistance(previousPosition);
+                cost += PlanetRelative ? Vector3D.Distance(GetSurfacePosition(EndNode), previousSurfacePosition) : Vector3D.Distance(EndNode.Position, previousPosition);
             }
 
             return cost;

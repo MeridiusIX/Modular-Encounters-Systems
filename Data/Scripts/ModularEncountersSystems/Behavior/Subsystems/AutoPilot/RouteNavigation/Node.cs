@@ -115,7 +115,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 }
 
                 var surfaceCoord = planet.SurfaceCoordsAtPosition(planet.Center() + Direction);
-                Position = surfaceCoord + Direction * Height;
+                Position = planet.SurfaceCoordsAtPosition(planet.Center() + Direction, true) + Direction * Height; // Height is measured from the terrain, even underwater
                 SurfacePosition = surfaceCoord;
             }
             else

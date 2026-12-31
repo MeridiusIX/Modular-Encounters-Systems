@@ -8,6 +8,7 @@ using ModularEncountersSystems.Files;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
 using Sandbox.Game;
+using Sandbox.ModAPI;
 using VRageMath;
 
 namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
@@ -66,6 +67,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
         }
 
         private HashSet<ShortestPath> _dependentPaths = new HashSet<ShortestPath>();
+
+        private List<NodeReservation> _reservations = new List<NodeReservation>();
 
         public Node(string nodeId)
         {
@@ -446,6 +449,76 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             OnRoutesChanged(true);
         }
 
+        /// <summary>
+        /// Adds an encounter to the reservations of this node. Encounters already at the node go before those with priority, which go before all others.
+        /// </summary>
+        public NodeReservation AddReservation(IBehavior behavior, bool priority, bool arrived)
+        {
+            UpdateReservations();
+
+            var reservation = new NodeReservation(this, behavior, priority, arrived);
+            int index = 0;
+
+            if (_reservations.Count > 0)
+            {
+                // Only an encounter that is already at the node takes it from one that is still on its way.
+                if (arrived && !_reservations[0].Arrived)
+                    _reservations[0].GrantedTime = null;
+                else
+                    index = 1;
+            }
+
+            while (index < _reservations.Count && _reservations[index].Rank <= reservation.Rank)
+                index++;
+
+            _reservations.Insert(index, reservation);
+            UpdateReservations();
+
+            return reservation;
+        }
+
+        public void RemoveReservation(NodeReservation reservation)
+        {
+            _reservations.Remove(reservation);
+            UpdateReservations();
+        }
+
+        public bool HasReservation(NodeReservation reservation)
+        {
+            return _reservations.Contains(reservation);
+        }
+
+        public bool IsHeldBy(NodeReservation reservation)
+        {
+            UpdateReservations();
+            return _reservations.Count > 0 && _reservations[0] == reservation;
+        }
+
+        public string GetReservationStatus(NodeReservation reservation)
+        {
+            int index = _reservations.IndexOf(reservation);
+            if (index < 0)
+                return "None";
+
+            string status = index > 0 ? $"Waiting ({index} of {_reservations.Count - 1})" : reservation.LeavingTime != null ? "Leaving" : reservation.Arrived ? "At Node" : "Approaching";
+            return reservation.Priority ? status + ", Priority" : status;
+        }
+
+        private void UpdateReservations()
+        {
+            _reservations.RemoveAll(r => r.Behavior.IsClosed() || !r.Behavior.IsAIReady());
+
+            DateTime now = MyAPIGateway.Session.GameDateTime;
+            if (_reservations.Count > 1 && _reservations[0].HasTimedOut(now))
+            {
+                BehaviorLogger.Write($"{_reservations[0].Behavior.CurrentGrid?.GridName}: Lost node '{NodeId}' after taking too long.", BehaviorDebugEnum.AutoPilot);
+                _reservations.RemoveAt(0);
+            }
+
+            if (_reservations.Count > 0 && _reservations[0].GrantedTime == null)
+                _reservations[0].GrantedTime = now;
+        }
+
         public void ClearConnectedLanes()
         {
             foreach (var inc in IncomingRoutes)
@@ -476,9 +549,16 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             if (OutgoingRoutes.Count > 0)
                 sb.Append($"{indent}  - Outgoing Routes:          ").Append(string.Join(", ", OutgoingRoutes.Select(route => route.Active ? route.RouteId : $"{route.RouteId} (Inactive)"))).AppendLine();
 
+            UpdateReservations();
+            sb.Append($"{indent}  - Reservations ({_reservations.Count}):").AppendLine();
+            foreach (var reservation in _reservations)
+                sb.Append($"{indent}    - {reservation.Behavior.CurrentGrid?.GridName} ({GetReservationStatus(reservation)})").AppendLine();
+
             sb.Append($"{indent}  - Destinations ({Destinations.Count}):").AppendLine();
             foreach (var dest in Destinations)
-                sb.Append($"{indent}  - {dest.Key.NodeId} ({dest.Value.Count} Paths)").AppendLine();
+                sb.Append($"{indent}    - {dest.Key.NodeId} ({dest.Value.Count} Paths)").AppendLine();
+
+            sb.AppendLine();
         }
 
         public void UpdateVisualization(PlayerEntity player)

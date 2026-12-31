@@ -185,6 +185,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 
         // Route Navigation
         public bool CanNavigateFlyingRoutes;
+        public bool HasNodePriority;
         public List<string> RequiredTags;
         public List<string> ExcludedTags;
 
@@ -355,6 +356,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
 			UseVelocityCollisionEvasion = BoolEnum.True;
 
             CanNavigateFlyingRoutes = true;
+            HasNodePriority = false;
             RequiredTags = new List<string>();
             ExcludedTags = new List<string>();
 
@@ -1273,6 +1275,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot {
             if (tag.Contains("[CanNavigateFlyingRoutes:"))
             {
                 TagParse.TagBoolCheck(tag, ref CanNavigateFlyingRoutes);
+            }
+
+            if (tag.Contains("[HasNodePriority:"))
+            {
+                TagParse.TagBoolCheck(tag, ref HasNodePriority);
             }
 
             if (tag.Contains("[RequiredTags:"))

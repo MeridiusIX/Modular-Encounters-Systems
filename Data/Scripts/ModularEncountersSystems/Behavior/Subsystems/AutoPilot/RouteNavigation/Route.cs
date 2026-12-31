@@ -576,6 +576,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Coordinates ({Coordinates.Count}):").AppendLine();
             for (int i = 0; i < Coordinates.Count; i++)
                 sb.Append($"{indent}    - {VectorHelper.GetGPS($"Index - {i}", Coordinates[i])}").AppendLine();
+
+            sb.AppendLine();
         }
 
         public void UpdateVisualization(PlayerEntity player)

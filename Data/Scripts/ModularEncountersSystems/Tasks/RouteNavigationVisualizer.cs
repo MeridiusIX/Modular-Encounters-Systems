@@ -22,6 +22,7 @@ namespace ModularEncountersSystems.Tasks
         internal readonly double _maxDistance = 10000;
         internal readonly float _nodeConnectionThicknessMin = 0.25f;
         internal readonly float _nodeConnectionThicknessMax = 25.0f;
+        internal readonly int _nodeCircleSegments = 48;
         internal readonly float _routeConnectionThicknessMin = 0.25f;
         internal readonly float _routeConnectionThicknessMax = 25.0f;
         internal readonly float _waypointWireframeThicknessMin = 0.25f;
@@ -161,12 +162,41 @@ namespace ModularEncountersSystems.Tasks
                     );
                 }
 
+                DrawReservationCircle(node, color);
+
                 // Route Connections: From outside of radius to middlepoint between coordinate and Position
                 for (int i = 0; i < cachedNode.IncomingRoutePointsA.Count; i++)
                     MySimpleObjectDraw.DrawLine(cachedNode.IncomingRoutePointsA[i], cachedNode.IncomingRoutePointsB[i], _lineMaterial, ref color, thicknessConnection);
 
                 for (int i = 0; i < cachedNode.OutgoingRoutePointsA.Count; i++)
                     MySimpleObjectDraw.DrawLine(cachedNode.OutgoingRoutePointsA[i], cachedNode.OutgoingRoutePointsB[i], _lineMaterial, ref color, thicknessConnection);
+            }
+        }
+
+        /// <summary>
+        /// Draws the distance at which encounters wait for the node, parallel to the surface or facing the camera in space.
+        /// </summary>
+        private void DrawReservationCircle(Node node, VRageMath.Vector4 color)
+        {
+            Vector3D camera = MyAPIGateway.Session.Camera.Position;
+            Vector3D axis = node.PlanetRelative ? node.Direction : camera - node.Position;
+            if (axis.LengthSquared() < 0.01)
+                return;
+
+            axis = Vector3D.Normalize(axis);
+            Vector3D x = Vector3D.CalculatePerpendicularVector(axis);
+            Vector3D y = Vector3D.Cross(axis, x);
+            double radius = node.Radius + node.NodeReservationDistance;
+            Vector3D start = node.Position + x * radius;
+
+            for (int i = 1; i <= _nodeCircleSegments; i++)
+            {
+                double angle = MathHelper.TwoPi * i / _nodeCircleSegments;
+                Vector3D end = node.Position + (x * Math.Cos(angle) + y * Math.Sin(angle)) * radius;
+                float t = MathHelper.Clamp((float)(Vector3D.Distance(camera, (start + end) / 2) / _maxDistance), 0f, 1f);
+
+                MySimpleObjectDraw.DrawLine(start, end, _lineMaterial, ref color, MathHelper.Lerp(_nodeConnectionThicknessMin, _nodeConnectionThicknessMax, t));
+                start = end;
             }
         }
 
@@ -250,18 +280,21 @@ namespace ModularEncountersSystems.Tasks
             // The lane of a one-way route is identical to the line that is already drawn for the route.
             bool drawLines = route.Bidirectional || route.RouteType == RouteType.CoordinateTransition || route.Coordinates.Count == 0;
 
-            _cachedLaneToEnd = GetCachedLane(_cachedLaneToEnd, route, route.StartNode, route.EndNode);
+            _cachedLaneToEnd = GetCachedLane(_cachedLaneToEnd, route.GetLane(route.EndNode));
             DrawLane(_cachedLaneToEnd, camera, color, drawLines, route.Active);
 
             if (!route.Bidirectional)
                 return;
 
-            _cachedLaneToStart = GetCachedLane(_cachedLaneToStart, route, route.EndNode, route.StartNode);
+            _cachedLaneToStart = GetCachedLane(_cachedLaneToStart, route.GetLane(route.StartNode));
             DrawLane(_cachedLaneToStart, camera, color, drawLines, route.Active);
         }
 
         private void DrawLane(CachedLane lane, Vector3D camera, VRageMath.Vector4 color, bool drawLines, bool moving)
         {
+            if (lane.Points.Count < 2)
+                return;
+
             double totalDistance = lane.Distances[lane.Distances.Count - 1];
             double firstDot = moving
                 ? MyAPIGateway.Session.GameplayFrameCounter / 60.0 * _laneDotSpeed % _laneDotSpacing
@@ -356,9 +389,11 @@ namespace ModularEncountersSystems.Tasks
             return Vector3D.Distance(position, start + segment * (t / lengthSquared));
         }
 
-        private CachedLane GetCachedLane(CachedLane cachedLane, Behavior.Subsystems.AutoPilot.Route route, Node from, Node to)
+        /// <summary>
+        /// Only contains the part between the exit point and the entry point of the lane, outside of the reservation distance of both nodes.
+        /// </summary>
+        private CachedLane GetCachedLane(CachedLane cachedLane, List<LanePoint> lane)
         {
-            List<LanePoint> lane = route.GetLane(to);
             if (cachedLane != null && cachedLane.Lane == lane)
                 return cachedLane;
 
@@ -367,14 +402,20 @@ namespace ModularEncountersSystems.Tasks
                 Lane = lane
             };
 
-            cachedLane.Points.Add(from.Position);
-            foreach (var point in lane)
-                cachedLane.Points.Add(point.Position);
-            cachedLane.Points.Add(to.Position);
+            int exitPointIndex = lane.FindIndex(point => point.CoordinateIndex < 0);
+            int entryPointIndex = lane.FindLastIndex(point => point.CoordinateIndex < 0);
+            if (exitPointIndex == -1)
+                return cachedLane;
 
-            cachedLane.Distances.Add(0);
-            for (int i = 1; i < cachedLane.Points.Count; i++)
-                cachedLane.Distances.Add(cachedLane.Distances[i - 1] + Vector3D.Distance(cachedLane.Points[i - 1], cachedLane.Points[i]));
+            double distance = 0;
+            for (int i = exitPointIndex; i <= entryPointIndex; i++)
+            {
+                if (i > exitPointIndex)
+                    distance += Vector3D.Distance(lane[i - 1].Position, lane[i].Position);
+
+                cachedLane.Points.Add(lane[i].Position);
+                cachedLane.Distances.Add(distance);
+            }
 
             return cachedLane;
         }

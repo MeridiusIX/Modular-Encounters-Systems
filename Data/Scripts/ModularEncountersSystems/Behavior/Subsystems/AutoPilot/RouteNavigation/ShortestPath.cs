@@ -92,7 +92,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append($"{indent}  - Destination:              ").Append(Endpoint.NodeId).AppendLine();
             sb.Append($"{indent}  - Valid:                    ").Append(Valid).AppendLine();
             sb.Append($"{indent}  - Graph Revision:           ").Append(GraphRevision).AppendLine();
-            sb.Append($"{indent}  - Cost:                     ").Append(Cost).AppendLine();
+            sb.Append($"{indent}  - Cost:                     ").Append(Math.Round(Cost, 0)).AppendLine();
             sb.Append($"{indent}  - Cached in Nodes:          ").Append(string.Join(", ", _nodes.Select(node => node.NodeId))).AppendLine();
 
             sb.Append($"{indent}  - Routes ({_routes.Count}):").AppendLine();
@@ -100,6 +100,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             int index = 0;
             foreach (Route route in _routesToTake)
                 sb.Append($"{indent}    - Step {index++}: {route.RouteId}").AppendLine();
+
+            sb.AppendLine();
         }
     }
 }

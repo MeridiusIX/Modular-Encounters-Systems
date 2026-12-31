@@ -963,7 +963,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.PlanetRelative.false").AppendLine();
             sb.AppendLine();
 
-            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].NodeReservationDistance.[Value]  ").Append("Sets the distance in meters from the radius of a node at which encounters enter or leave the area around it.").AppendLine();
+            sb.Append("- /MES.RNAV.Edit.Node.[Node ID].NodeReservationDistance.[Value]  ").Append("Sets the distance in meters from the radius of a node at which encounters wait until the node is free.").AppendLine();
             sb.Append("  - Example: /MES.RNAV.Edit.Node.Node_01.NodeReservationDistance.100").AppendLine();
             sb.AppendLine();
 

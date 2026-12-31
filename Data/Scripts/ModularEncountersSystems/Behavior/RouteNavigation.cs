@@ -45,6 +45,9 @@ namespace ModularEncountersSystems.Behavior
         private List<LanePoint> _lane;
         private int _laneIndex;
 
+        private NodeReservation _reservation; // The node the encounter holds or waits for
+        private bool _waitingForNode;
+
         private DateTime _waitTime;
 
         private DateTime _noDestinationTimeout;
@@ -88,6 +91,7 @@ namespace ModularEncountersSystems.Behavior
         }
         public string SpawnNodeId { get { return _behavior.CurrentGrid.Npc.SpawnNodeId; } }
         public bool CanNavigateFlyingRoutes { get { return _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Active ? _behavior.AutoPilot.State.CanNavigateFlyingRoutesOverride.Value : _behavior.AutoPilot.Data.CanNavigateFlyingRoutes; } }
+        public bool HasNodePriority { get { return _behavior.AutoPilot.Data.HasNodePriority; } }
         public List<string> RequiredTags
         {
             get
@@ -129,6 +133,8 @@ namespace ModularEncountersSystems.Behavior
         {
             if (!MES_SessionCore.IsServer)
                 return;
+
+            UpdateNodeReservation();
 
             if (_behavior.Mode != BehaviorMode.Retreat && _behavior.BehaviorSettings.DoRetreat)
             {
@@ -192,9 +198,10 @@ namespace ModularEncountersSystems.Behavior
                 return;
             }
 
-            if (_destinationNode != null && _destinationNode.NodeId != DestinationNodeId)
+            // Resetting the network replaces all nodes.
+            if (_destinationNode != null && (_destinationNode.NodeId != DestinationNodeId || NodeManager.GetNode(DestinationNodeId) != _destinationNode))
             {
-                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Detected change in DestinationNodeId. Re-initializing.", BehaviorDebugEnum.AutoPilot);
+                BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Detected change in destination. Re-initializing.", BehaviorDebugEnum.AutoPilot);
                 InitializeNavigation();
                 return;
             }
@@ -295,39 +302,7 @@ namespace ModularEncountersSystems.Behavior
 
                 _behavior.BehaviorTriggerD = true;
 
-                // Resume the current navigation stage.
-                _behavior.ChangeCoreBehaviorMode(BehaviorMode.ApproachWaypoint);
-
-                switch (_stage)
-                {
-                    case NavigationStage.NoDestination:
-                    case NavigationStage.AtDestination:
-                        _behavior.ChangeCoreBehaviorMode(BehaviorMode.Idle);
-                        break;
-
-                    case NavigationStage.ApproachingNetwork:
-                        if (_entryRoute != null)
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _entryCoordinateIndex));
-                        else
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_currentNode));
-                        break;
-
-                    case NavigationStage.FollowingRoute:
-                        if (_approachingNode)
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
-                        else
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _lane[_laneIndex]));
-                        break;
-
-                    case NavigationStage.FollowingPath:
-                        if (_approachingNode)
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
-                        else if (_currentRoute != null)
-                            ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _lane[_laneIndex]));
-                        else
-                            AdvanceAlongPath();
-                        break;
-                }
+                ResumeNavigationStage();
             }
 
             if (_behavior.BehaviorActionA && _behavior.Mode != BehaviorMode.Retreat)
@@ -343,12 +318,55 @@ namespace ModularEncountersSystems.Behavior
         }
 
         /// <summary>
+        /// Continues with the current navigation stage after an interruption.
+        /// </summary>
+        private void ResumeNavigationStage()
+        {
+            _waitingForNode = false;
+            _behavior.ChangeCoreBehaviorMode(BehaviorMode.ApproachWaypoint);
+
+            switch (_stage)
+            {
+                case NavigationStage.NoDestination:
+                case NavigationStage.AtDestination:
+                    _behavior.ChangeCoreBehaviorMode(BehaviorMode.Idle);
+                    break;
+
+                case NavigationStage.ApproachingNetwork:
+                    if (_entryRoute != null)
+                        ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _entryCoordinateIndex));
+                    else
+                        ActivateWaypoint(GetAdjustedWaypointPosition(_currentNode));
+                    break;
+
+                case NavigationStage.FollowingRoute:
+                    if (_approachingNode)
+                        ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
+                    else
+                        ActivateWaypoint(GetAdjustedWaypointPosition(_entryRoute, _lane[_laneIndex]));
+                    break;
+
+                case NavigationStage.FollowingPath:
+                    if (_approachingNode)
+                        ActivateWaypoint(GetAdjustedWaypointPosition(_entryEndpoint));
+                    else if (_currentRoute != null)
+                        ActivateWaypoint(GetAdjustedWaypointPosition(_currentRoute, _lane[_laneIndex]));
+                    else
+                        AdvanceAlongPath();
+                    break;
+            }
+        }
+
+        /// <summary>
         /// The initialization of the behavior. Processes the destination and spawn nodes, the entrypoint if the encounter did not spawn on a node.
         /// </summary>
         /// <param name="startNode">The node the encounter is currently at. If null, it first flies to the spawn node or the closest network entry point.</param>
         private void InitializeNavigation(Node startNode = null)
         {
             BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Initializing Route Navigation.", BehaviorDebugEnum.AutoPilot);
+
+            if (startNode == null)
+                LeaveReservedNode();
 
             _currentNode = null;
             _destinationNode = null;
@@ -454,8 +472,41 @@ namespace ModularEncountersSystems.Behavior
         {
             Vector3D position = _behavior.RemoteControl.GetPosition();
 
-            if (HasReachedCurrentWaypoint(position))
+            bool reached = HasReachedCurrentWaypoint(position);
+
+            Node node = GetNodeToReserve(position, reached);
+            if (node != null)
             {
+                if (!TryReserveNode(node, position))
+                {
+                    reached = false;
+
+                    if (!_waitingForNode)
+                    {
+                        _waitingForNode = true;
+                        _behavior.AutoPilot.ActivateAutoPilot(position, NewAutoPilotMode.LevelWithGravity);
+                        BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Waiting for node '{node.NodeId}'.", BehaviorDebugEnum.AutoPilot);
+                    }
+                }
+                else if (_waitingForNode)
+                {
+                    BehaviorLogger.Write($"{_behavior.CurrentGrid.GridName}: Node '{node.NodeId}' is free.", BehaviorDebugEnum.AutoPilot);
+                    ResumeNavigationStage();
+
+                    // The encounter may have drifted away from the entry point while waiting. It doesn't need to return to it.
+                    reached = _stage != NavigationStage.ApproachingNetwork && !_approachingNode && _laneIndex == GetEntryPointIndex();
+                }
+            }
+
+            if (reached)
+            {
+                // The node is free for others once the encounter has reached the exit point of the lane.
+                if (_reservation?.LeavingTime != null && _stage != NavigationStage.ApproachingNetwork && !_approachingNode && _lane[_laneIndex].CoordinateIndex < 0)
+                    ReleaseNode();
+
+                if (node != null && (_approachingNode || _stage == NavigationStage.ApproachingNetwork))
+                    _reservation.Arrived = true;
+
                 switch (_stage)
                 {
                     // An encounter not currently traversing the network reaches the point where it joins the network.
@@ -500,6 +551,100 @@ namespace ModularEncountersSystems.Behavior
                     NewAutoPilotMode.WaypointFromTarget
                 );
             }
+        }
+
+        /// <summary>
+        /// The node the encounter must hold to continue, or null if it is not close to one yet.
+        /// </summary>
+        private Node GetNodeToReserve(Vector3D position, bool reached)
+        {
+            if (_waitingForNode && _reservation != null)
+                return _reservation.Node;
+
+            if (_stage == NavigationStage.ApproachingNetwork)
+            {
+                if (_entryRoute != null || _currentNode == null)
+                    return null;
+
+                double distance = _currentNode.Radius + Math.Max(_currentNode.NodeReservationDistance, _behavior.AutoPilot.Data.WaypointTolerance);
+                return _currentNode.IsWithinDistance(position, distance) ? _currentNode : null;
+            }
+
+            if (_approachingNode)
+                return _entryEndpoint;
+
+            if (_lane == null)
+                return null;
+
+            int entryPointIndex = GetEntryPointIndex();
+            return _laneIndex > entryPointIndex || (_laneIndex == entryPointIndex && reached) ? _entryEndpoint : null;
+        }
+
+        /// <summary>
+        /// Requests the node if necessary. An encounter only ever has a reservation for one node, so that two can't block each other.
+        /// </summary>
+        private bool TryReserveNode(Node node, Vector3D position)
+        {
+            if (_reservation != null && (_reservation.Node != node || (_waitingForNode && _reservation.Priority != HasNodePriority)))
+                ReleaseNode();
+
+            bool atNode = node.IsWithinDistance(position, node.Radius);
+
+            if (_reservation == null || !node.HasReservation(_reservation))
+                _reservation = node.AddReservation(_behavior, HasNodePriority, atNode);
+
+            // The encounter returns to a node it was about to leave.
+            if (_reservation.LeavingTime != null)
+            {
+                _reservation.LeavingTime = null;
+                _reservation.GrantedTime = MyAPIGateway.Session.GameDateTime;
+                _reservation.Arrived = atNode;
+            }
+
+            return node.IsHeldBy(_reservation);
+        }
+
+        private void ReleaseNode()
+        {
+            _reservation?.Node.RemoveReservation(_reservation);
+            _reservation = null;
+        }
+
+        /// <summary>
+        /// The encounter no longer needs the node. If it holds it, others have to wait until it is out of the way.
+        /// </summary>
+        private void LeaveReservedNode()
+        {
+            _waitingForNode = false;
+
+            if (_reservation == null)
+                return;
+
+            if (!_reservation.Node.IsHeldBy(_reservation))
+                ReleaseNode();
+            else if (_reservation.LeavingTime == null)
+                _reservation.LeavingTime = MyAPIGateway.Session.GameDateTime;
+        }
+
+        private void UpdateNodeReservation()
+        {
+            if (_behavior.Mode == BehaviorMode.Retreat || _behavior.Mode == BehaviorMode.ApproachTarget || _behavior.Mode == BehaviorMode.EngageTarget)
+                LeaveReservedNode();
+
+            if (_reservation?.LeavingTime == null)
+                return;
+
+            Node node = _reservation.Node;
+            if (!node.IsWithinDistance(_behavior.RemoteControl.GetPosition(), node.Radius + node.NodeReservationDistance))
+                ReleaseNode();
+        }
+
+        /// <summary>
+        /// The entry point is the last one of the lane that isn't a coordinate. Short routes only have that one.
+        /// </summary>
+        private int GetEntryPointIndex()
+        {
+            return _lane.FindLastIndex(point => point.CoordinateIndex < 0);
         }
 
         /// <summary>
@@ -712,9 +857,7 @@ namespace ModularEncountersSystems.Behavior
             if (coordinateIndex >= 0)
                 return $"coordinate '{coordinateIndex}' (Total: {route.Coordinates.Count}, {lanePoint})";
 
-            // The entry point is the last one that isn't a coordinate. Short routes only have that one.
-            bool isEntryPoint = _lane.FindLastIndex(point => point.CoordinateIndex < 0) == _laneIndex;
-            return $"{(isEntryPoint ? "entry" : "exit")} point ({lanePoint})";
+            return $"{(_laneIndex == GetEntryPointIndex() ? "entry" : "exit")} point ({lanePoint})";
         }
 
         /// <summary>
@@ -788,6 +931,8 @@ namespace ModularEncountersSystems.Behavior
                 InitializeNavigation();
                 return;
             }
+
+            LeaveReservedNode();
 
             _entryEndpoint = nextNode;
 
@@ -955,6 +1100,8 @@ namespace ModularEncountersSystems.Behavior
             sb.Append("- CanNavigateFlyingRoutes:    ").Append(CanNavigateFlyingRoutes).AppendLine();
             sb.Append("- Stage:                      ").Append(_stage).AppendLine();
             sb.Append("- Current Node:               ").Append(_currentNode == null ? "N/A" : _currentNode.NodeId).AppendLine();
+            sb.Append("- Node Reservation:           ").Append(_reservation == null ? "N/A" : $"{_reservation.Node.NodeId} ({_reservation.Node.GetReservationStatus(_reservation)})").AppendLine();
+            sb.Append("- HasNodePriority:            ").Append(HasNodePriority).AppendLine();
             sb.Append("- Current Route:              ").Append(_currentRoute == null ? "N/A" : _currentRoute.RouteId).AppendLine();
             sb.Append("- Required Tags:              ").Append(string.Join(", ", RequiredTags)).AppendLine();
             sb.Append("- Excluded Tags:              ").Append(string.Join(", ", ExcludedTags)).AppendLine();

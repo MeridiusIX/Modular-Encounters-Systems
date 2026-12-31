@@ -206,7 +206,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 };
 
                 var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
-                planet = planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
                 if (planet == null)
                 {
                     node.WorldCoordinate = msg.PlayerPosition;
@@ -216,6 +216,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     node.PlanetName = planet.Planet.Generator.Id.SubtypeName;
                     node.Direction = planet.UpAtPosition(msg.PlayerPosition);
                     node.Height = planet.AltitudeAtPosition(msg.PlayerPosition, true);
+                    node.SurfacePosition = planet.SurfaceCoordsAtPosition(planet.Center() + node.Direction);
                 }
 
                 NodeManager.Nodes[node.NodeId] = node;
@@ -237,7 +238,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                 Route route = new Route(id);
 
                 var planet = PlanetManager.GetNearestPlanet(msg.PlayerPosition);
-                planet = planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
                 if (planet != null)
                     route.PlanetName = planet.Planet.Generator.Id.SubtypeName;
 
@@ -355,7 +356,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     else if (!node.PlanetRelative && value)
                     {
                         var planet = PlanetManager.GetNearestPlanet(node.Position);
-                        planet = planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                        planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -373,6 +374,8 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         msg.ReturnMessage = $"Node '{node.NodeId}' is already {(node.PlanetRelative ? "planet-relative" : "worldspace-relative")}.";
                         return;
                     }
+
+                    node.RecalculateConnectedRouteCosts();
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in node '{node.NodeId}' to '{valueText}'.{(node.PlanetRelative ? $" (Planet: {node.PlanetName})" : "")}";
@@ -464,7 +467,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     if (node.PlanetRelative)
                     {
                         var planet = PlanetManager.GetPlanetWithName(node.PlanetName);
-                        planet = planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                        planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -610,13 +613,14 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         route.PlanetName = "";
                         route.WorldCoordinates.Clear();
                         route.PlanetRelativeCoordinates.Clear();
+                        route.SurfaceCoordinates.Clear();
                         for (int i = 0; i < route.Coordinates.Count; i++)
                             route.WorldCoordinates.Add(route.Coordinates[i]);
                     }
                     else if (!route.PlanetRelative && value)
                     {
                         var planet = PlanetManager.GetNearestPlanet(route.Coordinates[0]);
-                        planet = planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                        planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
                         if (planet == null)
                         {
                             msg.Mode = ChatMsgMode.ReturnMessage;
@@ -628,16 +632,21 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                             route.PlanetName = planet.Planet.Generator.Id.SubtypeName;
                             route.WorldCoordinates.Clear();
                             route.PlanetRelativeCoordinates.Clear();
+                            route.SurfaceCoordinates.Clear();
                             for (int i = 0; i < route.Coordinates.Count; i++)
                             {
+                                var direction = planet.UpAtPosition(route.Coordinates[i]);
                                 route.PlanetRelativeCoordinates.Add(new PlanetRelativeCoordinate()
                                 {
-                                    Direction = planet.UpAtPosition(route.Coordinates[i]),
+                                    Direction = direction,
                                     Height = planet.AltitudeAtPosition(route.Coordinates[i], true),
                                 });
+                                route.SurfaceCoordinates.Add(planet.SurfaceCoordsAtPosition(planet.Center() + direction));
                             }
                         }
                     }
+
+                    route.CalculateCost();
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.{(route.PlanetRelative ? $" (Planet: {route.PlanetName})" : "")}";
@@ -656,6 +665,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     }
 
                     route.Bidirectional = value;
+                    route.CalculateCost(); // Also invalidates cached paths
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.";
@@ -674,6 +684,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                     }
 
                     route.RequiresFlying = value;
+                    route.CalculateCost(); // Also invalidates cached paths
 
                     msg.Mode = ChatMsgMode.ReturnMessage;
                     msg.ReturnMessage = $"Changed value of variable '{variable}' in route '{route.RouteId}' to '{valueText}'.";
@@ -774,7 +785,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
                         if (route.PlanetRelative)
                         {
                             var planet = PlanetManager.GetPlanetWithName(route.PlanetName);
-                            planet = planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
+                            planet = planet != null && planet.IsPositionInRange(msg.PlayerPosition) ? planet : null;
                             if (planet == null)
                             {
                                 msg.Mode = ChatMsgMode.ReturnMessage;

@@ -129,39 +129,30 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
             }
         }
 
-        public static bool CalculateRouteCosts()
+        public static void CalculateRouteCosts()
         {
             foreach (Route route in Routes.Values)
             {
                 if (route.StartNode == null || route.EndNode == null)
                 {
                     SpawnLogger.Write($"Route '{route.RouteId}' has an unresolved endpoint.", SpawnerDebugEnum.Error, true);
-                    return false;
+                    continue;
                 }
 
                 if (route.StartNode == route.EndNode)
                 {
                     SpawnLogger.Write($"Route '{route.RouteId}' ends and starts at the same node '{route.StartNode.NodeId}'.", SpawnerDebugEnum.Error, true);
-                    return false;
+                    continue;
                 }
 
                 if (route.RouteType == RouteType.Standard && route.Coordinates.Count == 0)
-                {
                     SpawnLogger.Write($"'{route.RouteId}' is RouteType 'Standard' but defines no valid coordinates.", SpawnerDebugEnum.Error, true);
-                    return false;
-                }
 
                 if (route.RouteType == RouteType.CoordinateTransition && route.Coordinates.Count != 0)
-                {
                     SpawnLogger.Write($"'{route.RouteId}' is RouteType 'CoordinateTransition' but defines coordinates.", SpawnerDebugEnum.Error, true);
-                    return false;
-                }
-            }
 
-            foreach (Route route in Routes.Values)
                 route.CalculateCost(false);
-
-            return true;
+            }
         }
 
         public static List<bool> ResolveAllRouteCoordinates()
@@ -282,7 +273,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.AutoPilot
 
             routeNavDataContainer.Routes.Clear();
 
-            if (!routeNavDataContainer.RouteNavNodesVisualized)
+            if (!routeNavDataContainer.RouteNavRoutesVisualized)
                 return;
 
             foreach (var route in Routes.Values)

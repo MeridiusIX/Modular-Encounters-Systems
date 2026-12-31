@@ -5,6 +5,7 @@ using Sandbox.Game;
 using Sandbox.Game.Entities;
 using Sandbox.ModAPI;
 using System.Collections.Generic;
+using System.Linq;
 using VRage.Game;
 using VRage.Game.Entity;
 using VRage.ModAPI;
@@ -32,7 +33,8 @@ namespace ModularEncountersSystems.Sync
 
             if (signal.Mode == SignalMode.RouteNavigation)
             {
-                TaskProcessor.Tasks.Add(new RouteNavigationVisualizer(player));
+                if (!TaskProcessor.Tasks.Any(t => t is RouteNavigationVisualizer && t.Valid()))
+                    TaskProcessor.Tasks.Add(new RouteNavigationVisualizer(player));
             }
         }
     }

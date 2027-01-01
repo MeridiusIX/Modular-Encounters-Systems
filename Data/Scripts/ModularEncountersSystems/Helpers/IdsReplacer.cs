@@ -22,6 +22,7 @@ namespace ModularEncountersSystems.Helpers
             // Use new system is markers are present.
             if (tag.Contains("{Pattern.") ||
                 tag.Contains("{NPC.") ||
+                tag.Contains("{RouteNav.") ||
                 tag.Contains("{CustomString.") ||
                 tag.Contains("{CustomCounterVariable.") ||
                 tag.Contains("{CustomVector3D.") ||

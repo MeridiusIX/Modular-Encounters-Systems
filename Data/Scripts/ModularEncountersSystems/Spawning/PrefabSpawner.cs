@@ -221,10 +221,6 @@ namespace ModularEncountersSystems.Spawning {
                 npcData.Context = context;
                 npcData.VoxelMapIds = voxelmaps;
 
-                npcData.DestinationNodeId = spawnCollection.Conditions.DestinationNodeId;
-                npcData.NextDestinationNodeId = spawnCollection.Conditions.NextDestinationNodeId;
-                npcData.SpawnNodeId = !string.IsNullOrWhiteSpace(spawnCollection.SpawnNodeId) ? spawnCollection.SpawnNodeId : spawnCollection.Conditions.SpawnNodeId;
-
                 npcData.ParentId = spawnCollection.ParentId;
 
                 if (spawnCollection.CustomCountersVariables != null) {
@@ -233,6 +229,10 @@ namespace ModularEncountersSystems.Spawning {
                         npcData.CustomCountersVariables[counterVar.Key] = counterVar.Value;
                     }
                 }
+
+                npcData.DestinationNodeId = spawnCollection.Conditions.DestinationNodeId;
+                npcData.NextDestinationNodeId = spawnCollection.Conditions.NextDestinationNodeId;
+                npcData.SpawnNodeId = !string.IsNullOrWhiteSpace(spawnCollection.SpawnNodeId) ? spawnCollection.SpawnNodeId : TextVariableHelper.ProcessTextVariables(spawnCollection.Conditions.SpawnNodeId, npcData);
 
 				Vector3 linearVelocity = Vector3.Zero;
 				Vector3 angularVelocity = Vector3.Zero;

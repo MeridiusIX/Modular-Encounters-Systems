@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <link rel="shortcut icon" href="../img/favicon.ico" />
-    <title>Event.md - Modular Encounters System</title>
+    <title>Event - Modular Encounters System</title>
     <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/theme_extra.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
@@ -13,7 +13,7 @@
     
       <script>
         // Current page data
-        var mkdocs_page_name = "Event.md";
+        var mkdocs_page_name = "Event";
         var mkdocs_page_input_path = "Event.md";
         var mkdocs_page_url = null;
       </script>
@@ -126,7 +126,7 @@
                 </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" >Behaviors (Getting Started)</a>
+                  <li class="toctree-l1"><a class="reference internal" >Behaviors</a>
     <ul>
                 <li class="toctree-l2"><a class="reference internal" >Core Behavior</a>
     <ul>
@@ -172,8 +172,10 @@
                 </li>
     </ul>
                   </li>
-                  <li class="toctree-l1"><a class="reference internal" >Events (Getting Started)</a>
+                  <li class="toctree-l1"><a class="reference internal" >Events</a>
     <ul>
+                <li class="toctree-l2"><a class="" href="../Events">Overview</a>
+                </li>
                 <li class="toctree-l2"><a class="" href=".">Event</a>
                 </li>
                 <li class="toctree-l2"><a class="" href="../Event-Conditions">Event Condition</a>
@@ -195,6 +197,14 @@
                   <li class="toctree-l1"><a class="" href="../Player-Condition-Profile">Player Conditions</a>
                   </li>
                   <li class="toctree-l1"><a class="" href="../Zone-Profile">Zone</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" >Variables</a>
+    <ul>
+                <li class="toctree-l2"><a class="" href="../Variables">Overview</a>
+                </li>
+                <li class="toctree-l2"><a class="" href="../TextComponentCollections">TextComponentCollections</a>
+                </li>
+    </ul>
                   </li>
               </ul>
               <p class="caption"><span class="caption-text">Template / Example Files</span></p>
@@ -241,7 +251,7 @@
         <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
   <ul class="wy-breadcrumbs">
     <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
-      <li class="breadcrumb-item active">Event.md</li>
+      <li class="breadcrumb-item active">Event</li>
     <li class="wy-breadcrumbs-aside">
     </li>
   </ul>
@@ -250,7 +260,7 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="eventmd">Event.md</h1>
+                <h1 id="event">Event</h1>
 <p>Events are like triggers, but they don't require a behavior / remote control. Instead they happen at the world level</p>
 <p>Here is an example of how an Event Profile definition is setup:</p>
 <pre><code>&lt;EntityComponent xsi:type=&quot;MyObjectBuilder_InventoryComponentDefinition&quot;&gt;
@@ -265,7 +275,7 @@
     [UniqueEvent:true]
     [Tags:BattleforAHEHQ]
 
-    [ConditionIds:TAG-EventCondition-Example]   
+    [ConditionIds:TAG-EventCondition-Example]
 
     [ActionExecution:Sequential]
     [TimeUntilNextActionMs:6000]

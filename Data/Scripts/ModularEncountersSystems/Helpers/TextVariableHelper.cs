@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using System.Linq;
 using ModularEncountersSystems.Files;
 using ModularEncountersSystems.World;
@@ -21,33 +20,8 @@ namespace ModularEncountersSystems.Helpers
             string marker = "";
             int counter = 0;
             string output = input;
-            var variables = ExtractVariablesFromString(input);
 
-            marker = "{Pattern.";
-            foreach (var variable in variables)
-                if (output.Contains(marker + variable + "}"))
-                    ProfileManager.GetTextComponentCollection(variable);
-
-            if (output.Contains(marker))
-            {
-                lock (ProfileManager.TextComponentCollections)
-                {
-                    foreach (KeyValuePair<string, TextComponentCollection> col in ProfileManager.TextComponentCollections)
-                    {
-                        counter = 0;
-                        while (counter < 100 && output.Contains(marker + col.Key + "}"))
-                        {
-                            counter++;
-
-                            string keyword = col.Value.SelectRandomTextComponent();
-                            output = ReplaceFirstOccurence(output, marker + col.Key + "}", keyword);
-
-                            if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
-                                output = ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
-                        }
-                    }
-                }
-            }
+            output = ReplaceVariables(output, "{Pattern.", GetRandomPattern);
 
             if (npc != null)
             {
@@ -180,46 +154,62 @@ namespace ModularEncountersSystems.Helpers
                 }
             }
 
-            marker = "{SandboxVariable.";
-            if (output.Contains(marker))
-            {
-                foreach (KeyValuePair<string, object> svar in MyAPIUtilities.Static.Variables)
-                {
-                    if (svar.Value == null)
-                        continue;
-
-                    counter = 0;
-                    while (counter < 100 && output.Contains(marker + svar.Key + "}"))
-                    {
-                        counter++;
-
-                        string keyword;
-                        if (svar.Value is Vector3D)
-                            keyword = "{" + svar.Value.ToString() + "}";
-                        else
-                            keyword = svar.Value.ToString();
-
-                        output = ReplaceFirstOccurence(output, marker + svar.Key + "}", keyword);
-
-                        if (keyword.EndsWith("s") && output.Contains(keyword + "'s"))
-                            output = ReplaceFirstOccurence(output, keyword + "'s", keyword + "'");
-                    }
-                }
-            }
+            output = ReplaceVariables(output, "{SandboxVariable.", GetSandboxVariable);
 
             return output;
         }
 
-        public static List<string> ExtractVariablesFromString(string input)
+        private static string GetRandomPattern(string name)
         {
-            List<string> variables = new List<string>();
+            lock (ProfileManager.TextComponentCollections)
+            {
+                return ProfileManager.GetTextComponentCollection(name)?.SelectRandomTextComponent();
+            }
+        }
 
-            variables = Regex.Matches(input, @"\{[^{}.]*\.([^{}]+)\}")
-                .Cast<Match>()
-                .Select(m => m.Groups[1].Value)
-                .ToList();
+        private static string GetSandboxVariable(string name)
+        {
+            object value;
+            if (!MyAPIUtilities.Static.Variables.TryGetValue(name, out value) || value == null)
+                return null;
 
-            return variables;
+            return value is Vector3D ? "{" + value + "}" : value.ToString();
+        }
+
+        // Replaces every {marker + name} with the value returned for its name. Variables without a value (null) stay in the text.
+        public static string ReplaceVariables(string text, string marker, Func<string, string> getValue, bool fixPossessive = true)
+        {
+            int start = 0;
+            int counter = 0;
+
+            while (counter < 100)
+            {
+                int index = text.IndexOf(marker, start, StringComparison.Ordinal);
+                int end = index < 0 ? -1 : text.IndexOf('}', index);
+
+                if (end < 0)
+                    break;
+
+                int nameStart = index + marker.Length;
+                string value = getValue(text.Substring(nameStart, end - nameStart));
+
+                if (value == null)
+                {
+                    start = nameStart;
+                    continue;
+                }
+
+                string rest = text.Substring(end + 1);
+                if (fixPossessive && value.EndsWith("s") && rest.StartsWith("'s"))
+                    rest = "'" + rest.Substring(2);
+
+                // Continue from the same position, as the value can contain variables itself.
+                text = text.Substring(0, index) + value + rest;
+                start = index;
+                counter++;
+            }
+
+            return text;
         }
 
         public static string ReplaceFirstOccurence(string input, string wordToReplace, string replaceWith)

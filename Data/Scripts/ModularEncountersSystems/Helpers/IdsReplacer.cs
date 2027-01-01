@@ -87,32 +87,23 @@ namespace ModularEncountersSystems.Helpers
                     }
                 }
 
-                foreach (var sandboxVar in MyAPIUtilities.Static.Variables)
-                {
-                    if (tag.Contains("{" + sandboxVar.Key + "}"))
-                    {
-                        tag = tag.Replace("{" + sandboxVar.Key + "}", sandboxVar.Value.ToString());
-                    }
-                }
-
-                return tag;
+                return TextVariableHelper.ReplaceVariables(tag, "{", GetSandboxVariable, false);
 
             }
 
             else
             {
 
-                foreach (var sandboxVar in MyAPIUtilities.Static.Variables)
-                {
-                    if (tag.Contains("{" + sandboxVar.Key + "}"))
-                    {
-                        tag = tag.Replace("{" + sandboxVar.Key + "}", sandboxVar.Value.ToString());
-                    }
-                }
-
-                return tag;
+                return TextVariableHelper.ReplaceVariables(tag, "{", GetSandboxVariable, false);
 
             }
+        }
+
+
+        private static string GetSandboxVariable(string name)
+        {
+            object value;
+            return MyAPIUtilities.Static.Variables.TryGetValue(name, out value) ? value?.ToString() : null;
         }
 
 

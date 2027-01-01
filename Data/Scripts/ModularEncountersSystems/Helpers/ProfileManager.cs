@@ -15,6 +15,7 @@ using Sandbox.Game;
 using Sandbox.ModAPI;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using VRage.Game;
 using VRage.Utils;
@@ -964,7 +965,8 @@ namespace ModularEncountersSystems.Helpers {
 
 			string path = $"Data\\TextComponentCollections\\{name}.xml";
 
-			foreach (var mod in MyAPIGateway.Session.Mods)
+			// The last mod in the list is at the top of the load order. Automatically added dependencies come after all other mods.
+			foreach (var mod in Enumerable.Reverse(MyAPIGateway.Session.Mods).OrderBy(x => x.IsDependency))
 			{
 				if (!MyAPIGateway.Utilities.FileExistsInModLocation(path, mod))
 					continue;
@@ -987,13 +989,18 @@ namespace ModularEncountersSystems.Helpers {
 			}
 
 			if (textCompCol == null)
-				return null;
+			{
+				SpawnLogger.Write($"Could not find a valid Text Component Collection '{name}.xml' in any mod.", SpawnerDebugEnum.Error);
+			}
+			else
+			{
+				if (textCompCol.TextComponents == null)
+					textCompCol.TextComponents = new List<TextComponent>();
 
-			if (textCompCol.TextComponents == null)
-				textCompCol.TextComponents = new List<TextComponent>();
+				textCompCol.name = name;
+			}
 
-			textCompCol.name = name;
-
+			// Missing collections are stored as null, so they are only searched for and logged once.
 			lock (TextComponentCollections)
 			{
 				if (!TextComponentCollections.ContainsKey(name))

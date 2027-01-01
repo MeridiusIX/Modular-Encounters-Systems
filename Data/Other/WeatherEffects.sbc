@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <WeatherEffects>
+
+    <!-- Filled by WeatherBlending.cs with a mix of the weathers at the player's position. Not meant to be spawned. -->
+    <WeatherEffect xsi:type="MyObjectBuilder_WeatherEffectDefinition">
+      <Id>
+        <TypeId>WeatherEffectDefinition</TypeId>
+        <SubtypeId>MES-BlendedWeather</SubtypeId>
+      </Id>
+      <DisplayName>MES Blended Weather (internal)</DisplayName>
+      <Public>false</Public>
+    </WeatherEffect>
+
+  </WeatherEffects>
+</Definitions>

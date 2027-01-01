@@ -37,6 +37,7 @@ namespace ModularEncountersSystems.World
         [ProtoMember(3)] public string WeatherSubtypeId;
         [ProtoMember(4)] public DateTime WeatherEnd; // The default weather is used afterwards
         [ProtoMember(5)] public DateTime NextRoll;
+        [ProtoMember(6)] public List<Vector3D> ClearedAreas = new List<Vector3D>(); // Centers of areas that were cleared by an action, until the next roll
     }
 
     public static class WeatherManager
@@ -51,7 +52,7 @@ namespace ModularEncountersSystems.World
         private const string SaveNameStates = "MES-ZoneWeatherStates";
         private const int ZoneWeatherTicks = 216000; // Renewed while the zone keeps its weather
 
-        // Weathers that wait for the previous weather in their area to fade out.
+        // Weathers that are created with the next update.
         public static List<WeatherChange> PendingChanges = new List<WeatherChange>();
 
         // Weathers that were created by MES and may still exist.
@@ -73,6 +74,7 @@ namespace ModularEncountersSystems.World
             MES_SessionCore.UnloadActions += UnloadData;
             TaskProcessor.Tick10.Tasks += RemoveExpiredWeathers;
             TaskProcessor.Tick10.Tasks += ProcessPendingChanges;
+            TaskProcessor.Tick10.Tasks += HoldBackLightning;
             TaskProcessor.Tick10.Tasks += DelayRandomWeather;
             TaskProcessor.Tick60.Tasks += ProcessZoneWeathers;
             TaskProcessor.Tick100.Tasks += RemoveDistantWeathers;
@@ -186,7 +188,7 @@ namespace ModularEncountersSystems.World
                 return;
             }
 
-            PendingChanges.RemoveAll(x => area.Intersects(new BoundingSphereD(x.Coordinates, x.Radius)));
+            PendingChanges.RemoveAll(x => weather == null ? area.Intersects(new BoundingSphereD(x.Coordinates, x.Radius)) : IsInside(x.Coordinates, x.Radius, area.Center, area.Radius));
 
             var change = new WeatherChange { Coordinates = area.Center, WeatherSubtypeId = weather, Radius = area.Radius, Duration = duration, ZoneId = zoneId, PlanetId = planet.EntityId };
 
@@ -248,7 +250,8 @@ namespace ModularEncountersSystems.World
 
         private static void ProcessPendingChanges()
         {
-            for (int i = PendingChanges.Count - 1; i >= 0; i--)
+            // The newest change is added last, so it ends up on top
+            for (int i = 0; i < PendingChanges.Count; i++)
             {
                 var change = PendingChanges[i];
                 var planetEntity = PlanetManager.GetPlanetWithId(change.PlanetId);
@@ -259,7 +262,7 @@ namespace ModularEncountersSystems.World
 
                 if (planet == null || !inRange || !MyAPIGateway.Session.SessionSettings.WeatherSystem || !string.IsNullOrEmpty(planet.Generator?.PersistentWeather))
                 {
-                    PendingChanges.RemoveAt(i);
+                    PendingChanges.RemoveAt(i--);
                     SaveData();
                     continue;
                 }
@@ -269,34 +272,84 @@ namespace ModularEncountersSystems.World
                 if (data == null)
                     continue;
 
-                // Random weather covers the whole planet here, so it would always remove this weather
+                // New random weather covers the whole planet here, so it would always remove this weather
                 if (planet.Generator?.GlobalWeather == true)
                     data.NextWeather = Math.Max(data.NextWeather, change.Duration * 60 + FadeTicks);
 
-                if (change.Instant)
-                    data.Weathers.RemoveAll(x => IsReplacedBy(x, change));
-                else if (FadeOutWeathers(data, change))
-                    continue;
+                PendingChanges.RemoveAt(i--);
 
-                PendingChanges.RemoveAt(i);
-
-                // Only the first weather in the list counts at a position, including positions a moving storm has yet to reach
-                AddWeather(data, change, change.Duration * 60, 0);
-
-                ActiveZoneWeathers.RemoveAll(x => IsSameArea(x, change));
+                // Only the first weather in the list counts at a position. WeatherBlending mixes it with those below.
+                AddWeather(data, change, change.Duration * 60, 0, false);
                 ActiveWeathers.Add(change);
                 SaveData();
+            }
+
+            if (ActiveWeathers.Count > 0)
+                RemoveCoveredWeathers();
+        }
+
+        // Weathers that are completely covered by a newer one from an action disappear as soon as it has faded in. Zone weathers stay.
+        private static void RemoveCoveredWeathers()
+        {
+            foreach (var data in MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData())
+            {
+                if (data?.Weathers == null)
+                    continue;
+
+                for (int i = 1; i < data.Weathers.Count; i++)
+                {
+                    var weather = data.Weathers[i];
+                    if (weather.Velocity != Vector3D.Zero || IsZoneWeather(weather))
+                        continue;
+
+                    for (int j = 0; j < i; j++)
+                    {
+                        var upper = data.Weathers[j];
+                        if (upper.Intensity < 1 || IsZoneWeather(upper) || !IsInside(weather.Position, weather.Radius, upper.Position, upper.Radius) || !ActiveWeathers.Exists(x => IsSameWeather(upper, x)))
+                            continue;
+
+                        FadeOutWeather(data, weather);
+                        break;
+                    }
+                }
+            }
+        }
+
+        // The game creates lightning for every weather, even if another one completely covers it.
+        private static void HoldBackLightning()
+        {
+            foreach (var data in MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData())
+            {
+                if (data?.Weathers == null)
+                    continue;
+
+                for (int i = 1; i < data.Weathers.Count; i++)
+                {
+                    var weather = data.Weathers[i];
+                    if (data.Weathers.FindIndex(0, i, x => x.Intensity >= 0.5f && IsInside(weather.Position, weather.Radius, x.Position, x.Radius)) < 0)
+                        continue;
+
+                    // Lightning strikes when a counter goes from 1 to 0. From 0 on, the game picks a new interval instead.
+                    if (weather.NextLightning <= 20)
+                        weather.NextLightning = 0;
+
+                    if (weather.NextLightningCharacter <= 20)
+                        weather.NextLightningCharacter = 0;
+
+                    if (weather.NextLightningGrid <= 20)
+                        weather.NextLightningGrid = 0;
+                }
             }
         }
 
         // SetWeather is not used, because it removes every weather that touches the new one, including those of neighboring zones.
-        private static void AddWeather(MyObjectBuilder_WeatherPlanetData data, WeatherChange change, int ticks, int index)
+        private static void AddWeather(MyObjectBuilder_WeatherPlanetData data, WeatherChange change, int ticks, int index, bool zoneWeather)
         {
             var weather = new MyObjectBuilder_WeatherEffect
             {
                 Weather = change.WeatherSubtypeId,
                 Position = change.Coordinates,
-                StartPoint = change.Coordinates,
+                StartPoint = zoneWeather ? change.Coordinates + Vector3D.Up : change.Coordinates, // See IsZoneWeather
                 Radius = (float)change.Radius,
                 MaxLife = ticks,
                 Life = change.Instant ? FadeTicks + 1 : 0,
@@ -318,9 +371,6 @@ namespace ModularEncountersSystems.World
         // The game removes the first weather it finds at the position of an expired one. If weathers overlap, that can be the wrong one.
         private static void RemoveExpiredWeathers()
         {
-            if (ActiveZoneWeathers.Count == 0)
-                return;
-
             foreach (var data in MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData())
             {
                 var expired = data?.Weathers?.FindAll(x => x.MaxLife > 0 && x.MaxLife - x.Life <= 10);
@@ -405,20 +455,22 @@ namespace ModularEncountersSystems.World
             if (!PlayerManager.Players.Any(x => x.Online) || IsAnyPositionUnknown())
                 return;
 
-            var targets = _zoneAreas.FindAll(x => x.WeatherSubtypeId != null && IsPlayerInRange(new BoundingSphereD(x.Coordinates, x.Radius)) && !IsZoneAreaOverridden(x));
+            var targets = _zoneAreas.FindAll(x => x.WeatherSubtypeId != null && IsPlayerInRange(new BoundingSphereD(x.Coordinates, x.Radius)));
             bool changed = false;
 
             for (int i = ActiveZoneWeathers.Count - 1; i >= 0; i--)
             {
                 var active = ActiveZoneWeathers[i];
-                var weather = FindWeather(active);
+                var weather = FindWeather(active, true);
 
                 if (weather != null)
                 {
                     var data = MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData().Find(x => x?.Weathers != null && x.Weathers.Contains(weather));
                     bool fading = weather.MaxLife - weather.Life <= FadeTicks || (_zoneWeatherInstant && weather.Life <= FadeTicks);
 
-                    if (!fading && targets.Exists(x => x.WeatherSubtypeId == active.WeatherSubtypeId && x.ZoneId == active.ZoneId && IsSameArea(x, active)))
+                    var target = targets.Find(x => x.ZoneId == active.ZoneId && IsSameArea(x, active));
+
+                    if (!fading && target != null && target.WeatherSubtypeId == active.WeatherSubtypeId)
                     {
                         if (weather.MaxLife - weather.Life < ZoneWeatherTicks / 4)
                         {
@@ -431,7 +483,10 @@ namespace ModularEncountersSystems.World
 
                     if (!_zoneWeatherInstant)
                     {
-                        FadeOutWeather(data, weather);
+                        // The next weather of the zone fades in on top of this one
+                        if (target == null || IsFadedIn(target))
+                            FadeOutWeather(data, weather);
+
                         continue;
                     }
 
@@ -447,7 +502,7 @@ namespace ModularEncountersSystems.World
 
             foreach (var target in targets)
             {
-                if (ActiveZoneWeathers.Exists(x => x.ZoneId == target.ZoneId && IsSameArea(x, target)))
+                if (ActiveZoneWeathers.Exists(x => x.ZoneId == target.ZoneId && x.WeatherSubtypeId == target.WeatherSubtypeId && IsSameArea(x, target)))
                     continue;
 
                 target.Instant = instant;
@@ -464,13 +519,17 @@ namespace ModularEncountersSystems.World
             if (zone == null || !zone.Active || !ProfileManager.ZoneProfiles.TryGetValue(zone.ProfileSubtypeId ?? "", out profile) || !profile.UseZoneWeather || !zone.SandboxBoolCheck())
                 return;
 
-            var weather = GetZoneWeather(zone, profile);
+            var state = GetZoneState(zone, profile);
+            var weather = MyAPIGateway.Session.GameDateTime < state.WeatherEnd ? state.WeatherSubtypeId : profile.ZoneDefaultWeather;
 
             foreach (var area in GetZoneAreas(zone, 0, false))
-                _zoneAreas.Add(new WeatherChange { Coordinates = area.Center, Radius = area.Radius, WeatherSubtypeId = weather == "Clear" ? null : weather, ZoneId = zone.ProfileSubtypeId });
+            {
+                bool clear = weather == "Clear" || state.ClearedAreas.Exists(x => Vector3D.Distance(x, area.Center) < 1);
+                _zoneAreas.Add(new WeatherChange { Coordinates = area.Center, Radius = area.Radius, WeatherSubtypeId = clear ? null : weather, ZoneId = zone.ProfileSubtypeId });
+            }
         }
 
-        private static string GetZoneWeather(Zone zone, Zone profile)
+        private static ZoneWeatherState GetZoneState(Zone zone, Zone profile)
         {
             var now = MyAPIGateway.Session.GameDateTime;
             var state = ZoneStates.Find(x => x.ZoneId == zone.ProfileSubtypeId && x.PlanetId == zone.PlanetId);
@@ -487,7 +546,7 @@ namespace ModularEncountersSystems.World
                 SaveData();
             }
 
-            return now < state.WeatherEnd ? state.WeatherSubtypeId : profile.ZoneDefaultWeather;
+            return state;
         }
 
         private static void RollZoneWeather(ZoneWeatherState state, Zone profile, DateTime now)
@@ -497,6 +556,7 @@ namespace ModularEncountersSystems.World
             state.NextRoll = now.AddSeconds(frequency);
             state.WeatherSubtypeId = "Clear";
             state.WeatherEnd = now;
+            state.ClearedAreas.Clear();
 
             int totalWeight = 0;
             foreach (var weather in profile.ZoneWeathers)
@@ -551,16 +611,15 @@ namespace ModularEncountersSystems.World
             data.Weathers.RemoveAll(x => storms.Contains(x));
             data.Weathers.AddRange(storms);
 
-            int index = data.Weathers.FindLastIndex(x => x.Velocity == Vector3D.Zero && (x.Radius <= target.Radius || GetZoneEntry(x) == null)) + 1;
-            AddWeather(data, target, ZoneWeatherTicks, index);
+            int index = data.Weathers.FindLastIndex(x => x.Velocity == Vector3D.Zero && (x.Radius < (float)target.Radius || !IsZoneWeather(x))) + 1;
+            AddWeather(data, target, ZoneWeatherTicks, index, true);
 
-            ActiveWeathers.RemoveAll(x => IsSameArea(x, target));
             ActiveZoneWeathers.Add(target);
             SpawnLogger.Write($"Zone [{target.ZoneId}] weather set to '{target.WeatherSubtypeId}' at {target.Coordinates} with radius {target.Radius}.", SpawnerDebugEnum.Zone);
             return true;
         }
 
-        // Covered zones stay clear until their next roll.
+        // Covered areas stay clear until the next roll of their zone.
         private static void ClearZoneWeathers(WeatherChange change)
         {
             foreach (var area in _zoneAreas)
@@ -572,41 +631,13 @@ namespace ModularEncountersSystems.World
 
                 foreach (var state in ZoneStates)
                 {
-                    if (state.ZoneId != area.ZoneId)
-                        continue;
-
-                    state.WeatherSubtypeId = "Clear";
-                    state.WeatherEnd = state.NextRoll;
+                    if (state.ZoneId == area.ZoneId)
+                        state.ClearedAreas.Add(area.Coordinates);
                 }
             }
         }
 
-        // Weathers from actions and admins replace the weather of a zone. Moving storms don't.
-        private static bool IsZoneAreaOverridden(WeatherChange area)
-        {
-            if (PendingChanges.Exists(x => CoversZoneArea(x, area)))
-                return true;
-
-            foreach (var data in MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData())
-            {
-                if (data?.Weathers == null)
-                    continue;
-
-                foreach (var weather in data.Weathers)
-                {
-                    if (weather.Velocity != Vector3D.Zero || GetZoneEntry(weather) != null)
-                        continue;
-
-                    var change = ActiveWeathers.Find(x => IsSameWeather(weather, x)) ?? new WeatherChange { Coordinates = weather.Position, Radius = weather.Radius };
-                    if (CoversZoneArea(change, area))
-                        return true;
-                }
-            }
-
-            return false;
-        }
-
-        // Smaller weathers only replace the zone weather inside of their own radius.
+        // Smaller changes don't clear the weather of a zone.
         private static bool CoversZoneArea(WeatherChange change, WeatherChange area)
         {
             double distance = Vector3D.Distance(change.Coordinates, area.Coordinates);
@@ -618,7 +649,24 @@ namespace ModularEncountersSystems.World
 
         private static WeatherChange GetZoneEntry(MyObjectBuilder_WeatherEffect weather)
         {
-            return ActiveZoneWeathers.Find(x => IsSameWeather(weather, x));
+            return IsZoneWeather(weather) ? ActiveZoneWeathers.Find(x => IsSameWeather(weather, x)) : null;
+        }
+
+        // An action can create the same weather in the same area as a zone. The start point tells them apart, the game only uses it for moving weathers.
+        private static bool IsZoneWeather(MyObjectBuilder_WeatherEffect weather)
+        {
+            return weather.Velocity == Vector3D.Zero && weather.StartPoint != weather.Position;
+        }
+
+        public static bool IsInside(Vector3D innerCenter, double innerRadius, Vector3D outerCenter, double outerRadius)
+        {
+            return Vector3D.Distance(innerCenter, outerCenter) + innerRadius <= outerRadius + 1;
+        }
+
+        private static bool IsFadedIn(WeatherChange zoneWeather)
+        {
+            var weather = FindWeather(zoneWeather, true);
+            return weather != null && weather.Intensity >= 1;
         }
 
         private static bool IsSameArea(WeatherChange a, WeatherChange b)
@@ -648,7 +696,7 @@ namespace ModularEncountersSystems.World
             for (int i = ActiveWeathers.Count - 1; i >= 0; i--)
             {
                 var active = ActiveWeathers[i];
-                var weather = FindWeather(active);
+                var weather = FindWeather(active, false);
 
                 if (weather != null)
                 {
@@ -666,11 +714,11 @@ namespace ModularEncountersSystems.World
                 SaveData();
         }
 
-        private static MyObjectBuilder_WeatherEffect FindWeather(WeatherChange change)
+        private static MyObjectBuilder_WeatherEffect FindWeather(WeatherChange change, bool zoneWeather)
         {
             foreach (var data in MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData())
             {
-                var weather = data?.Weathers?.Find(x => IsSameWeather(x, change));
+                var weather = data?.Weathers?.Find(x => IsSameWeather(x, change) && IsZoneWeather(x) == zoneWeather);
                 if (weather != null)
                     return weather;
             }
@@ -733,17 +781,14 @@ namespace ModularEncountersSystems.World
                 || _zoneAreas.Exists(x => Vector3D.Distance(x.Coordinates, position) < x.Radius + reach);
         }
 
-        // Returns true as long as there are weathers that need to disappear for the change.
-        private static bool FadeOutWeathers(MyObjectBuilder_WeatherPlanetData data, WeatherChange change)
+        private static void FadeOutWeathers(MyObjectBuilder_WeatherPlanetData data, WeatherChange change)
         {
-            var weathers = data?.Weathers?.FindAll(x => IsReplacedBy(x, change));
+            var weathers = data?.Weathers?.FindAll(x => IsClearedBy(x, change));
             if (weathers == null)
-                return false;
+                return;
 
             foreach (var weather in weathers)
                 FadeOutWeather(data, weather);
-
-            return weathers.Count > 0;
         }
 
         private static void FadeOutWeather(MyObjectBuilder_WeatherPlanetData data, MyObjectBuilder_WeatherEffect weather)
@@ -754,12 +799,14 @@ namespace ModularEncountersSystems.World
             // Skip to the point of the fade out that matches the current intensity
             weather.MaxLife = FadeTicks * 3;
             weather.Life = weather.MaxLife - (int)(FadeTicks * MathHelper.Clamp(weather.Intensity, 0, 1));
-            weather.StartPoint = weather.Position - weather.Velocity * (weather.Life / 60.0);
+
+            if (weather.Velocity != Vector3D.Zero)
+                weather.StartPoint = weather.Position - weather.Velocity * (weather.Life / 60.0);
+
             SyncWeather(data, weather);
         }
 
-        // Zone weathers are only replaced if the change covers the zone. Otherwise both exist at the same time.
-        private static bool IsReplacedBy(MyObjectBuilder_WeatherEffect weather, WeatherChange change)
+        private static bool IsClearedBy(MyObjectBuilder_WeatherEffect weather, WeatherChange change)
         {
             var zoneEntry = GetZoneEntry(weather);
             if (zoneEntry != null)
@@ -822,6 +869,7 @@ namespace ModularEncountersSystems.World
             MES_SessionCore.UnloadActions -= UnloadData;
             TaskProcessor.Tick10.Tasks -= RemoveExpiredWeathers;
             TaskProcessor.Tick10.Tasks -= ProcessPendingChanges;
+            TaskProcessor.Tick10.Tasks -= HoldBackLightning;
             TaskProcessor.Tick10.Tasks -= DelayRandomWeather;
             TaskProcessor.Tick60.Tasks -= ProcessZoneWeathers;
             TaskProcessor.Tick100.Tasks -= RemoveDistantWeathers;

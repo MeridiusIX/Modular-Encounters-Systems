@@ -67,6 +67,8 @@ namespace ModularEncountersSystems.World
         private static List<WeatherChange> _zoneAreas = new List<WeatherChange>();
         private static bool _zoneWeatherInstant = true; // No fading for the first zone weathers after loading
 
+        private static HashSet<string> _zoneWarnings = new HashSet<string>(); // Each one is only logged once
+
         private static int _distanceCheckCounter = 0;
 
         public static void Setup()
@@ -88,6 +90,7 @@ namespace ModularEncountersSystems.World
                 change.Instant = true;
 
             _zoneAreas.Clear();
+            _zoneWarnings.Clear();
             _zoneWeatherInstant = true;
             ValidateZoneProfiles();
         }
@@ -152,30 +155,34 @@ namespace ModularEncountersSystems.World
                 duration = MinimumDuration;
             }
 
+            bool changed = false;
             foreach (var area in areas)
-                ChangeWeatherInArea(profileSubtypeId, weather, area, duration, zoneId, overrideGlobal);
+                changed |= ChangeWeatherInArea(profileSubtypeId, weather, area, duration, zoneId, overrideGlobal);
+
+            if (changed)
+                SaveData();
         }
 
         // Clears the area if no weather is provided.
-        private static void ChangeWeatherInArea(string profileSubtypeId, string weather, BoundingSphereD area, int duration, string zoneId, bool overrideGlobal)
+        private static bool ChangeWeatherInArea(string profileSubtypeId, string weather, BoundingSphereD area, int duration, string zoneId, bool overrideGlobal)
         {
             var planet = GetPlanetAtPosition(area.Center);
             if (planet == null)
             {
                 BehaviorLogger.Write($"{profileSubtypeId}: Weather was not changed because there is no planet at {area.Center}.", BehaviorDebugEnum.Action);
-                return;
+                return false;
             }
 
             if (!string.IsNullOrEmpty(planet.Generator?.PersistentWeather))
             {
                 BehaviorLogger.Write($"{profileSubtypeId}: Weather was not changed because planet '{planet.Generator.Id.SubtypeName}' has permanent weather.", BehaviorDebugEnum.Action);
-                return;
+                return false;
             }
 
             if (!overrideGlobal && planet.Generator?.GlobalWeather == true)
             {
                 BehaviorLogger.Write($"{profileSubtypeId}: Weather was not changed because planet '{planet.Generator.Id.SubtypeName}' uses global weather and WeatherOverrideGlobal is false.", BehaviorDebugEnum.Action);
-                return;
+                return false;
             }
 
             // Same default size as the game uses
@@ -185,7 +192,7 @@ namespace ModularEncountersSystems.World
             if (weather != null && !IsPlayerInRange(area))
             {
                 BehaviorLogger.Write($"{profileSubtypeId}: Weather was not changed at {area.Center} because no player is within {MaximumPlayerDistance} meters of it.", BehaviorDebugEnum.Action);
-                return;
+                return false;
             }
 
             PendingChanges.RemoveAll(x => weather == null ? area.Intersects(new BoundingSphereD(x.Coordinates, x.Radius)) : IsInside(x.Coordinates, x.Radius, area.Center, area.Radius));
@@ -204,7 +211,7 @@ namespace ModularEncountersSystems.World
                 BehaviorLogger.Write($"{profileSubtypeId}: Clearing weather at {area.Center}.", BehaviorDebugEnum.Action);
             }
 
-            SaveData();
+            return true;
         }
 
         // Overlapping areas are merged, because weathers that touch each other can't exist at the same time.
@@ -250,6 +257,8 @@ namespace ModularEncountersSystems.World
 
         private static void ProcessPendingChanges()
         {
+            bool changed = false;
+
             // The newest change is added last, so it ends up on top
             for (int i = 0; i < PendingChanges.Count; i++)
             {
@@ -263,7 +272,7 @@ namespace ModularEncountersSystems.World
                 if (planet == null || !inRange || !MyAPIGateway.Session.SessionSettings.WeatherSystem || !string.IsNullOrEmpty(planet.Generator?.PersistentWeather))
                 {
                     PendingChanges.RemoveAt(i--);
-                    SaveData();
+                    changed = true;
                     continue;
                 }
 
@@ -281,8 +290,11 @@ namespace ModularEncountersSystems.World
                 // Only the first weather in the list counts at a position. WeatherBlending mixes it with those below.
                 AddWeather(data, change, change.Duration * 60, 0, false);
                 ActiveWeathers.Add(change);
-                SaveData();
+                changed = true;
             }
+
+            if (changed)
+                SaveData();
 
             if (ActiveWeathers.Count > 0)
                 RemoveCoveredWeathers();
@@ -437,13 +449,7 @@ namespace ModularEncountersSystems.World
         // Runs every second.
         private static void ProcessZoneWeathers()
         {
-            _zoneAreas.Clear();
-
-            if (MyAPIGateway.Session.SessionSettings.WeatherSystem)
-            {
-                foreach (var zone in ZoneManager.ActiveZones)
-                    AddZoneAreas(zone);
-            }
+            UpdateZoneAreas();
 
             if (_zoneAreas.Count == 0 && ActiveZoneWeathers.Count == 0)
             {
@@ -511,6 +517,17 @@ namespace ModularEncountersSystems.World
 
             if (changed)
                 SaveData();
+        }
+
+        private static void UpdateZoneAreas()
+        {
+            _zoneAreas.Clear();
+
+            if (!MyAPIGateway.Session.SessionSettings.WeatherSystem)
+                return;
+
+            foreach (var zone in ZoneManager.ActiveZones)
+                AddZoneAreas(zone);
         }
 
         private static void AddZoneAreas(Zone zone)
@@ -584,7 +601,15 @@ namespace ModularEncountersSystems.World
         {
             var planet = GetPlanetAtPosition(target.Coordinates);
             if (planet == null || planet.Generator?.GlobalWeather == true || !string.IsNullOrEmpty(planet.Generator?.PersistentWeather))
+            {
+                var reason = planet == null ? "it is not near a planet" : $"planet '{planet.Generator.Id.SubtypeName}' has permanent or global weather";
+                var warning = $"Warning: Zone [{target.ZoneId}] can't use its own weather because {reason}.";
+
+                if (_zoneWarnings.Add(warning))
+                    SpawnLogger.Write(warning, SpawnerDebugEnum.Zone, true);
+
                 return false;
+            }
 
             var data = GetPlanetData(planet);
             if (data == null)
@@ -622,6 +647,8 @@ namespace ModularEncountersSystems.World
         // Covered areas stay clear until the next roll of their zone.
         private static void ClearZoneWeathers(WeatherChange change)
         {
+            UpdateZoneAreas();
+
             foreach (var area in _zoneAreas)
             {
                 if (!CoversZoneArea(change, area))
@@ -631,18 +658,21 @@ namespace ModularEncountersSystems.World
 
                 foreach (var state in ZoneStates)
                 {
-                    if (state.ZoneId == area.ZoneId)
+                    if (state.ZoneId == area.ZoneId && !state.ClearedAreas.Exists(x => Vector3D.Distance(x, area.Coordinates) < 1))
                         state.ClearedAreas.Add(area.Coordinates);
                 }
             }
         }
 
-        // Smaller changes don't clear the weather of a zone.
+        // Smaller changes don't clear the weather of a zone. Without a radius, the position only needs to be inside of it.
         private static bool CoversZoneArea(WeatherChange change, WeatherChange area)
         {
             double distance = Vector3D.Distance(change.Coordinates, area.Coordinates);
             if (!string.IsNullOrEmpty(change.ZoneId) && change.ZoneId == area.ZoneId)
                 return distance < change.Radius + area.Radius;
+
+            if (change.Radius <= 0)
+                return distance < area.Radius;
 
             return distance < change.Radius && change.Radius >= area.Radius / 2;
         }
@@ -740,13 +770,24 @@ namespace ModularEncountersSystems.World
 
             foreach (var data in MyAPIGateway.Session.WeatherEffects.GetWeatherPlanetData())
             {
-                if (data == null || data.NextWeather > 30)
+                if (data?.Weathers == null || data.NextWeather > 30)
+                    continue;
+
+                // Nothing to protect. Random weathers always move, unlike those created by MES.
+                if (PendingChanges.Count == 0 && _zoneAreas.Count == 0 && !data.Weathers.Exists(x => x.Velocity == Vector3D.Zero))
                     continue;
 
                 var planetEntity = PlanetManager.GetPlanetWithId(data.PlanetId);
                 var planet = planetEntity?.Planet;
                 if (planet?.Generator?.WeatherGenerators == null || planetEntity.IsClosed() || planet.Generator.GlobalWeather || !string.IsNullOrEmpty(planet.Generator.PersistentWeather))
                     continue;
+
+                // Without any weathers, the game would only search for one in vain, every tick if the frequency is 0
+                if (!planet.Generator.WeatherGenerators.Exists(x => x.Weathers.Count > 0))
+                {
+                    data.NextWeather = 600;
+                    continue;
+                }
 
                 int spawnOffset = 0;
                 foreach (var generator in planet.Generator.WeatherGenerators)
@@ -775,7 +816,6 @@ namespace ModularEncountersSystems.World
 
         private static bool IsWeatherInReach(MyObjectBuilder_WeatherPlanetData data, Vector3D position, double reach)
         {
-            // Random weathers always move, unlike those created by MES
             return data.Weathers.Exists(x => x.Velocity == Vector3D.Zero && Vector3D.Distance(x.Position, position) < x.Radius + reach)
                 || PendingChanges.Exists(x => Vector3D.Distance(x.Coordinates, position) < x.Radius + reach)
                 || _zoneAreas.Exists(x => Vector3D.Distance(x.Coordinates, position) < x.Radius + reach);

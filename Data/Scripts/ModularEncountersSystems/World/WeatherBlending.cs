@@ -36,7 +36,8 @@ namespace ModularEncountersSystems.World
 
         public override void UpdateAfterSimulation()
         {
-            WeatherBlending.RemoveBlendedWeather();
+            if (WeatherBlending.BlendedWeatherAdded)
+                WeatherBlending.RemoveBlendedWeather();
         }
     }
 
@@ -46,12 +47,14 @@ namespace ModularEncountersSystems.World
         private const float SoundFadeRange = 0.15f;
 
         private static MyWeatherEffectDefinition _blended;
+        public static bool BlendedWeatherAdded = false;
         private static List<MyObjectBuilder_WeatherEffect> _weathers = new List<MyObjectBuilder_WeatherEffect>();
         private static List<MyWeatherEffectDefinition> _definitions = new List<MyWeatherEffectDefinition>();
         private static List<double> _ratios = new List<double>();
 
         public static void Setup()
         {
+            BlendedWeatherAdded = false;
             _blended = MyAPIGateway.Utilities.IsDedicated ? null : MyDefinitionManager.Static.GetWeatherEffect(BlendedWeather);
         }
 
@@ -82,19 +85,23 @@ namespace ModularEncountersSystems.World
                     if (!(distance < 1))
                         continue;
 
-                    var definition = MyDefinitionManager.Static.GetWeatherEffect(weather.Weather);
-                    if (definition == null)
-                        continue;
-
                     planetData = planetData ?? data;
                     _weathers.Add(weather);
-                    _definitions.Add(definition);
                     _ratios.Add(1 - distance * distance * distance); // Same as the game uses
                 }
             }
 
             if (_weathers.Count < 2)
                 return;
+
+            foreach (var weather in _weathers)
+            {
+                var definition = MyDefinitionManager.Static.GetWeatherEffect(weather.Weather);
+                if (definition == null)
+                    return;
+
+                _definitions.Add(definition);
+            }
 
             var blendedWeather = new MyObjectBuilder_WeatherEffect
             {
@@ -111,10 +118,13 @@ namespace ModularEncountersSystems.World
             var weathers = new List<MyObjectBuilder_WeatherEffect>(planetData.Weathers.Count + 1) { blendedWeather };
             weathers.AddRange(planetData.Weathers);
             planetData.Weathers = weathers;
+            BlendedWeatherAdded = true;
         }
 
         public static void RemoveBlendedWeather()
         {
+            BlendedWeatherAdded = false;
+
             if (_blended == null || MyAPIGateway.Session?.WeatherEffects == null)
                 return;
 

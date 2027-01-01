@@ -40,7 +40,7 @@ nav:
               - Manipulation Groups: Manipulation-Groups
               - Prefab Data: Prefab-Data
               - Replenishment: Replenishment
-      - Behaviors (Getting Started):
+      - Behaviors:
           - Core Behavior:
              - Behavior: Core-Behavior
              - Autopilot: Autopilot
@@ -59,7 +59,8 @@ nav:
           - Trigger Group: Trigger-Group
           - Waypoint: Waypoint
           - Weapons: Weapons
-      - Events (Getting Started):
+      - Events:
+          - Overview: Events
           - Event: Event
           - Event Condition: Event-Conditions
           - Event Action: Event-Action
@@ -69,6 +70,9 @@ nav:
           - Mission Profile: Mission-Profile
       - Player Conditions: Player-Condition-Profile
       - Zone: Zone-Profile
+      - Variables:
+          - Overview: Variables
+          - TextComponentCollections: TextComponentCollections
   - Template / Example Files:
       - SpawnGroup.sbc: https://gist.github.com/MeridiusIX/1ae743505ec489d31e6ac17edf16e5e0?ts=2
       - Factions.sbc: https://gist.github.com/MeridiusIX/cd9b4decb58dea335290a05b728a7276?ts=2

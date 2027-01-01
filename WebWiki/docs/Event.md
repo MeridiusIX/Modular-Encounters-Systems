@@ -1,4 +1,4 @@
-#Event.md
+# Event
 
 Events are like triggers, but they don't require a behavior / remote control. Instead they happen at the world level
 
@@ -19,7 +19,7 @@ Here is an example of how an Event Profile definition is setup:
 	[UniqueEvent:true]
 	[Tags:BattleforAHEHQ]
 
-	[ConditionIds:TAG-EventCondition-Example]	
+	[ConditionIds:TAG-EventCondition-Example]
 
 	[ActionExecution:Sequential]
 	[TimeUntilNextActionMs:6000]

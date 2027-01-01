@@ -49,6 +49,7 @@ Below are the tags you are able to use in your Action Profiles. They are divided
 **[Targeting](#targeting)**  
 **[Trigger](#trigger)**  
 **[Variables](#variables)**  
+**[Weather](#weather)**  
 **[Zone](#zone)**  
 
 ***
@@ -2056,6 +2057,60 @@ This section contains actions that change local or global variables that can be 
 |Description:|This tag specifies one or more TextTemplate files that will be used to set block custom data if using the `AddCustomDataToBlocks` tag. This tag should be paired with the `CustomDataBlockNames` tag.|
 |Allowed Values:|TextTemplate file name<br />eg: `SomeTextTemplate.xml`|
 |Multiple Tag Allowed:|Yes|
+
+***
+
+# Weather
+
+This section contains actions that change the weather.
+
+<!--ChangeWeather-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ChangeWeather|
+|:----|:----|
+|Tag Format:|`[ChangeWeather:Value]`|
+|Description:|Whether any of the following weather tags should take effect.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
+
+<!--WeatherSubtypeId-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|WeatherSubtypeId|
+|:----|:----|
+|Tag Format:|`[WeatherSubtypeId:Value]`|
+|Description:|The Subtype ID of the weather to spawn.|
+|Allowed Values:|Any Weather SubtypeId<br>`Clear`|
+|Multiple Tag Allowed:|No|
+
+<!--WeatherRadius-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|WeatherRadius|
+|:----|:----|
+|Tag Format:|`[WeatherRadius:Value]`|
+|Description:|The radius of the weather to spawn in meters.|
+|Allowed Values:|Any Number Greater Than or Equal To `0`|
+|Multiple Tag Allowed:|No|
+
+<!--WeatherDuration-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|WeatherDuration|
+|:----|:----|
+|Tag Format:|`[WeatherDuration:Value]`|
+|Description:|How long a weather should persist. Must be higher than the 34 seconds needed to fade it in (seconds).|
+|Allowed Values:|Any Integer Greater Than or Equal To `34`|
+|Multiple Tag Allowed:|No|
+
+<!--WeatherZoneName-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|WeatherZoneName|
+|:----|:----|
+|Tag Format:|`[WeatherZoneName:Value]`|
+|Description:|The Zone Name or SubtypeId that the weather should be spawned to. If not defined, it will be spawned onto the encounter's position.|
+|Allowed Values:|Any Zone PublicName or Zone Profile SubtypeId|
+|Multiple Tag Allowed:|No|
+
+<!--WeatherOverrideGlobal-->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|WeatherOverrideGlobal|
+|:----|:----|
+|Tag Format:|`[WeatherOverrideGlobal:Value]`|
+|Description:|Whether the weather should override a global weather, if one is defined.|
+|Allowed Values:|`true`<br>`false`|
+|Multiple Tag Allowed:|No|
 
 ***
 

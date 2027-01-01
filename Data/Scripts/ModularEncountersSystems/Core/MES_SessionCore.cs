@@ -149,6 +149,7 @@ namespace ModularEncountersSystems.Core {
 			NpcManager.Setup();
 			CargoShipWatcher.Setup();
 			ZoneManager.Setup();
+			WeatherManager.Setup();
 			BehaviorManager.Setup();
 			RelationManager.Setup();
 			Cleaning.Setup();

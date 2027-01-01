@@ -198,10 +198,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 		public bool ChangeInertiaDampeners;
 		public bool InertiaDampenersEnable;
 
-		public bool CreateWeatherAtPosition;
+		public bool ChangeWeather;
 		public string WeatherSubtypeId;
 		public double WeatherRadius;
 		public int WeatherDuration;
+		public string WeatherZoneName;
+		public bool WeatherOverrideGlobal;
 
 		public bool ChangeRotationDirection;
 		public Direction RotationDirection;
@@ -935,6 +937,13 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
 
 			ParentGridNameRequirement = "";
 
+			ChangeWeather = false;
+			WeatherSubtypeId = "";
+			WeatherRadius = 0;
+			WeatherDuration = 0;
+			WeatherZoneName = "";
+			WeatherOverrideGlobal = false;
+
 			ChangeZoneAtPosition = false;
 			ChangeZoneOnlyByName = false;
 			ZoneName = "";
@@ -1424,6 +1433,12 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger {
                 {"RandomGyroRotation", (s, o) => TagParse.TagBoolCheck(s, ref RandomGyroRotation) },
                 {"RandomThrustDirection", (s, o) => TagParse.TagBoolCheck(s, ref RandomThrustDirection) },
                 {"ParentGridNameRequirement", (s, o) => TagParse.TagStringCheck(s, ref ParentGridNameRequirement) },
+                {"ChangeWeather", (s, o) => TagParse.TagBoolCheck(s, ref ChangeWeather) },
+                {"WeatherSubtypeId", (s, o) => TagParse.TagStringCheck(s, ref WeatherSubtypeId) },
+                {"WeatherRadius", (s, o) => TagParse.TagDoubleCheck(s, ref WeatherRadius) },
+                {"WeatherDuration", (s, o) => TagParse.TagIntCheck(s, ref WeatherDuration) },
+                {"WeatherZoneName", (s, o) => TagParse.TagStringCheck(s, ref WeatherZoneName) },
+                {"WeatherOverrideGlobal", (s, o) => TagParse.TagBoolCheck(s, ref WeatherOverrideGlobal) },
                 {"ChangeZoneAtPosition", (s, o) => TagParse.TagBoolCheck(s, ref ChangeZoneAtPosition) },
                 {"ChangeZoneOnlyByName", (s, o) => TagParse.TagBoolCheck(s, ref ChangeZoneOnlyByName) },
                 {"ZoneName", (s, o) => TagParse.TagStringCheck(s, ref ZoneName) },

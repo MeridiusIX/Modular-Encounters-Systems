@@ -341,6 +341,56 @@ Below are the types of tags you can include in your Zone Profile:
 | Default Value(s):                                                                                                                                                                              | `N/A`                                                                                                                 |
 | Multiple Tags Allowed:                                                                                                                                                                         | No                                                                                                                      |
 
+<!--UseZoneWeather-->
+
+| Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | UseZoneWeather           |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------- |
+| Tag Format:                                                                                                                                                                                    | `[UseZoneWeather:Value]` |
+| Description:                                                                                                                                                                                   |Whether zones should spawn weather within their bounds or not. Overrides any weather defined for the planet as a whole and only works on planets.|
+| Allowed Values:                                                                                                                                                                                | `true`<br>`false`        |
+| Default Value(s):                                                                                                                                                                              | `false`                  |
+| Multiple Tag Allowed:                                                                                                                                                                          | No                       |
+
+<!--ZoneDefaultWeather-->
+
+| Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | ZoneDefaultWeather               |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------- |
+| Tag Format:                                                                                                                                                                                    | `[ZoneDefaultWeather:Value]`     |
+| Description:                                                                                                                                                                                   |The Subtype ID of the weather this zone should spawn by default.|
+| Allowed Values:                                                                                                                                                                                | Any Weather SubtypeId<br>`Clear` |
+| Default Value(s):                                                                                                                                                                              | `Clear`                          |
+| Multiple Tag Allowed:                                                                                                                                                                          | No                               |
+
+<!--ZoneWeathers-->
+
+| Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | ZoneWeathers                                                                                                                                                                                                                           |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tag Format:                                                                                                                                                                                    | `[ZoneWeathers:SubtypeId, Weight, MinLength, MaxLength]`                                                                                                                                                                               |
+| Description:                                                                                                                                                                                   |The Subtype ID of one of the weathers to switch between, the weight (controlling how often this weather is picked among the weathers defined here), MinLength and MaxLength for how long the weather should persist in seconds.|
+| Allowed Values:                                                                                                                                                                                | `SubtypeId`: Any Weather SubtypeId or `Clear`<br>`Weight`: Any Integer Greater Than `0`<br>`MinLength`: Any Integer Greater Than or Equal To `34`<br>`MaxLength`: Any Integer Greater Than or Equal To `MinLength`|
+| Default Value(s):                                                                                                                                                                              | `N/A`                                                                                                                                                                                                                                  |
+| Multiple Tag Allowed:                                                                                                                                                                          | Yes                                                                                                                                                                                                                                    |
+
+<!--ZoneWeatherFrequencyMin-->
+
+| Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | ZoneWeatherFrequencyMin                             |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------- |
+| Tag Format:                                                                                                                                                                                    | `[ZoneWeatherFrequencyMin:Value]`                   |
+| Description:                                                                                                                                                                                   |How frequently, at minimum, the weather should switch to a new one in this zone (in seconds).|
+| Allowed Values:                                                                                                                                                                                | Any Integer Greater Than or Equal To `34`|
+| Default Value(s):                                                                                                                                                                              | `900`                                               |
+| Multiple Tag Allowed:                                                                                                                                                                          | No                                                  |
+
+<!--ZoneWeatherFrequencyMax-->
+
+| Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | ZoneWeatherFrequencyMax                                                  |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| Tag Format:                                                                                                                                                                                    | `[ZoneWeatherFrequencyMax:Value]`                                        |
+| Description:                                                                                                                                                                                   |How frequently, at maximum, the weather should switch to a new one in this zone (in seconds).|
+| Allowed Values:                                                                                                                                                                                | Any Integer Greater Than or Equal To `ZoneWeatherFrequencyMin`|
+| Default Value(s):                                                                                                                                                                              | `1500`                                                                   |
+| Multiple Tag Allowed:                                                                                                                                                                          | No                                                                       |
+
 <!--FlashZoneRadius NOT YET-->
 
 <!--XXX-->

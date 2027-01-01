@@ -2141,6 +2141,11 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Trigger
                 if (actions.ZoneToggleActive)
                     ZoneManager.ToggleZones(IdsReplacer.ReplaceId(_behavior?.CurrentGrid?.Npc ?? null, actions.ZoneName), actions.ZoneToggleActiveMode);
 
+                //ChangeWeather
+                lastAction = "ChangeWeather";
+                if (actions.ChangeWeather)
+                    WeatherManager.ChangeWeather(actions.ProfileSubtypeId, IdsReplacer.ReplaceId(_behavior?.CurrentGrid?.Npc ?? null, actions.WeatherSubtypeId), RemoteControl.GetPosition(), actions.WeatherRadius, actions.WeatherDuration, IdsReplacer.ReplaceId(_behavior?.CurrentGrid?.Npc ?? null, actions.WeatherZoneName), actions.WeatherOverrideGlobal);
+
                 //SetCustomStrings
                 lastAction = "SetCustomStrings";
                 if (actions.SetCustomStrings)

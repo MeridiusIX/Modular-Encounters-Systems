@@ -29,6 +29,18 @@ namespace ModularEncountersSystems.Zones {
 
 	}
 
+	/// <summary>
+	/// One of the weathers a zone can roll. Lengths are in seconds.
+	/// </summary>
+	public class ZoneWeather {
+
+		public string SubtypeId = "";
+		public int Weight;
+		public int MinLength;
+		public int MaxLength;
+
+	}
+
 	[ProtoContract]
 	public class Zone {
 
@@ -96,6 +108,13 @@ namespace ModularEncountersSystems.Zones {
 		[ProtoMember(46)] public List<string> RestrictedFactions; //Factions Prevented from Spawning in a Zone.
 		[ProtoMember(47)] public List<KeyValuePair<Vector3D, double>> CoordinateRadiusPairs; //Additional pairs of coordinates and radii to extend the size of a zone.
 		[ProtoIgnore] public List<PlanetCoordinateRadiusPair> PlanetCoordinateRadiusPairs; //Additional planet-relative spheres (direction, height offset, radius) as read from the profile. Not saved: PlanetSetup resolves them into CoordinateRadiusPairs, which is saved. Zone.Clone copies this list by hand.
+
+		//Zone weather. Not saved: WeatherManager reads these from the zone profile.
+		[ProtoIgnore] public bool UseZoneWeather; //Determines if the Zone controls its own weather
+		[ProtoIgnore] public string ZoneDefaultWeather; //Weather SubtypeId used while none of the ZoneWeathers is active. Clear if empty
+		[ProtoIgnore] public List<ZoneWeather> ZoneWeathers; //Weathers that are randomly chosen from
+		[ProtoIgnore] public int ZoneWeatherFrequencyMin; //Minimum seconds between two rolls
+		[ProtoIgnore] public int ZoneWeatherFrequencyMax; //Maximum seconds between two rolls
 
 		[ProtoIgnore]
 		public BoundingSphereD Sphere {
@@ -166,6 +185,12 @@ namespace ModularEncountersSystems.Zones {
 			CustomBools = new Dictionary<string, bool>();
 
 			PlayersInZone = new List<long>();
+
+			UseZoneWeather = false;
+			ZoneDefaultWeather = "Clear";
+			ZoneWeathers = new List<ZoneWeather>();
+			ZoneWeatherFrequencyMin = 900;
+			ZoneWeatherFrequencyMax = 1500;
 
 		}
 
@@ -763,6 +788,41 @@ namespace ModularEncountersSystems.Zones {
 				if (tag.StartsWith("[RequiredFalseSandboxBool:") == true) {
 
 					TagParse.TagStringCheck(tag, ref this.RequiredFalseSandboxBool);
+
+				}
+
+				//UseZoneWeather
+				if (tag.StartsWith("[UseZoneWeather:") == true) {
+
+					TagParse.TagBoolCheck(tag, ref this.UseZoneWeather);
+
+				}
+
+				//ZoneDefaultWeather
+				if (tag.StartsWith("[ZoneDefaultWeather:") == true) {
+
+					TagParse.TagStringCheck(tag, ref this.ZoneDefaultWeather);
+
+				}
+
+				//ZoneWeathers
+				if (tag.StartsWith("[ZoneWeathers:") == true) {
+
+					TagParse.TagZoneWeatherListCheck(tag, ref this.ZoneWeathers);
+
+				}
+
+				//ZoneWeatherFrequencyMin
+				if (tag.StartsWith("[ZoneWeatherFrequencyMin:") == true) {
+
+					TagParse.TagIntCheck(tag, ref this.ZoneWeatherFrequencyMin);
+
+				}
+
+				//ZoneWeatherFrequencyMax
+				if (tag.StartsWith("[ZoneWeatherFrequencyMax:") == true) {
+
+					TagParse.TagIntCheck(tag, ref this.ZoneWeatherFrequencyMax);
 
 				}
 

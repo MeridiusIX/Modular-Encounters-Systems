@@ -59,6 +59,14 @@ namespace ModularEncountersSystems.Events.Action {
 		public List<string> IncreaseRunCountEventTags;
 		public List<int> IncreaseRunCountEventTagAmount;
 
+		public bool ChangeWeather;
+		public string WeatherSubtypeId;
+		public double WeatherRadius;
+		public int WeatherDuration;
+		public string WeatherZoneName;
+		public bool WeatherOverrideGlobal;
+		public Vector3D WeatherCoords;
+
 		public bool ChangeZoneAtPosition;
         public bool ChangeZoneByName;
 		public List<string> ZoneNames;
@@ -261,6 +269,14 @@ namespace ModularEncountersSystems.Events.Action {
             SetSandboxStrings = false;
             SandboxStrings = new Dictionary<string, string>();
 
+
+			ChangeWeather = false;
+			WeatherSubtypeId = "";
+			WeatherRadius = 0;
+			WeatherDuration = 0;
+			WeatherZoneName = "";
+			WeatherOverrideGlobal = false;
+			WeatherCoords = new Vector3D(double.NaN);
 
 			ChangeZoneAtPosition = false;
             ChangeZoneByName = false;
@@ -549,6 +565,14 @@ namespace ModularEncountersSystems.Events.Action {
 				{"SpawnFactionTags", (s, o) => TagParse.TagStringListCheck(s, ref SpawnFactionTags) },
 				{"SpawnReplaceKeys", (s, o) => TagParse.TagStringListCheck(s, ref SpawnReplaceKeys) },
 				{"SpawnReplaceValues", (s, o) => TagParse.TagStringListCheck(s, ref SpawnReplaceValues) },
+
+				{"ChangeWeather", (s, o) => TagParse.TagBoolCheck(s, ref ChangeWeather) },
+				{"WeatherSubtypeId", (s, o) => TagParse.TagStringCheck(s, ref WeatherSubtypeId) },
+				{"WeatherRadius", (s, o) => TagParse.TagDoubleCheck(s, ref WeatherRadius) },
+				{"WeatherDuration", (s, o) => TagParse.TagIntCheck(s, ref WeatherDuration) },
+				{"WeatherZoneName", (s, o) => TagParse.TagStringCheck(s, ref WeatherZoneName) },
+				{"WeatherOverrideGlobal", (s, o) => TagParse.TagBoolCheck(s, ref WeatherOverrideGlobal) },
+				{"WeatherCoords", (s, o) => TagParse.TagVector3DCheck(s, ref WeatherCoords) },
 
 				{"ChangeZoneAtPosition", (s, o) => TagParse.TagBoolCheck(s, ref ChangeZoneAtPosition) },
 				{"ChangeZoneByName", (s, o) => TagParse.TagBoolCheck(s, ref ChangeZoneByName) },

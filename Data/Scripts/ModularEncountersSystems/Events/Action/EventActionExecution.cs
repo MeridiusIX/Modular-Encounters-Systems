@@ -581,6 +581,11 @@ namespace ModularEncountersSystems.Events.Action
                 }
 
 
+                lastAction = "ChangeWeather";
+                if (actions.ChangeWeather)
+                    WeatherManager.ChangeWeather(actions.ProfileSubtypeId, IdsReplacer.ReplaceId(null, actions.WeatherSubtypeId), actions.WeatherCoords, actions.WeatherRadius, actions.WeatherDuration, IdsReplacer.ReplaceId(null, actions.WeatherZoneName), actions.WeatherOverrideGlobal);
+
+
                 lastAction = "ActivateCustomAction";
                 if (actions.ActivateCustomAction)
                 {

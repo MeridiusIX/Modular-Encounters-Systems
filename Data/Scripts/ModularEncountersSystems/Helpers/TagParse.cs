@@ -1363,6 +1363,29 @@ namespace ModularEncountersSystems.Helpers {
 
 		}
 
+		public static void TagZoneWeatherListCheck(string tag, ref List<ZoneWeather> result) {
+
+			var tagSplit = ProcessTag(tag);
+
+			if (tagSplit.Length != 2)
+				return;
+
+			var array = tagSplit[1].Split(',');
+			int weight = 0;
+			int minLength = 0;
+			int maxLength = 0;
+
+			if (array.Length != 4 || !int.TryParse(array[1], out weight) || !int.TryParse(array[2], out minLength) || !int.TryParse(array[3], out maxLength)) {
+
+				SpawnLogger.Write("Warning: " + tag + " is ignored. Expected format: [ZoneWeathers:SubtypeId, Weight, MinLength, MaxLength]", SpawnerDebugEnum.Zone, true);
+				return;
+
+			}
+
+			result.Add(new ZoneWeather { SubtypeId = array[0].Trim(), Weight = weight, MinLength = minLength, MaxLength = maxLength });
+
+		}
+
 		public static void TagStringStringDictCheck(string tag, ref Dictionary<string, string> result) {
 
             var tagSplit = ProcessTag(tag);

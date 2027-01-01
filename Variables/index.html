@@ -328,40 +328,56 @@
 <p>The value of a variable can be set in Actions and Event Actions. Depending on the variable type, the tags differ.</p>
 <p><strong>Patterns</strong> - {Pattern.YourTextComponentCollection}
 Patterns are defined in <a href="../TextComponentCollections/">TextComponentCollections</a>.</p>
-<p><strong>CustomStrings</strong> - {CustomString.YourStringName}
-* Actions
-    * [SetCustomStrings:bool]
-    * [CustomStrings:string, string]
-Example:</p>
+<p><strong>CustomStrings</strong> - {CustomString.YourStringName}</p>
+<ul>
+<li>Actions<ul>
+<li>[SetCustomStrings:bool]</li>
+<li>[CustomStrings:string, string]
+Example:</li>
+</ul>
+</li>
+</ul>
 <pre><code>[SetCustomStrings:true]
 [CustomStrings:MyCustomString, Hello World!]
 </code></pre>
-<p><strong>CustomCounterVariable</strong> - {CustomCounterVariable.YourCountersVariableName}
-* Actions
-    * [SetCustomCountersVariables:bool]
-    * [CustomCountersVariables:string, int]
-Example:</p>
+<p><strong>CustomCounterVariable</strong> - {CustomCounterVariable.YourCountersVariableName}</p>
+<ul>
+<li>Actions<ul>
+<li>[SetCustomCountersVariables:bool]</li>
+<li>[CustomCountersVariables:string, int]
+Example:</li>
+</ul>
+</li>
+</ul>
 <pre><code>[SetCustomCountersVariables:true]
 [CustomCountersVariables:MyCustomCounter, 5]
 </code></pre>
-<p><strong>CustomVector3D</strong> - {CustomVector3D.YourVector3DName}
-* Actions
-    * [SetCustomVector3Ds:bool]
-    * [CustomVector3Ds:string, Vector3D]
-    * [CustomVector3DsFromVariable:string, string]
-Example:</p>
+<p><strong>CustomVector3D</strong> - {CustomVector3D.YourVector3DName}</p>
+<ul>
+<li>Actions<ul>
+<li>[SetCustomVector3Ds:bool]</li>
+<li>[CustomVector3Ds:string, Vector3D]</li>
+<li>[CustomVector3DsFromVariable:string, string]
+Example:</li>
+</ul>
+</li>
+</ul>
 <pre><code>[SetCustomVector3Ds:true]
 [CustomVector3Ds:MyCustomVector, {X:0 Y:1 Z:5}]
 </code></pre>
-<p><strong>Sandbox Variable</strong> - {SandboxVariable.YourSandboxVariableName}
-* Actions
-    * [SetSandboxBooleansTrue:bool]
-    * [SetSandboxBooleansFalse:bool]
-    * [SetSandboxStrings:bool]
-    * [SandboxStrings:string, string]
-    * [SetSandboxCounters:bool]
-    * [SetSandboxCountersValues:string, int]
-Example:</p>
+<p><strong>Sandbox Variable</strong> - {SandboxVariable.YourSandboxVariableName}</p>
+<ul>
+<li>Actions<ul>
+<li>[SetSandboxBooleansTrue:bool]</li>
+<li>[SetSandboxBooleansFalse:bool]</li>
+<li>[SetSandboxStrings:bool]</li>
+<li>[SandboxStrings:string, string]</li>
+<li>[SetSandboxCounters:bool]</li>
+<li>[SetSandboxCountersValues:string, int]
+Example:</li>
+</ul>
+</li>
+</ul>
 <pre><code>[SetSandboxBooleansTrue:MySandboxBoolean]
 </code></pre>
 <ul>

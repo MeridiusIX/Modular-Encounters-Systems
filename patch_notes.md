@@ -1,37 +1,33 @@
-# Update 2.77.00
-* Added support for issuing contracts to players in Actions without them having to accept them in a contract block:
-    * Action [IssueMissions:bool]
-    * Action [IssueMissionIds:string]
-    * Action [IssueMissionLocations:vector3d]
-    * Action [IssueMissionPlayerConditionIds:string]
-    * Action [IssueMissionFactionTags:string]
-    * Action [IssueMissionOverridePositioninPlayerCondition:bool]
-    * Action [ContractBlockHostNpcGridNames:string]
-* Added support for issuing contracts to players in Event Actions:
-    * Action [IssueMissions:bool]
-    * Action [IssueMissionIds:string]
-    * Action [IssueMissionLocations:vector3d]
-    * Action [IssueMissionPlayerConditionIds:string]
-    * Action [IssueMissionFactionTags:string]
-    * Action [IssueMissionOverridePositioninPlayerCondition:bool]
-    * Action [IssueMissionHostNpcGridNames:string]
-    * Action [IssueMissionHostContractBlocks:string]
-* Added eligibility check for contracts that prevent a contract from being accepted from a contract block in the first place (the defined Event Conditions for the Mission Profile).
-* Added Mission Profile tag [PreventAbandon:bool] which re-issues a contract immediately if it has been abandoned.
-* Added Mission Profile tag [SharedMissionPlayerRange:double] to define in which range around the lead player other players should be considered as part of the contract during accept.
-* Added /MES.Info.GetActiveContracts to receive an overview of all active MES contracts in the world and which players they belong to.
-* Added Bot Spawn Profile tag [SpawnInMainCockpit:bool] and Conditions [CheckMainCockpitOccupied:bool] & [MainCockpitOccupied:bool].
-* Added Event Conditions [PlayerNearDistanceFromCoordsCounter:string] & [PlayerNearMinDistanceFromCoordsCounter:string]
-* Added Event Conditions [PlayerNearCoordsVariable:string], [CheckNpcGridInWorld:bool] & [CheckNpcGridInWorldByName:string]
-* Added Zone tag [PlanetCoordinateRadiusPairs:{X:0 Y:0 Z:0},height,radius] to define additional planet-relative Zone spheres via Direction, HeightOffset and Radius. Only takes effect on zones with [PlanetaryZone:true] and a non-empty [PlanetName:].
-* Added output of a ready-made [PlanetCoordinateRadiusPairs] line to /MES.Info.GetLocationMatrix.
-* Improved: Significant improvements to the /MES.GESAP command to include more and better debugging information.
-* Improved: Output for /MES.Info.GetGridBehavior command.
-* Imprvoed: Teleport actions now supports sandbox Vector3Ds.
-* Improvied: Swapped all instances of player iteration to PlayerManager to improve check consistency.
-* Fixed [#476](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/476): Several improvements to prevent exploits. Thanks to Vanir for the PR!
-* Fixed [#475](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/475): Several issues with setting WeaponCore weapon ranges from MES. Thanks to Mike Dude for the PR!
-* Fixed [#469](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/469): Issue with mod storage always being purged from prefabs. Thanks to Mike Dude for the PR!
-* Fixed MES Creature Spawner which broke last MES update and would no longer spawn AiEnabled bots.
+# Update 2.78.00
+* Added new Core Behavior: Route Navigation:
+    * Lets a modder create a network of nodes and routes in a world, then add it to their encounter mod.
+    * Encounters can then navigate this network to get to destination nodes.
+    * Exhaustive overview available on discord, wiki has been updated with Actions, Event Actions, Conditions, Spawn Conditions, Autopilot Profile tags, etc.
+* Added new tag variable handling:
+    * Now supports custom "patterns" defined in mods.
+        * Defined in new Data\TextComponentCollections\YourKey.xml in mods.
+        * See file format within MES as reference: [MES GitHub TextComponentCollections](https://github.com/MeridiusIX/Modular-Encounters-Systems/tree/master/Data/TextComponentCollections)
+    * Valid Formats are:
+        * {Pattern.YourKey}
+        * {NPC.SpawnGroupName}, {NPC.SpawnGroupNameTruncated}, {NPC.Faction}, {NPC.EventInstanceId}, {NPC.CustomVariablesName}, {NPC.Position}
+        * {RouteNav.ClosestNodeId}, {RouteNav.RandomNodeId}, {RouteNav.DestinationNodeId}, {RouteNav.NextDestinationNodeId}
+        * {CustomString.YourStringName}
+        * {CustomCounterVariable.YourCountersVariableName}
+        * {CustomVector3D.YourVector3DName}
+        * {SandboxVariable.YourSandboxVariableName}
+    * Wiki documentation available here: [Variables](https://meridiusix.github.io/Modular-Encounters-Systems/Variables/)
+* Added Bot Dialogue Interaction:
+    * Lets you define DialogueBanks for bots, and active cue IDs which they will use to respond if the player interacts with them.
+    * Actions: [ChangeBotInteractionActiveCueId:bool], [BotInteractionActiveCueId:string]
+    * Bot Spawner Profile: [InteractionDialogueBank:string], [InteractionActiveDialogueCueId:string], [InteractionPlayerConditionIds:string]
+* Added [#487](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/487): Zone Profile tag [PlanetCoordinateRadiusPairs:Vector3D, double, double] to define multiple points of origins for single zones, but tied to the planet's location. Thanks to Jasper for the PR!
+* Added Action [BotSpawnBlockNameOverrides:string] allowing you to define specific blocks by name into which bots should spawn.
+* Added Manipulation tags [RecolorHuesFrom:double], [RecolorHuesTo:double] to swap the hue of blocks which are painted a specific hue (e.g. blue to green, without changing saturation or value).
+* Fixed [#509](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/509): Drone Encounters did not respect their Timeout settings in the Admin Config. Thanks to adepaolo for the PR!
+* Fixed [#506](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/506): Fix static encounters reporting as spawning successfully when they did not. Thanks to Mike Dude for the PR!
+* Fixed [#399](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/399): Random waypoint altitude ignored water surface while other code did not. New tag: [IgnoreWater:bool]. Thanks to Villanor for the PR!
+* Fixed [#283](https://github.com/MeridiusIX/Modular-Encounters-Systems/pull/283): When two planets were close, MES would not always recognize the closest one. Thanks to Koruzarius for the PR!
+* Fixed: Zone Visualizer was displaying broken spheres.
+* Fixed: Further issues with logic of Condition [MainCockpitOccupied:bool].
 
-Don't forget that the current MES Wiki is not the GitHub one. Find the udpated one here: https://meridiusix.github.io/Modular-Encounters-Systems/
+Don't forget that the current MES Wiki is not the GitHub one. Find the updated one here: https://meridiusix.github.io/Modular-Encounters-Systems/

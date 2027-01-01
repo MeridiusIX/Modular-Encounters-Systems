@@ -659,7 +659,7 @@ namespace ModularEncountersSystems.Entities {
 			//in control of is considered instead.
 
 			if (!Online)
-				return false;
+				return true;
 
 			return Closed;
 

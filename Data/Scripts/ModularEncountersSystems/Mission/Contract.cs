@@ -98,7 +98,7 @@ namespace ModularEncountersSystems.Missions
                 if (MissionReference.Profile.SharedMissionPlayerRange != -1)
                     PlayerManager.GetPlayersWithinDistance(position, MissionReference.Profile.SharedMissionPlayerRange, out localPlayerList);
                 else
-                    localPlayerList = PlayerManager.Players.ToList();
+                    localPlayerList = PlayerManager.Players.Where(x => x.ActiveEntity()).ToList();
 
                 List<long> localPlayerIdList = localPlayerList.Select(x => x.Player.IdentityId).ToList();
                 foreach (var playerId in localPlayerIdList)

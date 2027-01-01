@@ -273,7 +273,7 @@
         [Exclusive:true]
         [PreventAbandon:true]
 
-        [PersistantEventConditionIds:GFA_ANS_MainPlot_1_EventCondition_StartRequirements]
+        [PersistentEventConditionIds:GFA_ANS_MainPlot_1_EventCondition_StartRequirements]
 
         [InstanceEventGroupId:GFA_MissionLibrary_GoTo_TemplateGroup]
 
@@ -325,11 +325,11 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This tag specifies the type of bot that will be spawned.</td>
+<td style="text-align: left;">The SubtypeId of a contract definition. If <code>[MissionType:Value]</code> is Custom, the first icon defined for the contract definition will be the mission icon, and the second icon defined will be the header.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Values:</td>
-<td style="text-align: left;">The SubtypeId of a contract definition. If <code>[MissionType:Value]</code> is Custom, the first icon defined for the contract definition will be the mission icon, and the second icon defined will be the header.</td>
+<td style="text-align: left;">Any valid Contract Definition SubtypeId.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Multiple Tag Allowed:</td>
@@ -352,11 +352,11 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This tag specifies the type of bot that will be spawned.</td>
+<td style="text-align: left;">The tags associated with the contract. These are passed to the function defined in <code>[CustomApiMapping:Value]</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Values:</td>
-<td style="text-align: left;">The tags associated with the contract. These are passed to the function defined in <code>[CustomApiMapping:Value]</code>.</td>
+<td style="text-align: left;">Any text.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Multiple Tag Allowed:</td>
@@ -433,7 +433,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">The reward of the contract in credits.</td>
+<td style="text-align: left;">The reward of the contract in credits. It is issued to the Lead Player only.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Values:</td>
@@ -487,7 +487,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">The reputation reward of the contract.</td>
+<td style="text-align: left;">The reputation reward of the contract. It is issued to all participating players individually.</td>
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Values:</td>

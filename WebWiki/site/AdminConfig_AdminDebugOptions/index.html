@@ -254,8 +254,10 @@
 <p>These commands can be used to force spawn random or specific spawn groups, enable debug mode, get data on loaded spawngroups / active players / active NPCs / etc, and much more. These are chat commands only, so there are no accompanying XML configs.</p>
 <p>Here is a list of command categories:</p>
 <p><a href="#behaviordebug"><strong>BehaviorDebug</strong></a><br />
+<a href="#create"><strong>Create</strong></a><br />
 <a href="#debug"><strong>Debug</strong></a><br />
 <a href="#info"><strong>Info</strong></a><br />
+<a href="#route-navigation"><strong>Route Navigation</strong></a><br />
 <a href="#spawn"><strong>Spawn</strong></a><br />
 <a href="#spawndebug"><strong>SpawnDebug</strong></a>  </p>
 <h1 id="behaviordebug">BehaviorDebug</h1>
@@ -286,6 +288,67 @@
 <tr>
 <td style="text-align: left;">Allowed Value2:</td>
 <td style="text-align: left;"><code>true</code><br /><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="create">Create</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Create Event Area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Create.Event.Area.Name#Radius</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command saves a set of profiles for an Event around your current position to your clipboard, as a starting point to edit: Player Condition, Event Condition, Event, Event Action and Chat profiles, all named after <code>Name</code>. The Player Condition checks for players within <code>Radius</code> meters of your position. It also adds a GPS at your position for all players, named after the area and its radius.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value for <code>Name</code>:</td>
+<td style="text-align: left;">Any Name Without <code>.</code> or <code>#</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value for <code>Radius</code>:</td>
+<td style="text-align: left;">Any Integer Greater Than 0</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Create Zone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.Create.Zone.Name#Radius</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This chat command saves a Zone profile for your current position to your clipboard. The zone is named <code>Zone</code> followed by <code>Name</code>, with <code>Radius</code> in meters. Near a planet it also gets <code>[PlanetaryZone:]</code>, <code>[PlanetName:]</code>, <code>[Direction:]</code> and <code>[HeightOffset:]</code> so the zone stays at that spot on the planet. It also adds a GPS at your position for all players, named after the zone and its radius.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value for <code>Name</code>:</td>
+<td style="text-align: left;">Any Name Without <code>.</code> or <code>#</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Value for <code>Radius</code>:</td>
+<td style="text-align: left;">Any Integer Greater Than 0</td>
 </tr>
 </tbody>
 </table>
@@ -934,7 +997,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This chat command allows you to reset all zones currently loaded in the game world and reload them using the profiles currently present in the mod loadout.</td>
+<td style="text-align: left;">This chat command allows you to reset all zones currently loaded in the game world and reload them using the profiles currently present in the mod loadout. Any zones made visible with the Show Zone commands are hidden by the reset and have to be shown again.</td>
 </tr>
 </tbody>
 </table>
@@ -982,7 +1045,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This chat command makes all active zones visible. Zone visiblity is colored thus: Allowed Zone = Green, Restricted Zone = Red, Mixed (Allowed and Restricted) = Yellow, Neither = Blue.</td>
+<td style="text-align: left;">This chat command makes all active zones visible. Zone visiblity is colored thus: Allowed Zone = Green, Restricted Zone = Red, Mixed (Allowed and Restricted) = Yellow, Neither = Blue. Extra spheres from <code>CoordinateRadiusPairs</code> and <code>PlanetCoordinateRadiusPairs</code> are drawn too, each with its own GPS marker.</td>
 </tr>
 </tbody>
 </table>
@@ -1004,7 +1067,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This chat command shows the specified zone. The zone can be specified by either the SubtypeID or the PublicName. Zone visiblity is colored thus: Allowed Zone = Green, Restricted Zone = Red, Mixed (Allowed and Restricted) = Yellow, Neither = Blue.</td>
+<td style="text-align: left;">This chat command shows the specified zone. The zone can be specified by either the SubtypeID or the PublicName. Zone visiblity is colored thus: Allowed Zone = Green, Restricted Zone = Red, Mixed (Allowed and Restricted) = Yellow, Neither = Blue. Extra spheres from <code>CoordinateRadiusPairs</code> and <code>PlanetCoordinateRadiusPairs</code> are drawn too, each with its own GPS marker.</td>
 </tr>
 </tbody>
 </table>
@@ -1335,7 +1398,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">Description:</td>
-<td style="text-align: left;">This chat command saves your current position to your clipboard as Zone profile tags: <code>[Coordinates:]</code> for a world position and, near a planet, <code>[PlanetaryZone:]</code>, <code>[PlanetName:]</code>, <code>[Direction:]</code> and <code>[HeightOffset:]</code> for a position relative to the planet.</td>
+<td style="text-align: left;">This chat command saves your current position to your clipboard as Zone profile tags: <code>[Coordinates:]</code> for a world position and, near a planet, <code>[PlanetaryZone:]</code>, <code>[PlanetName:]</code>, <code>[Direction:]</code> and <code>[HeightOffset:]</code> for a position relative to the planet, plus a ready-made <code>[PlanetCoordinateRadiusPairs:]</code> line (with a placeholder radius of 1000) for adding an extra planet-relative sphere to a zone.</td>
 </tr>
 </tbody>
 </table>
@@ -1458,6 +1521,183 @@
 <tr>
 <td style="text-align: left;">Description:</td>
 <td style="text-align: left;">This chat command will get a list of the current zones and save it to your clipboard.</td>
+</tr>
+</tbody>
+</table>
+<h1 id="route-navigation">Route Navigation</h1>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Route Navigation Overview</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV</code><br /><code>/MES.RNAV.Overview</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the current network to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Create Node or Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Create</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Create-command to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Edit Node or Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Edit</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Edit-command to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Delete Node or Route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Delete</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Delete-command to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Export Nodes or Routes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Export</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Export-command to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Reset Route Navigation Network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Reset</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Reset-command to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Diagnose Route Navigation Network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Diagnose</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Diagnose-command to the clipboard.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting:</th>
+<th style="text-align: left;">Visualize Nodes or Routes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">XML:</td>
+<td style="text-align: left;"><code>N/A</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Chat Command:</td>
+<td style="text-align: left;"><code>/MES.RNAV.Visualize</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">Writes an overview of the usage of the Visualize-command to the clipboard.</td>
 </tr>
 </tbody>
 </table>

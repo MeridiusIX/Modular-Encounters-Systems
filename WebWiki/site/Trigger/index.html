@@ -361,8 +361,12 @@
 <td style="text-align: left;">A trigger that will activate if the NPC health is above a certain percentage.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>InsideActiveZone</code></td>
+<td style="text-align: left;">A trigger that will activate while NPC is inside a specified zone and that zone is active.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>InsideZone</code></td>
-<td style="text-align: left;">A trigger that will activate while NPC is inside a specified zone.</td>
+<td style="text-align: left;">A trigger that will activate while NPC is inside a specified zone, even if that zone is not active. Use <code>InsideActiveZone</code> to only consider active zones.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>JumpCompleted</code></td>
@@ -389,8 +393,12 @@
 <td style="text-align: left;">A block watcher that executes actions if all weapons on the NPC grid becomes non-fireable</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>OutsideActiveZone</code></td>
+<td style="text-align: left;">A trigger that will activate while NPC is outside a specified zone, or if that zone is not active.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>OutsideZone</code></td>
-<td style="text-align: left;">A trigger that will activate while NPC is outside a specified zone.</td>
+<td style="text-align: left;">A trigger that will activate while NPC is outside a specified zone. Whether the zone is active is not considered. Use <code>OutsideActiveZone</code> to only consider active zones.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>PlayerFar</code></td>
@@ -511,6 +519,37 @@
 <tr>
 <td style="text-align: left;">Multiple Tag Allowed:</td>
 <td style="text-align: left;">No</td>
+</tr>
+</tbody>
+</table>
+<!--Tags  -->
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</th>
+<th style="text-align: left;">Tags</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Tag Format:</td>
+<td style="text-align: left;"><code>[Tags:Value]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Description:</td>
+<td style="text-align: left;">This tag specifies a Trigger Tag for this Trigger. Actions such as <code>EnableTriggerTags</code> or <code>ManuallyActivatedTriggerTags</code> affect every Trigger on the same NPC with a matching Trigger Tag. Trigger Tags and Event Tags are separate.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allowed Values:</td>
+<td style="text-align: left;">Any text/string excluding <code>:</code>, <code>[</code>, <code>]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Compatible Types:</td>
+<td style="text-align: left;"><code>All</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Multiple Tag Allowed:</td>
+<td style="text-align: left;">Yes</td>
 </tr>
 </tbody>
 </table>
@@ -1465,11 +1504,11 @@
 </tr>
 <tr>
 <td style="text-align: left;">Allowed Value(s):</td>
-<td style="text-align: left;">Any Zone Name</td>
+<td style="text-align: left;">Any Zone <code>PublicName</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Compatible Types:</td>
-<td style="text-align: left;"><code>InsideZone</code><br /><code>OutsideZone</code></td>
+<td style="text-align: left;"><code>InsideZone</code><br /><code>InsideActiveZone</code><br /><code>OutsideZone</code><br /><code>OutsideActiveZone</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Multiple Tags Allowed:</td>

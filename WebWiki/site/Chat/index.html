@@ -291,14 +291,82 @@
 &lt;/Definitions&gt;
 </code></pre>
 <p>The above profile could be attached to an Action Profile that is attached to a <strong>PlayerNear</strong> Trigger Profile. It is configured to play one message from the messages provided randomly - and only has a 50% chance of broadcasting the message, then it will no longer broadcast from this Chat Profile. Using the settings included in this document, you can have Chat or Notifications that play at timed intervals, or when specific events are triggered in a Trigger Profile.</p>
-<p>When specifying chat messages in the tags below, there are special tags you can include in your message to dynamically change the text.</p>
-<ul>
-<li><code>{PlayerName}</code> - will be replaced with the name of the player receiving the message.  </li>
-<li><code>{AntennaName}</code> - will be replaced with the name of the sending antenna (highest range antenna is used.) This also works for the Author Name as well.</li>
-<li><code>{Faction}</code> - will be replaced with the Faction Tag of the NPC.</li>
-<li><code>{GPS}</code> - will be replaced with the GPS coordinates of the grid broadcasting the message (should only use this with chat).</li>
-<li><code>{GridName}</code> - will be replaced with the name of the sending grid. This also works for the Author Name as well.</li>
-</ul>
+<h3 id="placeholders">Placeholders</h3>
+<p>MES replaces each value in the fields its row names. A row that names no fields works in RivalAI Chat messages and <code>Author</code>, and in RivalAI fields that hold a name, such as Trigger and Event names and Tags in Actions, Zone and Waypoint names, <code>SandboxStrings</code> and the <code>SpawnGroups</code> of a <code>SpawnData</code> profile. MES Events only replace them where the table says so, and contract Placeholders are listed on the Mission and Contract page.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Placeholder:</th>
+<th style="text-align: left;">Replaced With:</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>{PlayerName}</code></td>
+<td style="text-align: left;">Name of the player receiving the message, or <code>Player</code> if <code>SendToAllOnlinePlayers</code> is <code>true</code>. Chat messages only, including MES Event chat.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{PlayerFactionName}</code></td>
+<td style="text-align: left;">Faction name of the player receiving the message, or <code>Unaffiliated</code>. Chat messages only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{GPS}</code></td>
+<td style="text-align: left;">GPS coordinates of the NPC grid, named with <code>GPSLabel</code>. The player also gets them as a GPS marker. Chat messages only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{AntennaName}</code></td>
+<td style="text-align: left;">Name of the NPC's highest range antenna, or empty if <code>IgnoreAntennaRequirement</code> or <code>SendToAllOnlinePlayers</code> is <code>true</code>. Chat messages, <code>Author</code> and <code>GPSLabel</code> only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{GridName}</code></td>
+<td style="text-align: left;">Name of the NPC grid. Chat messages, <code>Author</code> and <code>GPSLabel</code> only. For block names, see <code>ProcessBlocksForCustomGridName</code> on the Manipulation page.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{OriginalName}</code></td>
+<td style="text-align: left;">The random grid name from <code>UseRandomNameGenerator</code>, without the <code>RandomGridNamePrefix</code>. Empty if the grid was not renamed. <code>Author</code> only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{Faction}</code></td>
+<td style="text-align: left;">Faction tag of the NPC. In MES Events it works only in the <code>SpawnGroups</code> of a <code>SpawnData</code> profile, where it becomes the matching <code>SpawnFactionTags</code> value.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{SpawnGroupName}</code></td>
+<td style="text-align: left;">SubtypeId of the NPC's spawn group. Also works in the <code>SandboxVariables</code> and <code>FalseSandboxVariables</code> spawn conditions, as the spawn group being checked.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{SpawnGroupNameTruncated}</code></td>
+<td style="text-align: left;">SubtypeId of the NPC's spawn group without <code>_SpawnGroup</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{EventInstance}</code></td>
+<td style="text-align: left;">Instance Id of the MES Event whose <code>SpawnData</code> spawned the NPC, or <code>-1</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{Position}</code></td>
+<td style="text-align: left;">Position of the NPC's Remote Control, as <code>{X:... Y:... Z:...}</code>. <code>InstanceEventGroupReplaceValues</code> only; in other RivalAI fields it becomes <code>{X:0 Y:0 Z:0}</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{FactionTag}</code></td>
+<td style="text-align: left;">Faction tag of the NPC sending the command. <code>CommandCode</code> of a Command Profile only.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{StringName}</code></td>
+<td style="text-align: left;">Use your own custom string name in the braces, such as <code>{MyString}</code>. Replaced with the value of the NPC's custom string with that name, set with <code>CustomStrings</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{CounterName}</code></td>
+<td style="text-align: left;">Use your own custom counter name in the braces, such as <code>{MyCounter}</code>. Replaced with the value of the NPC's custom counter with that name, set with <code>CustomCountersVariables</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{VariableName}</code></td>
+<td style="text-align: left;">Use your own sandbox variable name in the braces, such as <code>{MyVariable}</code>. Replaced with the value of the sandbox variable with that name. Also works in some MES Event fields, such as <code>SandboxStrings</code> and <code>GPSDescriptions</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{PlayerRelation}</code></td>
+<td style="text-align: left;">Use as the whole <code>Color</code> value: <code>Red</code>, <code>White</code> or <code>Green</code> from the receiving player's reputation with the NPC's faction (-501 or lower, -500 to 499, 500 or higher). RivalAI Chat only.</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <p>Below are the tags you are able to use in your Chat Profiles:</p>
 <table>

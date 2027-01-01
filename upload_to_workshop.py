@@ -19,107 +19,111 @@ MOD_NAME_OVERRIDE = "Modular Encounters Systems"
 
 DRY_RUN = False
 
+def inline_md_to_bbcode(text: str) -> str:
+    # Inline code `CODE` has no equivalent on Steam, so it is put in quotation marks.
+    # It is swapped for placeholders first so that nothing inside it gets formatted.
+    codes = re.findall(r'`([^`]+)`', text)
+    text = re.sub(r'`[^`]+`', '\0', text)
+
+    # Images with links [![](IMAGE_LINK)](WEB_LINK)
+    text = re.sub(r'\[!\[[^\]]*\]\(([^)]+)\)\]\(([^)]+)\)', r'[url=\2][img]\1[/img][/url]', text)
+
+    # Simple Images ![](IMAGE_LINK)
+    text = re.sub(r'!\[[^\]]*\]\(([^)]+)\)', r'[img]\1[/img]', text)
+
+    # Simple URLs [LINK_TEXT](WEB_LINK)
+    text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'[url=\2]\1[/url]', text)
+
+    # Bold
+    text = re.sub(r'\*\*(?!\s)(.+?)(?<!\s)\*\*(?!\*)', r'[b]\1[/b]', text)
+
+    # Cursive
+    text = re.sub(r'\*(?!\s)(.+?)(?<!\s)\*', r'[i]\1[/i]', text)
+
+    for code in codes:
+        text = text.replace('\0', f'"{code}"', 1)
+
+    return text
+
+
 def md_to_steam_bbcode(md: str) -> str:
     bbcode = []
+    list_indents = []   # Indentation of every list that is currently open, outermost first
+    blank_lines = 0     # Held back until it is clear whether a list continues after them
+    after_heading = False
 
-    open_quote = False
+    def close_lists(indent: int = -1):
+        while list_indents and list_indents[-1] > indent:
+            list_indents.pop()
+            bbcode.append("[/list]\n")
 
-    open_b = False
-    open_i = False
+    lines = md.expandtabs(4).splitlines()
+    i = 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        i += 1
 
-    previous_new_l = ""
+        if line == "":
+            # Headings already come with spacing on Steam
+            if not after_heading:
+                blank_lines += 1
+            continue
 
-    lines = md.splitlines()
-    for l in lines:
-        new_l = l
-
-        # Images with links [![](IMAGE_LINK)](WEB_LINK)
-        pattern = r'\[!\[\]\(([^)]+)\)\]\(([^)]+)\)'
-        matches = re.findall(pattern, new_l)
-        for match in matches:
-            image_link, web_link = match
-            new_l = new_l.replace(f"[![]({image_link})]({web_link})", f"[url={web_link}][img]{image_link}[/img][/url]")
-
-        # Simple Images ![](IMAGE_LINK)
-        pattern = r'!\[([^\]]*)\]\(([^)]+)\)'
-        matches = re.findall(pattern, new_l)
-        for match in matches:
-            alt_text, image_link = match
-            new_l = new_l.replace(f"![{alt_text}]({image_link})", f"[img]{image_link}[/img]")
-
-        # Simple URLs [LINK_TEXT](WEB_LINK)
-        pattern = r'\[([^\]]+)\]\(([^)]+)\)'
-        matches = re.findall(pattern, new_l)
-        for match in matches:
-            link_text, web_link = match
-            new_l = new_l.replace(f"[{link_text}]({web_link})", f"[url={web_link}]{link_text}[/url]")
-
-        # Headings
-        if new_l.startswith("### "):
-            new_l =  new_l.replace("### ", "[h3]") + "[/h3]"
-        elif new_l.startswith("## "):
-            new_l = new_l.replace("## ", "[h2]") + "[/h2]"
-        elif new_l.startswith("# "):
-            new_l = new_l.replace("# ", "[h1]") + "[/h1]"
+        after_heading = False
+        text = line.lstrip()
+        indent = len(line) - len(text)
 
         # Unordered Lists
-        if new_l.startswith("* "):
-            new_l = new_l.replace("* ", "[*]", 1)
-            if not bbcode == [] and not previous_new_l.startswith("[*]"):
-                bbcode[-1] = bbcode[-1] + "[list]" + "\n"
-            if lines.index(l) + 1 >= len(lines):
-                new_l += "\n[/list]"
-        else:
-            if previous_new_l.startswith("[*]") and not new_l.startswith("* "):
-                new_l = "[/list]\n" + new_l
+        item = re.match(r'[*+-]\s+(.*)', text)
+        if item:
+            if not list_indents:
+                bbcode.append("\n" * blank_lines)
+            blank_lines = 0
+
+            close_lists(indent)
+            if not list_indents or indent > list_indents[-1]:
+                list_indents.append(indent)
+                bbcode.append("[list]\n")
+
+            bbcode.append("[*]" + inline_md_to_bbcode(item.group(1)) + "\n")
+            continue
+
+        # Indented text below a list item belongs to that item
+        if list_indents and indent > list_indents[0]:
+            close_lists(indent - 1)
+            bbcode.append("\n" * blank_lines + inline_md_to_bbcode(text) + "\n")
+            blank_lines = 0
+            continue
+
+        close_lists()
+        bbcode.append("\n" * blank_lines)
+        blank_lines = 0
 
         # Quote
-        if new_l.startswith("> "):
-            new_l = new_l.replace("> ", "")
-            if not open_quote:
-                if not bbcode == [] and not previous_new_l.startswith("[quote]"):
-                    bbcode[-1] = bbcode[-1] + "[quote]" + "\n"
-                    open_quote = True
-            if open_quote and lines.index(l) + 1 >= len(lines):
-                new_l += "\n[/quote]"
-        else:
-            if open_quote:
-                new_l = "[/quote]\n" + new_l
-                open_quote = False
+        if line.startswith(">"):
+            quote = [line]
+            while i < len(lines) and lines[i].startswith(">"):
+                quote.append(lines[i])
+                i += 1
+            quote_text = "\n".join(re.sub(r'^> ?', '', q) for q in quote)
+            bbcode.append("[quote]\n" + md_to_steam_bbcode(quote_text) + "[/quote]\n")
+            continue
 
-        # Bold
-        if "**" in new_l:
-            while "**" in new_l:
-                if open_b:
-                    new_l = new_l.replace("**", "[/b]", 1)
-                    open_b = False
-                else:
-                    new_l = new_l.replace("**", "[b]", 1)
-                    open_b = True
+        # Headings
+        heading = re.match(r'(#{1,3})\s+(.*)', line)
+        if heading:
+            level = len(heading.group(1))
+            bbcode.append(f"[h{level}]{inline_md_to_bbcode(heading.group(2))}[/h{level}]\n")
+            after_heading = True
+            continue
 
-        # Cursive
-        if "*" in new_l:
-            while "*" in new_l and not (new_l.startswith("[*]") and new_l.count("*") <= 1):
-                if open_i:
-                    new_l = new_l.replace("*", "[/i]", 1)
-                    open_i = False
-                else:
-                    new_l = new_l.replace("*", "[i]", 1)
-                    open_i = True
+        # Images on consecutive lines are placed next to each other
+        new_l = inline_md_to_bbcode(line)
+        bbcode.append(new_l if new_l.endswith("[/img]") else new_l + "\n")
 
-        if previous_new_l.endswith("[/h1]\n") or previous_new_l.endswith("[/h2]\n") or previous_new_l.endswith("[/h3]\n") or new_l.endswith("[/img]"):
-            pass
-        else:
-            new_l += "\n"
+    close_lists()
 
-        bbcode.append(new_l)
-        previous_new_l = new_l
-
-    bbcode_text = ""
-    for item in bbcode:
-        bbcode_text += item
-
-    return bbcode_text
+    return "".join(bbcode)
 
 
 def path_adjustments() -> str:

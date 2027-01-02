@@ -498,6 +498,9 @@ namespace ModularEncountersSystems.Events.Condition
 
                 ListOfPlayersInRange = TargetHelper.GetPlayersWithinRange(playerNearCoords, playerNearMinDistance, playerNearDistance);
 
+                if (Profile.AddPlayerConditionPlayerTags)
+                    ListOfPlayersInRange.RemoveAll(x => !Profile.AddIncludedPlayerTags.All(tag => x.ProgressionData.Tags.Contains(tag)));
+
                 if (ListOfPlayersInRange.Count > 0)
                     satisfiedConditions++;
             }

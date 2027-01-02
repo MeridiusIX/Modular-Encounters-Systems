@@ -1935,9 +1935,12 @@ namespace ModularEncountersSystems.Spawning {
 			for (int i = 0; i < conditions.ZoneConditions.Count; i++) {
 
 				var zoneCondition = conditions.ZoneConditions[i];
-				_zoneDebug.Append("     - Zone Condition: ").Append(zoneCondition.ProfileSubtypeId != "" ? zoneCondition.ProfileSubtypeId : "Null").Append(" / ").Append(zoneCondition.ZoneName ?? "Null").AppendLine(); ;
+				_zoneDebug.Append("     - Zone Condition: ").Append(zoneCondition.ProfileSubtypeId != "" ? zoneCondition.ProfileSubtypeId : "Null").Append(" / ").Append(zoneCondition.ZoneName ?? "Null").Append(" / ").Append(zoneCondition.ZoneProfileSubtypeId ?? "Null").AppendLine();
 
-				if (!zonePersistentRequirement && !string.IsNullOrWhiteSpace(zoneCondition.ZoneName) && !zoneCondition.UseKnownPlayerLocation)
+				bool useZoneName = !string.IsNullOrWhiteSpace(zoneCondition.ZoneName);
+				bool useZoneProfile = !string.IsNullOrWhiteSpace(zoneCondition.ZoneProfileSubtypeId);
+
+				if (!zonePersistentRequirement && (useZoneName || useZoneProfile) && !zoneCondition.UseKnownPlayerLocation)
 					zonePersistentRequirement = true;
 
 				if (!zoneKPLRequirement && zoneCondition.UseKnownPlayerLocation)
@@ -1959,9 +1962,23 @@ namespace ModularEncountersSystems.Spawning {
 
 					if (zone.Persistent) {
 
-						if (string.IsNullOrWhiteSpace(zoneCondition.ZoneName) || zone.PublicName != zoneCondition.ZoneName) {
+						if (!useZoneName && !useZoneProfile) {
+
+							_zoneDebug.Append("       - Zone Condition Has No ZoneName or ZoneProfileSubtypeId").AppendLine();
+							continue;
+
+						}
+
+						if (useZoneName && zone.PublicName != zoneCondition.ZoneName) {
 
 							_zoneDebug.Append("       - Zone Persistent Name Mismatch: ").Append(zoneCondition.ZoneName ?? "Null").Append(" / ").Append(zone.PublicName ?? "Null").AppendLine();
+							continue;
+
+						}
+
+						if (useZoneProfile && zone.ProfileSubtypeId != zoneCondition.ZoneProfileSubtypeId) {
+
+							_zoneDebug.Append("       - Zone Persistent Profile Mismatch: ").Append(zoneCondition.ZoneProfileSubtypeId).Append(" / ").Append(zone.ProfileSubtypeId ?? "Null").AppendLine();
 							continue;
 
 						}

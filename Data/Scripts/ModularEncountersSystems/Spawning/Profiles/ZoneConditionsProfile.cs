@@ -10,6 +10,7 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 		public string ProfileSubtypeId;
 
 		public string ZoneName;
+		public string ZoneProfileSubtypeId;
 
 		public bool UseKnownPlayerLocation;
 
@@ -35,6 +36,7 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 			ProfileSubtypeId = "";
 
 			ZoneName = "";
+			ZoneProfileSubtypeId = "";
 
 			MinDistanceFromZoneCenter = -1;
 			MaxDistanceFromZoneCenter = -1;
@@ -130,6 +132,13 @@ namespace ModularEncountersSystems.Spawning.Profiles {
 				if (tag.StartsWith("[ZoneName:") == true) {
 
 					TagParse.TagStringCheck(tag, ref this.ZoneName);
+
+				}
+
+				//ZoneProfileSubtypeId
+				if (tag.StartsWith("[ZoneProfileSubtypeId:") == true) {
+
+					TagParse.TagStringCheck(tag, ref this.ZoneProfileSubtypeId);
 
 				}
 

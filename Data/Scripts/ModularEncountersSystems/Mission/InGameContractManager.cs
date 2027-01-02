@@ -285,7 +285,8 @@ namespace ModularEncountersSystems.Missions
                 }
             }
 
-            FactionHelper.ChangePlayerReputationWithFactions(null, contract.ReputationReward, PlayerList, contract.FactionTag, false, -1501, 1501);
+            if (contract.ReputationReward != 0)
+                FactionHelper.ChangePlayerReputationWithFactions(null, contract.ReputationReward, PlayerList, contract.FactionTag, false, -1501, 1501);
 
             if (!string.IsNullOrEmpty(contract.ActivateBooleanNameOnSucces))
                 MyAPIGateway.Utilities.SetVariable<bool>(contract.ActivateBooleanNameOnSucces, true);

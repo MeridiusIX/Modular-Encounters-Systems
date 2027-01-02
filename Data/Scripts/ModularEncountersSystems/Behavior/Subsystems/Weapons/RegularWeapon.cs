@@ -164,11 +164,15 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 				if (ammoDef as MyMissileAmmoDefinition != null) {
 
 					var missileAmmo = ammoDef as MyMissileAmmoDefinition;
-					_ammoInitialVelocity = missileAmmo.MissileSkipAcceleration ? _ammoMaxTrajectory : missileAmmo.MissileInitialSpeed;
+					_ammoInitialVelocity = missileAmmo.MissileSkipAcceleration ? missileAmmo.DesiredSpeed : missileAmmo.MissileInitialSpeed;
 					_ammoAcceleration = missileAmmo.MissileSkipAcceleration ? 0 : missileAmmo.MissileAcceleration;
+
+					//Without acceleration, missiles never get faster than their initial speed
+					_ammoMaxVelocity = _ammoAcceleration > 0 ? missileAmmo.DesiredSpeed : _ammoInitialVelocity;
 
 				} else {
 
+					_ammoMaxVelocity = ammoDef.DesiredSpeed;
 					_ammoInitialVelocity = _ammoMaxVelocity;
 					_ammoAcceleration = 0;
 

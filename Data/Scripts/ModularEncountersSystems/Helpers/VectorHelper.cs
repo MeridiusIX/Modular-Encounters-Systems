@@ -1062,6 +1062,11 @@ namespace ModularEncountersSystems.Helpers {
 			double projectileMaxSpeedSqr = projectileMaxSpeed * projectileMaxSpeed;
 			double ttiDiff = projectileMaxSpeedSqr - lateralVel.LengthSquared();
 			double projectileClosingSpeed = Math.Sqrt(ttiDiff) - closingSpeed;
+
+			//Target moves away faster than the projectile can follow
+			if (projectileClosingSpeed <= 0)
+				return targetPos;
+
 			double closingDistance = Vector3D.Dot(deltaPos, deltaPosNorm);
 			double timeToIntercept = ttiDiff < 0 ? 0 : closingDistance / projectileClosingSpeed;
 			double maxSpeedSqr = targetMaxSpeed * targetMaxSpeed;

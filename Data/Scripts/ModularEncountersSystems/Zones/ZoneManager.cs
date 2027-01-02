@@ -1,4 +1,5 @@
-﻿using ModularEncountersSystems.Core;
+﻿using ModularEncountersSystems.API;
+using ModularEncountersSystems.Core;
 using ModularEncountersSystems.Entities;
 using ModularEncountersSystems.Helpers;
 using ModularEncountersSystems.Logging;
@@ -26,6 +27,7 @@ namespace ModularEncountersSystems.Zones {
 
 		public static List<Zone> ActiveZones = new List<Zone>();
 		private static bool _updateZones = false;
+		private static Dictionary<Zone, List<PlayerEntity>> _watchedPlayers = new Dictionary<Zone, List<PlayerEntity>>(); //Players in each zone, as last reported to other mods through the API
 
 		private static byte _secondsForTimerCheck = 0;
 
@@ -118,6 +120,7 @@ namespace ModularEncountersSystems.Zones {
 			AddNewZones();
 
 			TaskProcessor.Tick60.Tasks += AnnounceDepartMessages;
+			TaskProcessor.Tick60.Tasks += UpdatePlayerZoneWatchers;
 			TaskProcessor.Tick60.Tasks += TimerChecks;
 			MES_SessionCore.UnloadActions += Unload;
 
@@ -439,21 +442,22 @@ namespace ModularEncountersSystems.Zones {
 					if (!player.ActiveEntity())
 						continue;
 
-					if (zone.PlayersInZone.Contains(player.Player.IdentityId) && !zone.PositionInsideZone(player.GetPosition()) && !string.IsNullOrWhiteSpace(zone.ZoneLeaveAnnounce)) {
+					var insideZone = zone.PositionInsideZone(player.GetPosition());
 
-						//Leave Zone
-						updateZones = true;
-						zone.PlayersInZone.Remove(player.Player.IdentityId);
-						MyVisualScriptLogicProvider.ShowNotification(zone.ZoneLeaveAnnounce, 5000, "White", player.Player.IdentityId);
+					if (insideZone == zone.PlayersInZone.Contains(player.Player.IdentityId))
+						continue;
 
-					} else if (!zone.PlayersInZone.Contains(player.Player.IdentityId) && zone.PositionInsideZone(player.GetPosition()) && !string.IsNullOrWhiteSpace(zone.ZoneEnterAnnounce)) {
+					updateZones = true;
 
-						//Enter Zone
-						updateZones = true;
+					if (insideZone)
 						zone.PlayersInZone.Add(player.Player.IdentityId);
-						MyVisualScriptLogicProvider.ShowNotification(zone.ZoneEnterAnnounce, 5000, "White", player.Player.IdentityId);
+					else
+						zone.PlayersInZone.Remove(player.Player.IdentityId);
 
-					}
+					var message = insideZone ? zone.ZoneEnterAnnounce : zone.ZoneLeaveAnnounce;
+
+					if (!string.IsNullOrWhiteSpace(message))
+						MyVisualScriptLogicProvider.ShowNotification(message, 5000, "White", player.Player.IdentityId);
 
 				}
 
@@ -462,6 +466,110 @@ namespace ModularEncountersSystems.Zones {
 			if (updateZones)
 				FlagUpdateZoneStorage();
 
+
+		}
+
+		/// <summary>
+		/// Tells other mods that registered through the API which players entered or left a zone since the last check.
+		/// </summary>
+		public static void UpdatePlayerZoneWatchers() {
+
+			if (LocalApi.PlayerZoneWatcher == null && LocalApi.NewPlayerZoneWatcher == null) {
+
+				_watchedPlayers.Clear();
+				return;
+
+			}
+
+			//The watchers are only called at the end, since they can change zones or register and deregister watchers
+			var left = new List<KeyValuePair<Zone, PlayerEntity>>();
+			var entered = new List<KeyValuePair<Zone, PlayerEntity>>();
+			var inside = new List<KeyValuePair<Zone, PlayerEntity>>();
+
+			foreach (var zone in _watchedPlayers.Keys) {
+
+				var players = _watchedPlayers[zone];
+				var zoneExists = zone.Active && ActiveZones.Contains(zone);
+
+				for (int i = players.Count - 1; i >= 0; i--) {
+
+					var player = players[i];
+
+					//Dead players stay in the zone until they respawn elsewhere
+					if (zoneExists && (player.ActiveEntity() ? zone.PositionInsideZone(player.GetPosition()) : player.Online)) {
+
+						inside.Add(new KeyValuePair<Zone, PlayerEntity>(zone, player));
+						continue;
+
+					}
+
+					players.RemoveAt(i);
+					left.Add(new KeyValuePair<Zone, PlayerEntity>(zone, player));
+
+				}
+
+			}
+
+			for (int i = 0; i < ActiveZones.Count; i++) {
+
+				var zone = ActiveZones[i];
+
+				if (!zone.Active || zone.PlayerKnownLocation)
+					continue;
+
+				List<PlayerEntity> players = null;
+
+				if (!_watchedPlayers.TryGetValue(zone, out players)) {
+
+					players = new List<PlayerEntity>();
+					_watchedPlayers.Add(zone, players);
+
+				}
+
+				for (int j = 0; j < PlayerManager.Players.Count; j++) {
+
+					var player = PlayerManager.Players[j];
+
+					if (!player.ActiveEntity() || players.Contains(player) || !zone.PositionInsideZone(player.GetPosition()))
+						continue;
+
+					players.Add(player);
+					entered.Add(new KeyValuePair<Zone, PlayerEntity>(zone, player));
+
+				}
+
+			}
+
+			inside.AddRange(entered);
+
+			var watchers = LocalApi.PlayerZoneWatcher;
+			var newWatchers = LocalApi.NewPlayerZoneWatcher;
+			LocalApi.PlayerZoneWatcher += newWatchers;
+			LocalApi.NewPlayerZoneWatcher = null;
+
+			foreach (var pair in left)
+				watchers?.Invoke(pair.Value.Player.IdentityId, pair.Key.PublicName, pair.Key.ProfileSubtypeId, pair.Key.Coordinates, pair.Key.Radius, false);
+
+			foreach (var pair in entered)
+				watchers?.Invoke(pair.Value.Player.IdentityId, pair.Key.PublicName, pair.Key.ProfileSubtypeId, pair.Key.Coordinates, pair.Key.Radius, true);
+
+			foreach (var pair in inside)
+				newWatchers?.Invoke(pair.Value.Player.IdentityId, pair.Key.PublicName, pair.Key.ProfileSubtypeId, pair.Key.Coordinates, pair.Key.Radius, true);
+
+		}
+
+		public static List<string> GetZonesAtPosition(Vector3D coords) {
+
+			var result = new List<string>();
+
+			foreach (var zone in ActiveZones) {
+
+				if (zone.Active && !zone.PlayerKnownLocation && zone.PositionInsideZone(coords))
+					result.Add(zone.PublicName);
+
+			}
+
+			return result;
 
 		}
 
@@ -759,6 +867,10 @@ namespace ModularEncountersSystems.Zones {
 
 			MES_SessionCore.SaveActions -= UpdateZoneStorage;
 			TaskProcessor.Tick60.Tasks -= AnnounceDepartMessages;
+			TaskProcessor.Tick60.Tasks -= UpdatePlayerZoneWatchers;
+			LocalApi.PlayerZoneWatcher = null;
+			LocalApi.NewPlayerZoneWatcher = null;
+			_watchedPlayers.Clear();
 			TaskProcessor.Tick60.Tasks -= TimerChecks;
 
 		}

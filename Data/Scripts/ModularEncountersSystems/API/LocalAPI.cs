@@ -27,6 +27,8 @@ namespace ModularEncountersSystems.API {
 		public static Action<IMyRemoteControl, string, string, IMyEntity, Vector3D> BehaviorTriggerWatcher;
 		public static Action<IMyRemoteControl, IMyCubeGrid> CompromisedRemoteEvent;
 		public static Action<IMyCubeGrid> SuccessfulSpawnEvent;
+		public static Action<long, string, string, Vector3D, double, bool> PlayerZoneWatcher;
+		public static Action<long, string, string, Vector3D, double, bool> NewPlayerZoneWatcher; //Registered, but not yet told about the players that are already in a zone
 		public static Dictionary<string, Func<IMyRemoteControl, string, IMyEntity, Vector3D, bool>> BehaviorCustomTriggers = new Dictionary<string, Func<IMyRemoteControl, string, IMyEntity, Vector3D, bool>>();
 		public static Dictionary<string, Func<string, string, string, Vector3D, bool>> SpawnCustomConditions = new Dictionary<string, Func<string, string, string, Vector3D, bool>>();
 
@@ -61,7 +63,7 @@ namespace ModularEncountersSystems.API {
 			dict.Add("GetSpawnGroupBlackList", new Func<List<string>>(GetSpawnGroupBlackList));
 			dict.Add("GetSpawnGroupsByType", new Action<string, List<string>>(GetSpawnGroupsByType));
 			dict.Add("GetNpcNameBlackList", new Func<List<string>>(GetNpcNameBlackList));
-			//GetZonesAtPosition
+			dict.Add("GetZonesAtPosition", new Func<Vector3D, List<string>>(ZoneManager.GetZonesAtPosition));
 			dict.Add("IsPositionInKnownPlayerLocation", new Func<Vector3D, bool, string, bool>(KnownPlayerLocationManager.IsPositionInKnownPlayerLocation));
 			dict.Add("ConvertRandomNamePatterns", new Func<string, string>(RandomNameGenerator.CreateRandomNameFromPattern));
 			dict.Add("GetNpcStartCoordinates", new Func<IMyCubeGrid, Vector3D>(GetNpcStartCoordinates));
@@ -70,6 +72,7 @@ namespace ModularEncountersSystems.API {
 			dict.Add("RegisterCompromisedRemoteWatcher", new Action<bool, Action<IMyRemoteControl, IMyCubeGrid>>(RegisterCompromisedRemoteWatcher));
 			dict.Add("RegisterCustomSpawnCondition", new Action<bool, string, Func<string, string, string, Vector3D, bool>>(RegisterCustomSpawnCondition));
 			dict.Add("RegisterDespawnWatcher", new Func<IMyCubeGrid, Action<IMyCubeGrid, string>, bool>(RegisterDespawnWatcher));
+			dict.Add("RegisterPlayerZoneWatcher", new Action<bool, Action<long, string, string, Vector3D, double, bool>>(RegisterPlayerZoneWatcher));
 			dict.Add("RegisterRemoteControlCode", new Action<IMyRemoteControl, string>(RegisterRemoteControlCode));
 			dict.Add("RegisterSuccessfulSpawnAction", new Action<Action<IMyCubeGrid>, bool>(RegisterSuccessfulSpawnAction));
 			dict.Add("RemoveKnownPlayerLocation", new Action<Vector3D, string, bool>(KnownPlayerLocationManager.RemoveLocation));
@@ -160,6 +163,28 @@ namespace ModularEncountersSystems.API {
 		}
 
 
+
+		public static void RegisterPlayerZoneWatcher(bool register, Action<long, string, string, Vector3D, double, bool> action) {
+
+			//Player Identity Id
+			//Zone PublicName
+			//Zone ProfileSubtypeId
+			//Zone Coordinates
+			//Zone Radius
+			//True If Entered, False If Left
+
+			if (register) {
+
+				NewPlayerZoneWatcher += action;
+
+			} else {
+
+				NewPlayerZoneWatcher -= action;
+				PlayerZoneWatcher -= action;
+
+			}
+
+		}
 
 		public static void RegisterSuccessfulSpawnAction(Action<IMyCubeGrid> action, bool register) {
 

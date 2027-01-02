@@ -53,6 +53,8 @@ namespace ModularEncountersSystems.API {
 		private Action<string, List<string>, List<string>> _insertInstanceEventGroup;
 		private Action<List<string>, Vector3D, string, double, long> _sendBehaviorCommand;
 		private Action<bool, string, Func<string, string, List<string>, Vector3D, Dictionary<string, string>>> _registerCustomMissionMapping;
+		private Func<Vector3D, List<string>> _getZonesAtPosition;
+		private Action<bool, Action<long, string, string, Vector3D, double, bool>> _registerPlayerZoneWatcher;
 		//Create this object in your SessionComponent LoadData() Method
 		public MESApi() {
 
@@ -197,6 +199,13 @@ namespace ModularEncountersSystems.API {
 		public Vector3D GetNpcEndCoordinates(IMyCubeGrid cubeGrid) => _getNpcEndCoordinates?.Invoke(cubeGrid) ?? Vector3D.Zero;
 
 		/// <summary>
+		/// Gets the PublicNames of all active MES Zones at a position. Known Player Locations are not included.
+		/// </summary>
+		/// <param name="coords">The coordinates to check for zones</param>
+		/// <returns>A list of zone names. Empty if there are no active zones at the position</returns>
+		public List<string> GetZonesAtPosition(Vector3D coords) => _getZonesAtPosition?.Invoke(coords) ?? new List<string>();
+
+		/// <summary>
 		/// Allows you to register a method that is invoked when a Behavior Trigger is checked. The Trigger will pass or fail depending on the bool output of your provided method.
 		/// </summary>
 		/// <param name="register">If true, the method provided will be registered. If false, the provided method will be deregistered.</param>
@@ -241,6 +250,24 @@ namespace ModularEncountersSystems.API {
 		/// <param name="action">The action you want to invoke on despawn.</param>
 		/// <returns>Whether or not the handler was registered successfully.</returns>
 		public bool RegisterDespawnWatcher(IMyCubeGrid cubeGrid, Action<IMyCubeGrid, string> action) => _registerDespawnWatcher?.Invoke(cubeGrid, action) ?? false;
+
+		/// <summary>
+		/// Allows you to register a method that is invoked whenever a player enters or leaves an active MES Zone. Known Player Locations are not included.
+		/// Players are checked once per second. Shortly after registering, your method is also invoked for every player that is already inside a zone.
+		/// A player also leaves a zone if the zone is disabled or removed, or if they disconnect. A dead player only leaves it if they respawn outside of it.
+		/// </summary>
+		/// <param name="register">If true, the method provided will be registered. If false, the provided method will be deregistered.</param>
+		/// <param name="action">The method you want invoked when a player enters or leaves a zone.</param>
+		/*
+			Action Parameters:
+			long:              The Identity ID of the player
+			string:            The PublicName of the zone
+			string:            The Zone Profile SubtypeId
+			Vector3D:          The center coordinates of the zone
+			double:            The radius of the zone around its center coordinates
+			bool:              true if the player entered the zone, false if they left it
+		*/
+		public void RegisterPlayerZoneWatcher(bool register, Action<long, string, string, Vector3D, double, bool> action) => _registerPlayerZoneWatcher?.Invoke(register, action);
 
 		/// <summary>
 		/// Registers a Remote Control and a string code with the Spawner so other Duplicate Spawn Distances can be Controlled
@@ -430,6 +457,8 @@ namespace ModularEncountersSystems.API {
 				_insertInstanceEventGroup = (Action<string, List<string>, List<string>>)dict["InsertInstanceEventGroup"];
 				_sendBehaviorCommand = (Action<List<string>, Vector3D, string,double,long>)dict["SendBehaviorCommand"];
 				_registerCustomMissionMapping = (Action< bool, string, Func<string, string, List<string>, Vector3D, Dictionary<string, string>>>)dict["RegisterCustomMissionMapping"];
+				_getZonesAtPosition = (Func<Vector3D, List<string>>)dict["GetZonesAtPosition"];
+				_registerPlayerZoneWatcher = (Action<bool, Action<long, string, string, Vector3D, double, bool>>)dict["RegisterPlayerZoneWatcher"];
 
 			} catch (Exception e) {
 

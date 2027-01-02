@@ -33,6 +33,12 @@
         [OldBlock:MyObjectBuilder_LargeGatlingTurret/SmallGatlingTurret]
         [NewBlock:MyObjectBuilder_LargeMissileTurret/SmallMissileTurret]
 
+        [OldBlock:MyObjectBuilder_LargeGatlingTurret/LargeGatlingTurretReskin]
+        [NewBlock:MyObjectBuilder_LargeMissileTurret/LargeMissileTurretReskin]
+
+        [OldBlock:MyObjectBuilder_LargeGatlingTurret/SmallGatlingTurretReskin]
+        [NewBlock:MyObjectBuilder_LargeMissileTurret/SmallMissileTurretReskin]
+
       </Description>
 
     </EntityComponent>
@@ -52,6 +58,12 @@
         [OldBlock:MyObjectBuilder_LargeMissileTurret/SmallMissileTurret]
         [NewBlock:MyObjectBuilder_LargeGatlingTurret/SmallGatlingTurret]
 
+        [OldBlock:MyObjectBuilder_LargeMissileTurret/LargeMissileTurretReskin]
+        [NewBlock:MyObjectBuilder_LargeGatlingTurret/LargeGatlingTurretReskin]
+
+        [OldBlock:MyObjectBuilder_LargeMissileTurret/SmallMissileTurretReskin]
+        [NewBlock:MyObjectBuilder_LargeGatlingTurret/SmallGatlingTurretReskin]
+
       </Description>
 
     </EntityComponent>
@@ -66,6 +78,9 @@
         [MES Block Replacement]
 
         [OldBlock:MyObjectBuilder_SmallGatlingGun/(null)]
+        [NewBlock:MyObjectBuilder_SmallMissileLauncher/(null)]
+
+        [OldBlock:MyObjectBuilder_SmallGatlingGun/SmallGatlingGunWarfare2]
         [NewBlock:MyObjectBuilder_SmallMissileLauncher/(null)]
 
       </Description>

@@ -108,7 +108,7 @@
       <TargetingGroups>
         <string>Propulsion</string>
       </TargetingGroups>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <DLC>CoreSystems</DLC>
     </Definition>
 
@@ -214,7 +214,7 @@
       <TargetingGroups>
         <string>Propulsion</string>
       </TargetingGroups>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <DLC>CoreSystems</DLC>
     </Definition>
 
@@ -324,7 +324,7 @@
       <TargetingGroups>
         <string>Propulsion</string>
       </TargetingGroups>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <DLC>CoreSystems</DLC>
     </Definition>
 
@@ -430,7 +430,7 @@
       <TargetingGroups>
         <string>Propulsion</string>
       </TargetingGroups>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <DLC>CoreSystems</DLC>
     </Definition>
     

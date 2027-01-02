@@ -107,7 +107,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -223,7 +223,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -339,7 +339,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -455,7 +455,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -572,7 +572,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -689,7 +689,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -805,7 +805,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Tiny</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <IsAirTight>false</IsAirTight>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
@@ -922,7 +922,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Tiny</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <IsAirTight>false</IsAirTight>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>

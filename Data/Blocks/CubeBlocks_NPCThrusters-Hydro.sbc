@@ -99,7 +99,7 @@
       <Public>false</Public>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>      
+      <PCU>12</PCU>      
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -138,10 +138,10 @@
       <CriticalComponent Subtype="LargeTube" Index="0" />
       <MountPoints>
         <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
-        <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
-        <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="1" />
-        <MountPoint Side="Left" StartX="0" StartY="0" EndX="1" EndY="1" />
-        <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
+        <MountPoint Side="Top" StartX="0.2" StartY="0" EndX="0.8" EndY="0.2" />
+        <MountPoint Side="Bottom" StartX="0.2" StartY="0.8" EndX="0.8" EndY="1" />
+        <MountPoint Side="Left" StartX="0.8" StartY="0.2" EndX="1" EndY="0.8" />
+        <MountPoint Side="Right" StartX="0" StartY="0.2" EndX="0.2" EndY="0.8" />
       </MountPoints>
       <BuildProgressModels>
         <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\HydrogenThrusterSmall_Construction_1.mwm" />
@@ -203,7 +203,7 @@
       <Public>false</Public>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -310,7 +310,7 @@
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <DestroyEffect>BlockDestroyedExplosion_Large</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>      
+      <PCU>12</PCU>      
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>
@@ -348,11 +348,11 @@
       </Components>
       <CriticalComponent Subtype="LargeTube" Index="0" />
       <MountPoints>
-        <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true"/>
-        <MountPoint Side="Top" StartX="0" StartY="0" EndX="1" EndY="1" />
-        <MountPoint Side="Bottom" StartX="0" StartY="0" EndX="1" EndY="1" />
-        <MountPoint Side="Left" StartX="0" StartY="0" EndX="1" EndY="1" />
-        <MountPoint Side="Right" StartX="0" StartY="0" EndX="1" EndY="1" />
+        <MountPoint Side="Back" StartX="0" StartY="0" EndX="1" EndY="1" Default="true" />
+        <MountPoint Side="Top" StartX="0.2" StartY="0" EndX="0.8" EndY="0.2" />
+        <MountPoint Side="Bottom" StartX="0.2" StartY="0.8" EndX="0.8" EndY="1" />
+        <MountPoint Side="Left" StartX="0.8" StartY="0.2" EndX="1" EndY="0.8" />
+        <MountPoint Side="Right" StartX="0" StartY="0.2" EndX="0.2" EndY="0.8" />
       </MountPoints>
       <BuildProgressModels>
         <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Small\HydrogenThrusterSmall_Construction_1.mwm" />
@@ -414,7 +414,7 @@
       <Public>false</Public>
       <DestroyEffect>BlockDestroyedExplosion_Small</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
-      <PCU>15</PCU>
+      <PCU>12</PCU>
       <TieredUpdateTimes>
         <unsignedInt>100</unsignedInt>
         <unsignedInt>3600</unsignedInt>

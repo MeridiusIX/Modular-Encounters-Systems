@@ -30,7 +30,7 @@
       </Components>
       <CriticalComponent Subtype="Computer" Index="0" />
       <MountPoints>
-        <MountPoint Side="Bottom" StartX="0.46" StartY="0.46" EndX="0.54" EndY="0.54" />
+        <MountPoint Side="Bottom" StartX="0.3" StartY="0.3" EndX="0.7" EndY="0.7" />
       </MountPoints>
       <BuildProgressModels>
         <Model BuildPercentUpperBound="0.33" File="Models\Cubes\Large\InteriorTurretConstruction_1.mwm" />
@@ -57,7 +57,9 @@
       <BuildTimeSeconds>24</BuildTimeSeconds>
       <OverlayTexture>Textures\GUI\Screens\turret_overlay.dds</OverlayTexture>
       <WeaponDefinitionId Subtype="LargeInteriorTurret" />
-      <InventoryMaxVolume>0.384</InventoryMaxVolume>
+      <EnabledTargetingOptions>LargeShips SmallShips Players Stations Asteroids Missiles Enemies</EnabledTargetingOptions>
+      <HiddenTargetingOptions>Friends</HiddenTargetingOptions>
+      <InventoryMaxVolume>0.08</InventoryMaxVolume>
       <DamageEffectName>Damage_WeapExpl_Damaged</DamageEffectName>
       <DamagedSound>ParticleWeapExpl</DamagedSound>
       <ResourceSinkGroup>Defense</ResourceSinkGroup>
@@ -66,9 +68,9 @@
       <MinAzimuthDegrees>-180</MinAzimuthDegrees>
       <MaxAzimuthDegrees>180</MaxAzimuthDegrees>
       <IdleRotation>true</IdleRotation>
-      <MaxRangeMeters>800</MaxRangeMeters>
-      <RotationSpeed>0.003</RotationSpeed>
-      <ElevationSpeed>0.003 </ElevationSpeed>
+      <MaxRangeMeters>600</MaxRangeMeters>
+      <RotationSpeed>0.002</RotationSpeed>
+      <ElevationSpeed>0.002</ElevationSpeed>
       <EmissiveColorPreset>Default</EmissiveColorPreset>
       <MinFov>0.1</MinFov>
       <MaxFov>1.04719755</MaxFov>
@@ -83,6 +85,11 @@
         <unsignedInt>10</unsignedInt>
         <unsignedInt>0</unsignedInt>
       </TieredUpdateTimes>
+      <TargetingGroups>
+        <string>Weapons</string>
+      </TargetingGroups>
+      <UpCameraOffset>0.45</UpCameraOffset>
+      <ForwardCameraOffset>0.2</ForwardCameraOffset>
     </Definition>
 
   </CubeBlocks>

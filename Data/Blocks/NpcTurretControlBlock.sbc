@@ -64,15 +64,14 @@
       <DestroyEffect>BlockDestroyedExplosion_Tiny</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
       <PlayerInputDivider>50</PlayerInputDivider>
-      <ResourceSinkGroup>Utility</ResourceSinkGroup>
       <PowerInputIdle>0.0005</PowerInputIdle>
       <PCU>100</PCU>
       <MaxRangeMeters>20000</MaxRangeMeters>
       <ScreenAreas>
-        <ScreenArea Name="CockpitScreen_01" DisplayName="Top panel" />
-        <ScreenArea Name="CockpitScreen_02" DisplayName="Bottom panel" />
-        <ScreenArea Name="CockpitScreen_03" DisplayName="Bottom panel 2" />
-        <ScreenArea Name="CockpitScreen_04" DisplayName="Bottom panel 3" />
+        <ScreenArea Name="CockpitScreen_01" DisplayName="DisplayName_Screen_Large" TextureResolution="512" ScreenWidth="7" ScreenHeight="5" />
+        <ScreenArea Name="CockpitScreen_02" DisplayName="DisplayName_Screen_TopRight" TextureResolution="256" ScreenWidth="7" ScreenHeight="11" />
+        <ScreenArea Name="CockpitScreen_03" DisplayName="DisplayName_Screen_BottomLeft" TextureResolution="256" ScreenWidth="5" ScreenHeight="8" />
+        <ScreenArea Name="CockpitScreen_04" DisplayName="DisplayName_Screen_BottomRight" TextureResolution="256" ScreenWidth="5" ScreenHeight="8" />
       </ScreenAreas>
     </Definition>
 
@@ -125,13 +124,12 @@
       <DestroyEffect>BlockDestroyedExplosion_Tiny</DestroyEffect>
       <DestroySound>WepSmallWarheadExpl</DestroySound>
       <PlayerInputDivider>50</PlayerInputDivider>
-      <ResourceSinkGroup>Utility</ResourceSinkGroup>
       <PowerInputIdle>0.0005</PowerInputIdle>
       <PCU>100</PCU>
       <MaxRangeMeters>20000</MaxRangeMeters>
       <IsAirTight>true</IsAirTight>
       <ScreenAreas>
-        <ScreenArea Name="CockpitScreen_01" DisplayName="Top panel" />
+        <ScreenArea Name="CockpitScreen_01" DisplayName="" TextureResolution="256" ScreenWidth="5" ScreenHeight="4" />
       </ScreenAreas>
     </Definition>
 

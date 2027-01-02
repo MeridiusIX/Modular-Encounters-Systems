@@ -46,6 +46,7 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 		public static List<string> BlacklistedWeaponTargetSubtypes = new List<string>();
 		public static List<string> WhitelistedWeaponTargetSubtypes = new List<string>();
 		public static Dictionary<string, float> PowerDrainingWeapons = new Dictionary<string, float>();
+		public static List<string> FlareLauncherSubtypes = new List<string>() { "LargeFlareLauncher", "SmallFlareLauncher", "LargeInsetFlareLauncher", "SmallInsetFlareLauncher" };
 
 		public static Dictionary<string, float> BatteryMaxCapacity = new Dictionary<string, float>();
 
@@ -473,6 +474,14 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 							continue;
 
 						}
+
+						//Flare Launchers Are Only Replaced If Named
+						if (string.IsNullOrWhiteSpace(restrictedId) && FlareLauncherSubtypes.Contains(defId.SubtypeName)) {
+
+							errorDebugging.Append("Skipped Because Block Is A Flare Launcher.").AppendLine();
+							continue;
+
+						}
 							
 
 						//Remove The Old Block
@@ -514,6 +523,14 @@ namespace ModularEncountersSystems.Spawning.Manipulation {
 							}
 
 							var weaponProfile = WeaponProfiles[randId];
+
+							if (string.IsNullOrWhiteSpace(restrictedId) && FlareLauncherSubtypes.Contains(weaponProfile.BlockDefinition.Id.SubtypeName)) {
+
+								errorDebugging.Append(" - Flare Launchers Are Not Used As Random Weapons").AppendLine();
+								continue;
+
+							}
+
 							WeaponModRulesProfile ruleProfile = null;
 							ProfileManager.WeaponModRulesProfiles.TryGetValue(weaponProfile.BlockDefinition.Id, out ruleProfile);
 

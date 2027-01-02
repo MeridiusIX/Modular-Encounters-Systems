@@ -118,7 +118,7 @@ namespace ModularEncountersSystems.Events.Action
                         SpecificPlayerIds.Add(playerId);
                 }
 
-                if (chat.SendToCommandPlayer || chat.SendToSpecificPlayers)
+                if (specificPlayerIds != null || chat.SendToCommandPlayer || chat.SendToSpecificPlayers)
                 {
                     if (!SpecificPlayerIds.Contains(playerId))
                         continue;

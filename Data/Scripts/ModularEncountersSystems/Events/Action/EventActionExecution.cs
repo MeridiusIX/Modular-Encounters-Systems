@@ -448,10 +448,13 @@ namespace ModularEncountersSystems.Events.Action
                 if (actions.UseChatBroadcast == true)
                 {
 
-                    var specificPlayersList = new List<long>();
+                    // Null = send to all players
+                    List<long> specificPlayersList = null;
 
                     if (actions.ChatBroadcastToSpecificPlayers)
                     {
+                        specificPlayersList = new List<long>();
+
                         foreach (var player in PlayerManager.Players)
                         {
                             if (PlayerCondition.ArePlayerConditionsMet(actions.ChatBroadcastPlayerConditionIds, player.Player.IdentityId, actions.OverridePlayerConditionPosition, actions.OverridePosition, actions.AddPlayerConditionPlayerTags, actions.AddIncludedPlayerTags, actions.AddExcludedPlayerTag))
@@ -460,9 +463,6 @@ namespace ModularEncountersSystems.Events.Action
                             }
                         }
                     }
-
-                    if (specificPlayersList.Count == 0)
-                        specificPlayersList = null;
 
                     foreach (var chatData in ChatData)
                     {

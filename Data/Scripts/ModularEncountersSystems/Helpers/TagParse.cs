@@ -1264,7 +1264,7 @@ namespace ModularEncountersSystems.Helpers {
 
 			if (tagSplit.Length == 2) {
 
-                var array = tagSplit[1].Split(',');
+                var array = tagSplit[1].Split(new char[] { ',' }, 2);
 
                 if (!string.IsNullOrWhiteSpace(array[0]) && !string.IsNullOrWhiteSpace(array[1])) {
 
@@ -1393,7 +1393,7 @@ namespace ModularEncountersSystems.Helpers {
 
 			if (tagSplit.Length == 2) {
 
-                var array = tagSplit[1].Split(',');
+                var array = tagSplit[1].Split(new char[] { ',' }, 2);
 
                 if (!string.IsNullOrWhiteSpace(array[0]) && !string.IsNullOrWhiteSpace(array[1])) {
 

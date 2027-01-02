@@ -114,10 +114,7 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 			if (_inventory == null || _gunBase == null)
 				return false;
 
-			var selectedAmmo = (_block as IMyUserControllableGun)?.SelectedAmmoType;
-			var outOfAmmo = selectedAmmo != null ? _inventory.GetItemAmount(selectedAmmo.Value) < 1 : _inventory.Empty();
-
-			if (outOfAmmo && _gunBase.GunBase.CurrentAmmo == 0) {
+			if (_gunBase.GunBase.CurrentAmmo == 0 && !HasUsableMagazine()) {
 
 				if (_weaponSystem.Data.UseAmmoReplenish && _ammoRefills < _weaponSystem.Data.MaxAmmoReplenishments && _isNPCOwned) {
 
@@ -137,6 +134,27 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 				GetAmmoDetails();
 
 			return true;
+
+		}
+
+		private bool HasUsableMagazine() {
+
+			var selectedAmmo = (_block as IMyUserControllableGun)?.SelectedAmmoType;
+
+			if (selectedAmmo != null)
+				return _inventory.GetItemAmount(selectedAmmo.Value) >= 1;
+
+			if (_weaponDefinition.AmmoMagazinesId == null)
+				return !_inventory.Empty();
+
+			foreach (var magazineId in _weaponDefinition.AmmoMagazinesId) {
+
+				if (_inventory.GetItemAmount(magazineId) >= 1)
+					return true;
+
+			}
+
+			return false;
 
 		}
 
@@ -303,6 +321,16 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 				GetAmmoDetails();
 
 			return _ammoMaxTrajectory;
+
+		}
+
+		public override void ReplenishAmmo() {
+
+			//Remove ammo that the weapon no longer uses, since it could take up all the space
+			if (_pendingAmmoRefill && !FactionHelper.IsIdentityPlayer(_block.OwnerId))
+				_inventory.FilterItemsUsingConstraint();
+
+			base.ReplenishAmmo();
 
 		}
 

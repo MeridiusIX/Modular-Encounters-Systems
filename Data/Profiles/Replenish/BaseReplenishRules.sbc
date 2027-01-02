@@ -14,8 +14,8 @@
 
         [RestrictedItems:MyObjectBuilder_AmmoMagazine/NATO_5p56x45mm]
 
-        [MaxItemId:MyObjectBuilder_AmmoMagazine/RapidFireAutomaticRifleGun_Mag_50rd]
-        [MaxItemAmount:50]
+        [MaxItemId:MyObjectBuilder_AmmoMagazine/AntiPersonnelTurret_Mag]
+        [MaxItemAmount:12]
 
       </Description>
 

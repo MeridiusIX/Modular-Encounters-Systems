@@ -55,6 +55,8 @@ namespace ModularEncountersSystems.Helpers {
 					//Weapons (Regular)
 					if (block as IMyUserControllableGun != null) {
 
+						//Old prefabs can hold ammo that the weapon no longer uses
+						inventory.FilterItemsUsingConstraint();
 						SimpleBlockReplenish(block, inventory, spawnGroup);
 						continue;
 

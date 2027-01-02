@@ -105,6 +105,16 @@ namespace ModularEncountersSystems.Helpers {
 
 		public static void SimpleBlockReplenish(IMyTerminalBlock block, MyInventory inventory, ImprovedSpawnGroup spawnGroup, double cap = -1) {
 
+			var selectedAmmo = (block as IMyUserControllableGun)?.SelectedAmmoType;
+
+			if (selectedAmmo != null) {
+
+				var ammoAmount = GetMaxAddCountForReplenish(block, inventory, selectedAmmo.Value, spawnGroup.ReplenishProfiles, spawnGroup.IgnoreGlobalReplenishProfiles, cap);
+				AddItemsToInventory(inventory, selectedAmmo.Value, (float)ammoAmount);
+				return;
+
+			}
+
 			var items = GetCompatibleItemTypes(null, inventory);
 
 			foreach (var item in items) {
@@ -471,7 +481,24 @@ namespace ModularEncountersSystems.Helpers {
 					if (BlockManager.AllWeaponCoreBlocks.Contains(block.SlimBlock.BlockDefinition.Id))
 						continue;
 
-					var firstItem = block.GetInventory().GetItems()[0];
+					var items = block.GetInventory().GetItems();
+					var firstItem = items[0];
+					var selectedAmmo = (block as IMyUserControllableGun)?.SelectedAmmoType;
+
+					if (selectedAmmo != null) {
+
+						foreach (var item in items) {
+
+							if (item.Content.TypeId != selectedAmmo.Value.TypeId || item.Content.SubtypeName != selectedAmmo.Value.SubtypeName)
+								continue;
+
+							firstItem = item;
+							break;
+
+						}
+
+					}
+
 					var ammoMagId = new MyDefinitionId(firstItem.Content.TypeId, firstItem.Content.SubtypeName);
 					MyAmmoMagazineDefinition ammoMagDefinition = null;
 
@@ -488,6 +515,14 @@ namespace ModularEncountersSystems.Helpers {
 					if (gunbase?.GunBase == null) {
 
 						continue;
+
+					}
+
+					//Magazine can only be switched while nothing is loaded
+					if (gunbase.GunBase.CurrentAmmoMagazineId != ammoMagId) {
+
+						gunbase.GunBase.CurrentAmmo = 0;
+						gunbase.GunBase.SwitchAmmoMagazine(ammoMagId);
 
 					}
 

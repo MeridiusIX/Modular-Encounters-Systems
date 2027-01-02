@@ -114,7 +114,10 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 			if (_inventory == null || _gunBase == null)
 				return false;
 
-			if (_inventory.Empty() && _gunBase.GunBase.CurrentAmmo == 0) {
+			var selectedAmmo = (_block as IMyUserControllableGun)?.SelectedAmmoType;
+			var outOfAmmo = selectedAmmo != null ? _inventory.GetItemAmount(selectedAmmo.Value) < 1 : _inventory.Empty();
+
+			if (outOfAmmo && _gunBase.GunBase.CurrentAmmo == 0) {
 
 				if (_weaponSystem.Data.UseAmmoReplenish && _ammoRefills < _weaponSystem.Data.MaxAmmoReplenishments && _isNPCOwned) {
 
@@ -142,11 +145,19 @@ namespace ModularEncountersSystems.Behavior.Subsystems.Weapons {
 			if (_inventory == null || _gunBase == null)
 				return;
 
-			//Set Ammo Data
-			if (_gunBase.GunBase.CurrentAmmoMagazineId != _currentAmmoMagazine && _gunBase.GunBase.CurrentAmmoDefinition != null) {
+			//Ammo Selected In Terminal Takes Priority Over Loaded Ammo
+			var ammoMagazine = (_block as IMyUserControllableGun)?.SelectedAmmoType ?? _gunBase.GunBase.CurrentAmmoMagazineId;
+			MyAmmoDefinition ammoDef = null;
 
-				_currentAmmoMagazine = _gunBase.GunBase.CurrentAmmoMagazineId;
-				var ammoDef = _gunBase.GunBase.CurrentAmmoDefinition;
+			if (ammoMagazine == _gunBase.GunBase.CurrentAmmoMagazineId)
+				ammoDef = _gunBase.GunBase.CurrentAmmoDefinition;
+			else
+				DefinitionHelper.NormalAmmoReferences.TryGetValue(ammoMagazine, out ammoDef);
+
+			//Set Ammo Data
+			if (ammoMagazine != _currentAmmoMagazine && ammoDef != null) {
+
+				_currentAmmoMagazine = ammoMagazine;
 				_ammoMaxTrajectory = ammoDef.MaxTrajectory;
 
 

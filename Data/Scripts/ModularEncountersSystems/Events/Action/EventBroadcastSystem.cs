@@ -129,7 +129,8 @@ namespace ModularEncountersSystems.Events.Action
                 if (authorColor != "White" && authorColor != "Red" && authorColor != "Green" && authorColor != "Blue" && authorColor != "{PlayerRelation}")
                     authorColor = "White";
 
-                if (!sentToAll)
+                // "/None" = no text, but the sound still plays
+                if (!sentToAll && message != "/None")
                 {
                     if (broadcastType == BroadcastType.Chat || broadcastType == BroadcastType.Both)
                         MyVisualScriptLogicProvider.SendChatMessage(modifiedMsg, authorName, playerId, authorColor);
@@ -143,7 +144,7 @@ namespace ModularEncountersSystems.Events.Action
                     }
                 }
 
-                if (string.IsNullOrWhiteSpace(sound) == false && sound != "None")
+                if (string.IsNullOrWhiteSpace(sound) == false && sound != "None" && sound != "/None")
                 {
                     var effect = new Effects();
                     effect.Mode = EffectSyncMode.PlayerSound;

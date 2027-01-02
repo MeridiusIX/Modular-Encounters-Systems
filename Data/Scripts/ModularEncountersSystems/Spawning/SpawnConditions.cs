@@ -2046,7 +2046,7 @@ namespace ModularEncountersSystems.Spawning {
 					//Custom Counters
 					if (zoneCondition.CheckCustomZoneCounters) {
 
-						bool failedResult = zoneCondition.CheckCounters(zone);
+						bool failedResult = !zoneCondition.CheckCounters(zone);
 
 						if (failedResult) {
 

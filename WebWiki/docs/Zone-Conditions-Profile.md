@@ -27,12 +27,12 @@ Here is an example of how a Zone Condition Profile is created:
       </Description>
 
     </EntityComponent>
-    
+
   </EntityComponents>
 </Definitions>
 ```
 
-To link a profile to your Spawn Conditions Profile, simply use the `ZoneConditions` tag and provide the SubtypeId of the Zone Condition Profile you created. Eg: `[ZoneConditions:MES-ZoneConditionProfile-Example]`. 
+To link a profile to your Spawn Conditions Profile, simply use the `ZoneConditions` tag and provide the SubtypeId of the Zone Condition Profile you created. Eg: `[ZoneConditions:MES-ZoneConditionProfile-Example]`.
 
 Below are the types of condition tags you can include in your Zone Condition Profile:
 
@@ -41,7 +41,16 @@ Below are the types of condition tags you can include in your Zone Condition Pro
 |:----|:----|
 |Tag Format:|`[ZoneName:Value]`|
 |Description:|This tag specifies the name of the Zones that are allowed to Spawn this encounter.|
-|Allowed Values:|Any Zone Profile SubtypeId|
+|Allowed Values:|Any Zone Public Name|
+|Default Value(s):|`N/A`|
+|Multiple Tag Allowed:|No|
+
+<!-- ZoneProfileSubtypeId -->
+|Tag:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|ZoneProfileSubtypeId|
+|:----|:----|
+|Tag Format:|`[ZoneProfileSubtypeId:Value]`|
+|Description:|This tag specifies the subtype ID of the Zone that is allowed to Spawn this encounter.|
+|Allowed Values:|Any Zone Subtype ID|
 |Default Value(s):|`N/A`|
 |Multiple Tag Allowed:|No|
 
